@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/provider"
 )
 
@@ -35,6 +36,8 @@ type Loop struct {
 	tools     ToolExecutor
 	events    LoopEvents
 	cancels   map[string]context.CancelFunc
+	// M1: 审批拦截（可选；nil = 不拦截）
+	Approval *approval.Interceptor
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -133,12 +136,12 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 			return nil
 		}
 
-		// 执行全部工具调用并落 tool 结果
+		// 执行全部工具调用并落 tool 结果（M1: 经审批拦截器）
 		for _, tc := range toolCalls {
 			if l.events.OnToolCall != nil {
 				l.events.OnToolCall(tabID, tc, "start")
 			}
-			result, execErr := l.tools.Execute(ctx, tc.Function.Name, tc.Function.Arguments)
+			result, execErr := l.executeWithApproval(ctx, tabID, tc)
 			resultText := result
 			isErr := false
 			if execErr != nil {
@@ -204,3 +207,41 @@ func (l *Loop) CancelJobForTab(tabID string) {
 	}
 }
 
+
+// executeWithApproval M1 审批路径：拦截器在位则走 tool.before/after，否则直执行
+func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provider.WireToolCall) (string, error) {
+	name := tc.Function.Name
+	input := tc.Function.Arguments
+	if l.Approval == nil {
+		return l.tools.Execute(ctx, name, input)
+	}
+	d := l.Approval.Evaluate(approval.Request{
+		HookPoint: approval.HookToolBefore,
+		TabID:     tabID,
+		ToolName:  name,
+		ToolInput: input,
+	})
+	switch d.Verdict {
+	case approval.VDeny:
+		return "[approval denied] tool=" + name + " reason=" + d.Reason, nil
+	case approval.VReplace:
+		input = d.Replacement
+	}
+	result, execErr := l.tools.Execute(ctx, name, input)
+	if execErr != nil {
+		return result, execErr
+	}
+	ad := l.Approval.Evaluate(approval.Request{
+		HookPoint: approval.HookToolAfter,
+		TabID:     tabID,
+		ToolName:  name,
+		ToolInput: result,
+	})
+	switch ad.Verdict {
+	case approval.VDeny:
+		return "[approval denied after execution] tool=" + name + " reason=" + ad.Reason, nil
+	case approval.VReplace:
+		return ad.Replacement, nil
+	}
+	return result, nil
+}

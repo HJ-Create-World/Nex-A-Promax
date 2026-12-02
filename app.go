@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/hj/nex-a-promax/internal/agent"
+	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/provider"
 	"github.com/hj/nex-a-promax/internal/tool"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -14,13 +15,15 @@ import (
 
 // App 是 Wails 绑定的应用层：ForTab API 族从这里暴露给前端。
 type App struct {
-	ctx      context.Context
-	dataDir  string
-	man      *agent.Manager
-	loop     *agent.Loop
-	reg      *provider.Registry
-	keys     provider.KeyStore
-	workDir  string
+	ctx         context.Context
+	dataDir     string
+	man         *agent.Manager
+	loop        *agent.Loop
+	reg         *provider.Registry
+	keys        provider.KeyStore
+	workDir     string
+	approval    *approval.Interceptor
+	uiApprover  *approval.UIApprover
 }
 
 func NewApp() *App {
@@ -49,6 +52,13 @@ func (a *App) startup(ctx context.Context) {
 	}
 	a.man = man
 
+	// M1: 审批拦截器 + UI Approver
+	a.approval, _ = approval.NewInterceptor(filepath.Join(a.dataDir, "hooks.json"), nil)
+	a.uiApprover = approval.NewUIApprover(func(event string, data ...interface{}) {
+		runtime.EventsEmit(ctx, event, data...)
+	})
+	a.approval.SetApprover(a.uiApprover)
+
 	// agent loop + 工具
 	btools := tool.NewBuiltin(a.workDir)
 	a.loop = agent.NewLoop(a.reg, a.keys, btools, agent.LoopEvents{
@@ -72,6 +82,32 @@ func (a *App) startup(ctx context.Context) {
 			runtime.EventsEmit(ctx, "agent:turn_done", evt)
 		},
 	})
+	a.loop.Approval = a.approval
+}
+
+// ===== M1 审批 API（ForTab 族）=====
+
+// SetApprovalDecisionForTab 前端审批回执
+func (a *App) SetApprovalDecisionForTab(requestID string, allow bool, reason string) bool {
+	if a.uiApprover == nil {
+		return false
+	}
+	return a.uiApprover.Resolve(requestID, allow, reason)
+}
+
+// ListApprovalRulesForTab 列出规则
+func (a *App) ListApprovalRulesForTab() []approval.Rule {
+	return a.approval.Rules()
+}
+
+// SaveApprovalRulesForTab 保存规则（前端规则编辑器）
+func (a *App) SaveApprovalRulesForTab(rules []approval.Rule) error {
+	return a.approval.SaveRules(rules)
+}
+
+// ReloadApprovalRulesForTab 重载 hooks.json
+func (a *App) ReloadApprovalRulesForTab() error {
+	return a.approval.Reload()
 }
 
 func (a *App) shutdown(ctx context.Context) {
