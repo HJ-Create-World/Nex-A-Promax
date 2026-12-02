@@ -11,6 +11,7 @@ import { DailyPanel } from "./DailyPanel";
 import { SpreadPanel } from "./SpreadPanel";
 import { UpdatePanel } from "./UpdatePanel";
 import { provider } from "../../wailsjs/go/models";
+import { useI18n } from "../i18n";
 
 const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "About"] as const;
 type Tab = (typeof TABS)[number];
@@ -22,17 +23,18 @@ export function SettingsDrawer(props: {
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("Providers");
 
   return (
     <div className="drawer">
       <div className="drawerhead">
-        <h2>Settings</h2>
+        <h2>{t("settings.title")}</h2>
         <button className="tabclose" onClick={props.onClose}>×</button>
       </div>
       <div className="drawertabs">
-        {TABS.map((t) => (
-          <button key={t} className={"drawertab" + (tab === t ? " on" : "")} onClick={() => setTab(t)}>{t}</button>
+        {TABS.map((tb) => (
+          <button key={tb} className={"drawertab" + (tab === tb ? " on" : "")} onClick={() => setTab(tb)}>{t("tab." + tb, tb)}</button>
         ))}
       </div>
       {tab === "Providers" && (

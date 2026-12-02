@@ -1,0 +1,71 @@
+import { createContext, useContext, useState, useCallback } from "react";
+import type { ReactNode } from "react";
+
+// F6.1 i18n：zh-CN/en 双语（最小覆盖主界面与设置高频文案；命名空间对齐原版思路）
+type Lang = "zh-CN" | "en";
+
+const DICT: Record<string, Record<Lang, string>> = {
+  // app shell
+  "app.newSession": { "en": "+ New Session", "zh-CN": "+ 新会话" },
+  "app.settings": { "en": "⚙ Settings", "zh-CN": "⚙ 设置" },
+  "app.startConversation": { "en": "Start a conversation", "zh-CN": "开始对话" },
+  "app.byokHint": { "en": "Messages go through your configured provider (BYOK).", "zh-CN": "消息经由你配置的模型渠道（BYOK 自带密钥）。" },
+  "app.setKeyFirst": { "en": "Set your API key in ⚙ Settings first.", "zh-CN": "请先在 ⚙ 设置里填入 API Key。" },
+  "app.send": { "en": "Send", "zh-CN": "发送" },
+  "app.stop": { "en": "Stop", "zh-CN": "停止" },
+  "app.allow": { "en": "Allow", "zh-CN": "允许" },
+  "app.deny": { "en": "Deny", "zh-CN": "拒绝" },
+  "app.approvalRequired": { "en": "Approval required", "zh-CN": "需要审批" },
+  // settings
+  "settings.title": { "en": "Settings", "zh-CN": "设置" },
+  "tab.Providers": { "en": "Providers", "zh-CN": "模型渠道" },
+  "tab.Approvals": { "en": "Approvals", "zh-CN": "审批规则" },
+  "tab.Memory": { "en": "Memory", "zh-CN": "记忆" },
+  "tab.Skills": { "en": "Skills", "zh-CN": "技能" },
+  "tab.MCP": { "en": "MCP", "zh-CN": "MCP 服务器" },
+  "tab.Usage": { "en": "Usage", "zh-CN": "用量" },
+  "tab.Knowledge": { "en": "Knowledge", "zh-CN": "知识库" },
+  "tab.Daily": { "en": "Daily", "zh-CN": "日报" },
+  "tab.BOM": { "en": "BOM", "zh-CN": "BOM 对比" },
+  "tab.About": { "en": "About", "zh-CN": "关于" },
+  // providers
+  "prov.saveKey": { "en": "Save", "zh-CN": "保存" },
+  "prov.setDefault": { "en": "Set Default", "zh-CN": "设为默认" },
+  "prov.delete": { "en": "Delete", "zh-CN": "删除" },
+  "prov.addCustom": { "en": "Add custom provider", "zh-CN": "添加自定义渠道" },
+  "prov.add": { "en": "Add", "zh-CN": "添加" },
+  "app.modelReady": { "en": "Model ready:", "zh-CN": "模型就绪：" },
+  "app.noKeyYet": { "en": "No API key yet — set one in ⚙ Settings → Providers to start.", "zh-CN": "还没有 API Key——先到 ⚙ 设置 → 模型渠道 里配置。" },
+  // common
+  "c.close": { "en": "×", "zh-CN": "×" },
+};
+
+interface I18nCtx {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: string, fallback?: string) => string;
+}
+
+const Ctx = createContext<I18nCtx>({ lang: "en", setLang: () => {}, t: (k, f) => f ?? k });
+
+const LS_KEY = "nexa.lang";
+
+export function I18nProvider(props: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(() => {
+    const v = localStorage.getItem(LS_KEY);
+    return v === "zh-CN" ? "zh-CN" : "en";
+  });
+  const setLang = useCallback((l: Lang) => {
+    setLangState(l);
+    localStorage.setItem(LS_KEY, l);
+  }, []);
+  const t = useCallback((key: string, fallback?: string) => {
+    const e = DICT[key];
+    return e ? e[lang] : (fallback ?? key);
+  }, [lang]);
+  return <Ctx.Provider value={{ lang, setLang, t }}>{props.children}</Ctx.Provider>;
+}
+
+export function useI18n() {
+  return useContext(Ctx);
+}

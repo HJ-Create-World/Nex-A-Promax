@@ -4,10 +4,12 @@ import * as App from "../wailsjs/go/main/App";
 import { EventsOn } from "../wailsjs/runtime/runtime";
 import { agent, provider } from "../wailsjs/go/models";
 import { SettingsDrawer } from "./components/SettingsDrawer";
+import { useI18n } from "./i18n";
 
 type View = { messages: agent.Message[]; streaming: string };
 
 export default function AppRoot() {
+  const { t, lang, setLang } = useI18n();
   const [tabs, setTabs] = useState<agent.Tab[]>([]);
   const [activeId, setActiveId] = useState("");
   const [views, setViews] = useState<Record<string, View>>({});
@@ -186,7 +188,7 @@ export default function AppRoot() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">Nex-A-Promax</div>
-        <button className="btn-new" onClick={() => void newTab()}>+ New Session</button>
+        <button className="btn-new" onClick={() => void newTab()}>{t("app.newSession")}</button>
         <div className="tablist">
           {tabs.map((t) => (
             <div key={t.id} className={"tabitem" + (t.id === activeId ? " on" : "")}
@@ -209,7 +211,8 @@ export default function AppRoot() {
             </div>
           ))}
         </div>
-        <button className="settings-btn" onClick={() => setShowSettings((s) => !s)}>⚙ Settings</button>
+        <button className="settings-btn" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中文" : "EN"}</button>
+        <button className="settings-btn" onClick={() => setShowSettings((s) => !s)}>{t("app.settings")}</button>
       </aside>
       <main className="chat">
         <header className="chathead">
@@ -221,11 +224,11 @@ export default function AppRoot() {
         <div className="msgs">
           {messages.length === 0 && !activeView?.streaming && (
             <div className="empty">
-              <h3>Start a conversation</h3>
-              <p>Messages go through your configured provider (BYOK).</p>
+              <h3>{t("app.startConversation")}</h3>
+              <p>{t("app.byokHint")}</p>
               {hasKey[defaultId]
-                ? <p className="dim">Model ready: {providers.find((p) => p.id === defaultId)?.model ?? "unknown"} — say something to begin.</p>
-                : <p className="dim">No API key yet — set one in ⚙ Settings → Providers to start.</p>}
+                ? <p className="dim">{t("app.modelReady")} {providers.find((p) => p.id === defaultId)?.model ?? "unknown"}</p>
+                : <p className="dim">{t("app.noKeyYet")}</p>}
             </div>
           )}
           {messages.map((m, i) => (
@@ -251,11 +254,11 @@ export default function AppRoot() {
           <div className="approvalbar">
             {approvals.map((q) => (
               <div key={q.id} className="approvalcard">
-                <div className="approvaltitle">🔐 Approval required: <b>{q.toolName}</b></div>
+                <div className="approvaltitle">🔐 {t("app.approvalRequired")}: <b>{q.toolName}</b></div>
                 <div className="approvalinput">{q.toolInput.slice(0, 200)}</div>
                 <div className="approvalrow">
-                  <button className="btn-allow" onClick={() => void decideApproval(q.id, true)}>Allow</button>
-                  <button className="btn-deny" onClick={() => void decideApproval(q.id, false)}>Deny</button>
+                  <button className="btn-allow" onClick={() => void decideApproval(q.id, true)}>{t("app.allow")}</button>
+                  <button className="btn-deny" onClick={() => void decideApproval(q.id, false)}>{t("app.deny")}</button>
                 </div>
               </div>
             ))}
@@ -281,8 +284,8 @@ export default function AppRoot() {
           />
           <button className="btn-sub" title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}>🤖</button>
           {busy
-            ? <button className="btn-send stop" onClick={() => void App.CancelJobForTab(activeId)}>Stop</button>
-            : <button className="btn-send" onClick={() => void submit()} disabled={!input.trim()}>Send</button>}
+            ? <button className="btn-send stop" onClick={() => void App.CancelJobForTab(activeId)}>{t("app.stop")}</button>
+            : <button className="btn-send" onClick={() => void submit()} disabled={!input.trim()}>{t("app.send")}</button>}
         </div>
       </main>
       {showSettings && (
