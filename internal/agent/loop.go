@@ -1,0 +1,206 @@
+package agent
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"sync"
+
+	"github.com/hj/nex-a-promax/internal/provider"
+)
+
+// ToolExecutor 工具执行器接口（M0 内置 shell/fs/edit；M1 接审批拦截器）
+type ToolExecutor interface {
+	Definitions() []provider.ToolDef
+	Execute(ctx context.Context, name, input string) (string, error)
+}
+
+// LoopEvents agent loop 对前端的回调（Wails EventsEmit 桥接）
+type LoopEvents struct {
+	// OnTextDelta 文本增量
+	OnTextDelta func(tabID, text string)
+	// OnToolCall 工具调用（start/end）
+	OnToolCall  func(tabID string, call provider.WireToolCall, phase string)
+	// OnToolResult 工具结果
+	OnToolResult func(tabID, toolCallID, name, result string, err bool)
+	// OnTurnDone 一轮结束（含用量）
+	OnTurnDone  func(tabID string, usage provider.TokenUsage, err error)
+}
+
+// Loop agent loop：一个 Tab 一个循环实例
+type Loop struct {
+	mu        sync.Mutex
+	registry  *provider.Registry
+	keys      provider.KeyStore
+	tools     ToolExecutor
+	events    LoopEvents
+	cancels   map[string]context.CancelFunc
+}
+
+func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
+	return &Loop{registry: reg, keys: keys, tools: tools, events: ev, cancels: map[string]context.CancelFunc{}}
+}
+
+// RunTurnForTab 跑一轮对话（含 0..N 次工具调用）。
+// 语义对齐原版 StartTurnForTab：追加 user 消息 -> 循环 { stream assistant -> tool_use? -> tool_result }
+func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText string) error {
+	// 取 provider 与 key
+	pc, err := l.registry.Default()
+	if err != nil {
+		return err
+	}
+	apiKey, err := l.keys.Get(pc.ID)
+	if err != nil {
+		return fmt.Errorf("BYOK key missing for %s: %w", pc.ID, err)
+	}
+
+	// 记录用户消息
+	if err := sess.Append(Message{Role: RoleUser, Content: userText}); err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithCancel(ctx)
+	l.mu.Lock()
+	l.cancels[tabID] = cancel
+	l.mu.Unlock()
+	defer func() {
+		cancel()
+		l.mu.Lock()
+		delete(l.cancels, tabID)
+		l.mu.Unlock()
+	}()
+
+	client := provider.NewOpenAICompatClient(pc.BaseURL, apiKey)
+	for round := 0; round < 16; round++ { // 工具调用轮次上限（防失控）
+		// 组装消息历史（wire 格式）
+		wireMsgs := l.toWire(sess)
+		var asstBuf strings.Builder
+		var toolCalls []provider.WireToolCall
+		var usage *provider.TokenUsage
+
+		_, err = client.StreamChat(ctx, provider.ChatRequest{
+			Model:    pc.Model,
+			Messages: wireMsgs,
+			Tools:    l.tools.Definitions(),
+		}, func(ev provider.StreamEvent) error {
+			switch ev.Type {
+			case "text_delta":
+				asstBuf.WriteString(ev.TextDelta)
+				if l.events.OnTextDelta != nil {
+					l.events.OnTextDelta(tabID, ev.TextDelta)
+				}
+			case "tool_call_end":
+				if ev.ToolCall != nil {
+					toolCalls = append(toolCalls, *ev.ToolCall)
+				}
+			case "usage":
+				usage = ev.Usage
+			}
+			return nil
+		})
+		if err != nil {
+			if l.events.OnTurnDone != nil {
+				l.events.OnTurnDone(tabID, provider.TokenUsage{}, err)
+			}
+			return err
+		}
+
+		// assistant 消息落会话
+		u := provider.TokenUsage{}
+		if usage != nil {
+			u = *usage
+		}
+		asstMsg := Message{
+			Role: RoleAssistant,
+			Content: asstBuf.String(),
+			Model: pc.Model,
+			Tokens: TokenUsage(u),
+		}
+		if len(toolCalls) > 0 {
+			for _, tc := range toolCalls {
+				asstMsg.ToolCalls = append(asstMsg.ToolCalls, ToolCall{ID: tc.ID, Name: tc.Function.Name, Input: tc.Function.Arguments})
+			}
+		}
+		if err := sess.Append(asstMsg); err != nil {
+			return err
+		}
+
+		// 无工具调用 -> 会话轮结束
+		if len(toolCalls) == 0 {
+			if l.events.OnTurnDone != nil {
+				l.events.OnTurnDone(tabID, u, nil)
+			}
+			return nil
+		}
+
+		// 执行全部工具调用并落 tool 结果
+		for _, tc := range toolCalls {
+			if l.events.OnToolCall != nil {
+				l.events.OnToolCall(tabID, tc, "start")
+			}
+			result, execErr := l.tools.Execute(ctx, tc.Function.Name, tc.Function.Arguments)
+			resultText := result
+			isErr := false
+			if execErr != nil {
+				resultText = "ERROR: " + execErr.Error()
+				isErr = true
+			}
+			if l.events.OnToolCall != nil {
+				l.events.OnToolCall(tabID, tc, "end")
+			}
+			if l.events.OnToolResult != nil {
+				l.events.OnToolResult(tabID, tc.ID, tc.Function.Name, resultText, isErr)
+			}
+			// tool 消息（openai wire: role=tool + tool_call_id）
+			if err := sess.Append(Message{
+				Role: RoleTool,
+				Content: resultText,
+				ToolCallID: tc.ID,
+			}); err != nil {
+				return err
+			}
+		}
+		// 继续下一轮（模型消化工具结果）
+	}
+	err = fmt.Errorf("tool call rounds exceeded 16")
+	if l.events.OnTurnDone != nil {
+		l.events.OnTurnDone(tabID, provider.TokenUsage{}, err)
+	}
+	return err
+}
+
+// toWire 把内部会话翻译成 openai wire 消息
+func (l *Loop) toWire(sess *Session) []provider.ChatMessage {
+	msgs := sess.Messages()
+	out := make([]provider.ChatMessage, 0, len(msgs))
+	for _, m := range msgs {
+		switch m.Role {
+		case RoleUser:
+			out = append(out, provider.ChatMessage{Role: "user", Content: m.Content})
+		case RoleAssistant:
+			cm := provider.ChatMessage{Role: "assistant", Content: m.Content}
+			for _, tc := range m.ToolCalls {
+				var wtc provider.WireToolCall
+				wtc.ID = tc.ID
+				wtc.Type = "function"
+				wtc.Function.Name = tc.Name
+				wtc.Function.Arguments = tc.Input
+				cm.ToolCalls = append(cm.ToolCalls, wtc)
+			}
+			out = append(out, cm)
+		case RoleTool:
+			out = append(out, provider.ChatMessage{Role: "tool", Content: m.Content, ToolCallID: m.ToolCallID})
+		}
+	}
+	return out
+}
+
+// CancelJobForTab 取消当前轮（原版 CancelJobForTab 语义）
+func (l *Loop) CancelJobForTab(tabID string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if c, ok := l.cancels[tabID]; ok {
+		c()
+	}
+}
+

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Nex-A-Promax",
+  "outputfilename": "nex-a-promax",
+  "frontend": {
+    "dir": "frontend",
+    "install": "pnpm install",
+    "build": "pnpm build",
+    "devserverurl": "http://localhost:5173",
+    "frontend": {
+      "dir": "frontend/dist"
+    }
+  }
+}

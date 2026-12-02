@@ -1,0 +1,178 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/hj/nex-a-promax/internal/agent"
+	"github.com/hj/nex-a-promax/internal/provider"
+	"github.com/hj/nex-a-promax/internal/tool"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+// App 是 Wails 绑定的应用层：ForTab API 族从这里暴露给前端。
+type App struct {
+	ctx      context.Context
+	dataDir  string
+	man      *agent.Manager
+	loop     *agent.Loop
+	reg      *provider.Registry
+	keys     provider.KeyStore
+	workDir  string
+}
+
+func NewApp() *App {
+	return &App{}
+}
+
+func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
+	// 数据目录：~/AppData/Roaming 或 $HOME/.nex-a-promax
+	home, _ := os.UserHomeDir()
+	a.dataDir = filepath.Join(home, ".nex-a-promax")
+	_ = os.MkdirAll(a.dataDir, 0o755)
+	a.workDir = home
+
+	// provider registry + keyring
+	a.reg = provider.NewRegistry()
+	for _, p := range provider.BuiltinPresets {
+		a.reg.Register(p)
+	}
+	a.keys = provider.NewFileKeyStore(a.dataDir)
+
+	// Tab 管理器（布局恢复）
+	man, err := agent.NewManager(a.dataDir)
+	if err != nil {
+		runtime.LogErrorf(ctx, "tab manager: %v", err)
+	}
+	a.man = man
+
+	// agent loop + 工具
+	btools := tool.NewBuiltin(a.workDir)
+	a.loop = agent.NewLoop(a.reg, a.keys, btools, agent.LoopEvents{
+		OnTextDelta: func(tabID, text string) {
+			runtime.EventsEmit(ctx, "agent:text_delta", map[string]string{"tabId": tabID, "text": text})
+		},
+		OnToolCall: func(tabID string, call provider.WireToolCall, phase string) {
+			runtime.EventsEmit(ctx, "agent:tool_call", map[string]interface{}{
+				"tabId": tabID, "id": call.ID, "name": call.Function.Name,
+				"arguments": call.Function.Arguments, "phase": phase})
+		},
+		OnToolResult: func(tabID, callID, name, result string, isErr bool) {
+			runtime.EventsEmit(ctx, "agent:tool_result", map[string]interface{}{
+				"tabId": tabID, "callId": callID, "name": name, "result": result, "error": isErr})
+		},
+		OnTurnDone: func(tabID string, usage provider.TokenUsage, err error) {
+			evt := map[string]interface{}{"tabId": tabID, "usage": usage}
+			if err != nil {
+				evt["error"] = err.Error()
+			}
+			runtime.EventsEmit(ctx, "agent:turn_done", evt)
+		},
+	})
+}
+
+func (a *App) shutdown(ctx context.Context) {
+}
+
+// ===== Tab API（ForTab 族）=====
+
+// CreateTabForTab 新建 Tab
+func (a *App) CreateTabForTab(title string) (agent.Tab, error) {
+	return a.man.CreateTabForTab(title)
+}
+
+// ListTabsForTab 全部 Tab
+func (a *App) ListTabsForTab() []agent.Tab {
+	return a.man.ListTabsForTab()
+}
+
+// ActivateTabForTab 激活 Tab
+func (a *App) ActivateTabForTab(tabID string) error {
+	return a.man.ActivateTabForTab(tabID)
+}
+
+// RenameTabForTab 重命名 Tab
+func (a *App) RenameTabForTab(tabID, title string) error {
+	return a.man.RenameTabForTab(tabID, title)
+}
+
+// CloseTabWithPolicy 关闭 Tab
+func (a *App) CloseTabWithPolicy(tabID string) error {
+	return a.man.CloseTabWithPolicy(tabID)
+}
+
+// GetMessagesForTab 会话历史
+func (a *App) GetMessagesForTab(tabID string) ([]agent.Message, error) {
+	sess, err := a.man.GetSessionForTab(tabID)
+	if err != nil {
+		return nil, err
+	}
+	return sess.Messages(), nil
+}
+
+// SubmitRemoteTab 提交用户输入并跑一轮 agent loop（原版 SubmitRemoteTab 语义）
+func (a *App) SubmitRemoteTab(tabID, text string) error {
+	sess, err := a.man.GetSessionForTab(tabID)
+	if err != nil {
+		return err
+	}
+	go func() {
+		if err := a.loop.RunTurnForTab(a.ctx, sess, tabID, text); err != nil {
+			runtime.LogErrorf(a.ctx, "turn error: %v", err)
+		}
+	}()
+	return nil
+}
+
+// CancelJobForTab 取消当前轮
+func (a *App) CancelJobForTab(tabID string) {
+	a.loop.CancelJobForTab(tabID)
+}
+
+// ===== Provider / BYOK API =====
+
+// ListProviders 渠道清单（不含 key）
+func (a *App) ListProviders() []provider.ProviderConfig {
+	return a.reg.List()
+}
+
+// SetProviderKeyForTab 保存 BYOK key
+func (a *App) SetProviderKeyForTab(providerID, apiKey string) error {
+	return a.keys.Set(providerID, apiKey)
+}
+
+// HasProviderKeyForTab 是否已配置 key（不回传 key 本体）
+func (a *App) HasProviderKeyForTab(providerID string) (bool, error) {
+	_, err := a.keys.Get(providerID)
+	if err == nil {
+		return true, nil
+	}
+	return false, nil
+}
+
+// SetDefaultProviderForTab 设置默认渠道
+func (a *App) SetDefaultProviderForTab(providerID string) error {
+	return a.reg.SetDefaultForTab(providerID)
+}
+
+// DefaultProviderForTab 当前默认渠道
+func (a *App) DefaultProviderForTab() (provider.ProviderConfig, error) {
+	return a.reg.Default()
+}
+
+// SetWorkDirForTab 设置工作目录（工具执行根）
+func (a *App) SetWorkDirForTab(dir string) error {
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		return fmt.Errorf("not a directory: %s", dir)
+	}
+	a.workDir = dir
+	return nil
+}
+
+// GetWorkDirForTab 当前工作目录
+func (a *App) GetWorkDirForTab() string {
+	return a.workDir
+}
