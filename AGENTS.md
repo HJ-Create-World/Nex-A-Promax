@@ -4,25 +4,29 @@
 
 ## 项目一句话
 
-Go + Wails v2 桌面 AI Agent 工作台（复刻 Nex-A），Tab 即运行时，anthropic wire 基座，5 库 SQLite 事件溯源。
+Go + Wails v2 桌面 AI Agent 工作台（复刻 Nex-A），Tab 即运行时，openai-compat wire（BYOK），4 库 SQLite 事件溯源，AG-UI 事件流同构云宿主。
 
 ## 目录结构
 
 ```
 main.go            # Wails 入口，App 绑定
 internal/
-  agent/           # agent loop / session / effort / planner / subagent
-  provider/        # anthropic wire + openai-compat + registry + keyring
-  tool/            # shell/fs/edit/fetch/contextual 工具
-  approval/        # 审批拦截器（hook 点 x 作用域 x 裁决）
-  mcpclient/       # MCP go-sdk 封装
-  memory/          # MEMORY.md 分层记忆 + 召回 + 审批
-  task/            # 事件溯源 + 快照 + recovery
-  store/           # 5 库 SQLite + migrations
-  heartbeat/       # 定时唤醒
-  tray/  ota/      # 托盘 / 更新
-frontend/          # React+Vite+TS（tabs/i18n/themes/approval/usage）
-docs/adr/          # 决策记录
+  agent/           # agent loop / session(HMAC 行签名) / rewind / memory+skills+kb hooks / subagent
+  provider/        # openai-compat wire + registry + keyring(zalando/go-keyring)
+  tool/            # shell/fs/edit/fetch（沙箱 resolve + sanitizedEnv + 超时 taskkill）
+  approval/        # 审批拦截器（hook 点 x 作用域 x 裁决，hooks.json）
+  mcpclient/       # MCP stdio 客户端（mark3labs/mcp-go）
+  memory/          # MEMORY.md 分层记忆 + 召回
+  skills/ kb/      # 技能清单(.nex-a/skills) / 向量 RAG（分块+哈希嵌入+余弦）
+  daily/ heartbeat/ # 日报引擎（RSS/GitHub Trending）+ 心跳跑批
+  spread/ translate/ # CSV/TSV BOM diff / translate_text（BYOK 翻译）
+  agui/            # AG-UI 17 事件编码 + SSE 云宿主（Hub/Registry）
+  feishubot/       # 飞书 Bot（事件回调 + tenant_token 缓存 + 回复）
+  secure/          # DPAPI + 文件 HMAC 签名 + 派生 key
+  store/           # 4 库 SQLite + migrations（usage/task/history/catalog）
+  tray/  ota/      # 托盘（systray 纯代码 ICO）/ OTA 自更新
+frontend/          # React+Vite+TS（9 tab 设置抽屉/审批/用量/知识库/日报/BOM）
+docs/adr/          # 决策记录（0001-0005）
 ```
 
 ## 关键设计约定（照抄原版验证过的做法）
@@ -32,10 +36,14 @@ docs/adr/          # 决策记录
 3. **事件溯源**：task_events append-only（project_key+task_id+sequence+event_type），indexed_offset 增量索引。
 4. **用量先落本地**：usage_rollups 按日按模型本地聚合，断网可用。
 5. **纯 Go 无 CGO**：modernc.org/sqlite，交叉编译单 exe。
+6. **外围能力环境开关**：NEXA_CLOUD_ADDR（AG-UI SSE）/NEXA_FEISHU_APP_ID+SECRET+ADDR（Bot）/NEXA_OTA_URL（OTA），不设变量零开销。
+7. **会话防篡改**：session .jsonl 每行 HMAC 签名（master.key DPAPI 保护），replay 跳过坏行；legacy 行直通一次迁移语义。
+8. **子智能体复用主 loop**：RunSubagent 开 sub-<name> 独立会话，同一 provider/工具/审批；RunSubagentForTab 暴露前端。
 
 ## 安全红线（修原版漏洞）
 
-- 本地库 DPAPI 加密；会话文件 HMAC 验签
+- master.key/密钥 DPAPI 加密；会话文件每行 HMAC 验签（internal/secure）
+- 工具沙箱：路径 resolve 拒绝 .. 逃逸、env 白名单阻断 KEY/TOKEN/SECRET 泄漏、超时 taskkill /T /F
 - 高危绑定必须 Go 侧强制校验（不信任前端传参）
 - 密钥一律 keyring（zalando/go-keyring），不落明文
 
