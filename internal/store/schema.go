@@ -59,6 +59,25 @@ var catalogMigrations = []migration{
 			"session_id TEXT NOT NULL REFERENCES catalog_sessions(session_id), " +
 			"folded_at TEXT NOT NULL DEFAULT (datetime('now')))",
 	}},
+	// M3: 知识库（kb RAG）
+	{version: 2, name: "catalog_kb", stmts: []string{
+		"CREATE TABLE kb_docs (" +
+			"doc_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+			"name TEXT NOT NULL UNIQUE, " +
+			"source TEXT NOT NULL DEFAULT 'manual', " +
+			"chunk_count INTEGER NOT NULL DEFAULT 0, " +
+			"dim INTEGER NOT NULL DEFAULT 0, " +
+			"created_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+			"updated_at TEXT NOT NULL DEFAULT (datetime('now')))",
+		"CREATE TABLE kb_chunks (" +
+			"chunk_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+			"doc_id INTEGER NOT NULL REFERENCES kb_docs(doc_id) ON DELETE CASCADE, " +
+			"seq INTEGER NOT NULL, " +
+			"text TEXT NOT NULL, " +
+			"vector TEXT NOT NULL, " +
+			"dim INTEGER NOT NULL)",
+		"CREATE INDEX idx_kb_chunks_doc ON kb_chunks(doc_id)",
+	}},
 }
 
 // task：事件溯源（append-only task_events + indexed_offset 增量源）

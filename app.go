@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/hj/nex-a-promax/internal/agent"
+	"github.com/hj/nex-a-promax/internal/kb"
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
@@ -33,6 +34,7 @@ type App struct {
 	mcp         *mcpclient.Manager
 	store       *store.Store
 	skills      *skills.Store
+	kb          *kb.Store
 	aguiBridge  *agent.AGUIBridge
 }
 
@@ -112,6 +114,8 @@ func (a *App) startup(ctx context.Context) {
 	a.aguiBridge = agent.NewAGUIBridge("tab", "run", func(frame string) {
 		runtime.EventsEmit(ctx, "agui:frame", frame)
 	})
+	a.kb = kb.NewStore(a.store.Catalog)
+	a.loop.KB = a.kb
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
 	st, serr := store.Open(a.dataDir)
@@ -359,4 +363,37 @@ func (a *App) SetWorkDirForTab(dir string) error {
 // GetWorkDirForTab 当前工作目录
 func (a *App) GetWorkDirForTab() string {
 	return a.workDir
+}
+// KbAddDocForTab 添加/替换知识文档（分块+向量化入库）
+func (a *App) KbAddDocForTab(name, text string) error {
+	if a.kb == nil {
+		return fmt.Errorf("knowledge base not ready")
+	}
+	// 真实 embedding 通道：默认 provider 配置了 /embeddings 时启用；否则本地 hash
+	// M3 后续接 provider 配置；当前默认 hash embedding（离线可用）
+	return a.kb.AddDoc(context.Background(), name, text, nil)
+}
+
+// KbListDocsForTab 文档列表
+func (a *App) KbListDocsForTab() ([]kb.Doc, error) {
+	if a.kb == nil {
+		return nil, fmt.Errorf("knowledge base not ready")
+	}
+	return a.kb.ListDocs()
+}
+
+// KbRemoveDocForTab 删除文档
+func (a *App) KbRemoveDocForTab(name string) error {
+	if a.kb == nil {
+		return fmt.Errorf("knowledge base not ready")
+	}
+	return a.kb.RemoveDoc(name)
+}
+
+// KbSearchForTab 直接检索（调试/面板预览）
+func (a *App) KbSearchForTab(query string, topK int) ([]kb.Hit, error) {
+	if a.kb == nil {
+		return nil, fmt.Errorf("knowledge base not ready")
+	}
+	return a.kb.Search(kb.HashEmbed(query), topK)
 }

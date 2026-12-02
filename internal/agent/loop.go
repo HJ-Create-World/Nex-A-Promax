@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/hj/nex-a-promax/internal/approval"
+	"github.com/hj/nex-a-promax/internal/kb"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/skills"
@@ -48,6 +49,8 @@ type Loop struct {
 	MCP *mcpclient.Manager
 	// M2: 技能（可选；nil = 无技能）
 	Skills *skills.Store
+	// M3: 知识库（可选；nil = 无知识检索）
+	KB *kb.Store
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -280,6 +283,9 @@ func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, er
 	if name == "load_skill" {
 		return l.loadSkill(input)
 	}
+	if name == "knowledge_search" {
+		return l.knowledgeSearch(input)
+	}
 	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
 		var args map[string]any
 		_ = json.Unmarshal([]byte(input), &args)
@@ -332,6 +338,20 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 // mergedToolDefs 内置工具 + 各 MCP 服务器工具合并
 func (l *Loop) mergedToolDefs() []provider.ToolDef {
 	defs := l.tools.Definitions()
+	if l.KB != nil {
+		defs = append(defs, provider.ToolDef{
+			Name:        "knowledge_search",
+			Description: "Search the local knowledge base (RAG). Returns the most relevant chunks with document name and similarity score.",
+			Parameters: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"query": map[string]interface{}{"type": "string", "description": "Search query text"},
+					"top_k": map[string]interface{}{"type": "integer", "description": "Max results (default 5)"},
+				},
+				"required": []string{"query"},
+			},
+		})
+	}
 	if l.Skills != nil {
 		defs = append(defs, provider.ToolDef{
 			Name:        "load_skill",
