@@ -8,6 +8,7 @@ import (
 
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/approval"
+	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/provider"
 	"github.com/hj/nex-a-promax/internal/tool"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -24,6 +25,7 @@ type App struct {
 	workDir     string
 	approval    *approval.Interceptor
 	uiApprover  *approval.UIApprover
+	mem         *memory.Store
 }
 
 func NewApp() *App {
@@ -82,7 +84,9 @@ func (a *App) startup(ctx context.Context) {
 			runtime.EventsEmit(ctx, "agent:turn_done", evt)
 		},
 	})
+	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.loop.Approval = a.approval
+	a.loop.Memory = a.mem
 }
 
 // ===== M1 审批 API（ForTab 族）=====
@@ -128,6 +132,28 @@ func (a *App) RewindTabForTab(tabID string, point agent.RewindPoint) error {
 		return err
 	}
 	return sess.RewindForTab(point)
+}
+
+// ===== M1 记忆 API（ForTab 族）=====
+
+// AddMemoryForTab 写记忆
+func (a *App) AddMemoryForTab(layer, section, text string) error {
+	return a.mem.Add(memory.Layer(layer), section, text)
+}
+
+// ListMemoryForTab 列某层
+func (a *App) ListMemoryForTab(layer string) ([]memory.Hit, error) {
+	return a.mem.List(memory.Layer(layer))
+}
+
+// DeleteMemoryForTab 删某条
+func (a *App) DeleteMemoryForTab(layer, text string) error {
+	return a.mem.Delete(memory.Layer(layer), text)
+}
+
+// RecallMemoryForTab 关键词召回
+func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
+	return a.mem.Recall(keywords, limit)
 }
 
 func (a *App) shutdown(ctx context.Context) {

@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/hj/nex-a-promax/internal/approval"
+	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/provider"
 )
 
@@ -38,6 +39,8 @@ type Loop struct {
 	cancels   map[string]context.CancelFunc
 	// M1: 审批拦截（可选；nil = 不拦截）
 	Approval *approval.Interceptor
+	// M1: 记忆召回（可选；nil = 不注入）
+	Memory *memory.Store
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -75,8 +78,11 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 
 	client := provider.NewOpenAICompatClient(pc.BaseURL, apiKey)
 	for round := 0; round < 16; round++ { // 工具调用轮次上限（防失控）
-		// 组装消息历史（wire 格式）
+		// 组装消息历史（wire 格式）+ 记忆召回注入
 		wireMsgs := l.toWire(sess)
+		if memCtx := l.memoryContext(userText); memCtx != "" {
+			wireMsgs = append([]provider.ChatMessage{{Role: "system", Content: memCtx}}, wireMsgs...)
+		}
 		var asstBuf strings.Builder
 		var toolCalls []provider.WireToolCall
 		var usage *provider.TokenUsage
