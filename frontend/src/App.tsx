@@ -4,6 +4,7 @@ import * as App from "../wailsjs/go/main/App";
 import { EventsOn } from "../wailsjs/runtime/runtime";
 import { agent, provider } from "../wailsjs/go/models";
 import { SettingsDrawer } from "./components/SettingsDrawer";
+import { Onboarding } from "./components/Onboarding";
 import { useI18n } from "./i18n";
 import { useTheme } from "./theme";
 
@@ -18,6 +19,7 @@ export default function AppRoot() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showOnboard, setShowOnboard] = useState(false);
   const [providers, setProviders] = useState<provider.ProviderConfig[]>([]);
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [defaultId, setDefaultId] = useState("");
@@ -136,6 +138,10 @@ export default function AppRoot() {
       setHasKey(hk);
       const d = await App.DefaultProviderForTab();
       setDefaultId(d.id);
+      // F6.5 onboarding：首次启动且无任何 key 时弹出
+      if (!localStorage.getItem("nexa.onboarded") && !Object.values(hk).some(Boolean)) {
+        setShowOnboard(true);
+      }
     } catch (e) { setErr(String(e)); }
   }, [refresh]);
 
@@ -298,6 +304,13 @@ export default function AppRoot() {
           defaultId={defaultId}
           onClose={() => setShowSettings(false)}
           onChanged={() => void refreshProviderState()}
+        />
+      )}
+      {showOnboard && (
+        <Onboarding
+          providers={providers}
+          hasKey={hasKey}
+          onDone={() => { setShowOnboard(false); void refreshProviderState(); }}
         />
       )}
     </div>
