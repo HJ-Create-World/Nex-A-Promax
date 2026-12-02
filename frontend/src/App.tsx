@@ -3,6 +3,7 @@ import "./App.css";
 import * as App from "../wailsjs/go/main/App";
 import { EventsOn } from "../wailsjs/runtime/runtime";
 import { agent, provider } from "../wailsjs/go/models";
+import { WorkspaceBar } from "./components/WorkspaceBar";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { Onboarding } from "./components/Onboarding";
 import { useI18n } from "./i18n";
@@ -241,6 +242,7 @@ export default function AppRoot() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">Nex-A-Promax</div>
+        <WorkspaceBar />
         <button className="btn-new" onClick={() => void newTab()}>{t("app.newSession")}</button>
         <div className="tablist">
           {tabs.map((t) => (

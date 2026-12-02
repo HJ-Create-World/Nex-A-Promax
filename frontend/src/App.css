@@ -226,3 +226,16 @@
 .wstree { margin-top: 6px; max-height: 160px; overflow: auto; font-size: 12px; font-family: monospace; }
 .wsdir { color: var(--acc, #4a90d9); }
 .wsfile { color: var(--fg2, #999); }
+
+
+/* F1.5 workspace bar */
+.wsbar { position: relative; margin: 8px 10px 4px; }
+.wsbar-btn { width: 100%; text-align: left; background: var(--bg-2, #1e1e2e); border: 1px solid var(--border, #333); color: var(--fg, #ddd); border-radius: 6px; padding: 6px 8px; cursor: pointer; font-size: 12px; }
+.wsbar-btn:hover { border-color: var(--accent, #4a90d9); }
+.wsdir { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.wsbar-pop { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg-2, #1e1e2e); border: 1px solid var(--border, #333); border-radius: 8px; padding: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+.wstree { max-height: 220px; overflow: auto; font-size: 12px; margin-bottom: 6px; }
+.wsent { padding: 1px 4px; border-radius: 4px; }
+.wsent.dir { color: var(--accent, #4a90d9); font-weight: 600; }
+.wsrecent { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.wsrecent .mini { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
