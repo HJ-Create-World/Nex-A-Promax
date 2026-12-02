@@ -57,7 +57,32 @@ func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor,
 // RunTurnForTab 跑一轮对话（含 0..N 次工具调用）。
 // 语义对齐原版 StartTurnForTab：追加 user 消息 -> 循环 { stream assistant -> tool_use? -> tool_result }
 func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText string) error {
+	// M2: session.append 与 provider.request 拦截点（先于一切；deny → 拒绝本轮）
+	if l.Approval != nil {
+		d := l.Approval.Evaluate(approval.Request{
+			HookPoint: approval.HookSessionAppend,
+			TabID:     tabID,
+			ToolName:  "session.append",
+			ToolInput: userText,
+		})
+		if d.Verdict == approval.VDeny {
+			return fmt.Errorf("session append denied: %s", d.Reason)
+		}
+		pd := l.Approval.Evaluate(approval.Request{
+			HookPoint: approval.HookProviderReq,
+			TabID:     tabID,
+			ToolName:  l.providerID(),
+			ToolInput: l.providerModel(),
+		})
+		if pd.Verdict == approval.VDeny || pd.Verdict == approval.VApprove {
+			return fmt.Errorf("provider request denied: %s", pd.Reason)
+		}
+	}
+
 	// 取 provider 与 key
+	if l.registry == nil {
+		return fmt.Errorf("no provider registry configured")
+	}
 	pc, err := l.registry.Default()
 	if err != nil {
 		return err
@@ -227,6 +252,28 @@ func (l *Loop) CancelJobForTab(tabID string) {
 	}
 }
 
+
+// providerID 当前默认 provider id（安全：registry 缺失返回空）
+func (l *Loop) providerID() string {
+	if l.registry == nil {
+		return ""
+	}
+	if pc, err := l.registry.Default(); err == nil {
+		return pc.ID
+	}
+	return ""
+}
+
+// providerModel 当前默认 provider 模型名
+func (l *Loop) providerModel() string {
+	if l.registry == nil {
+		return ""
+	}
+	if pc, err := l.registry.Default(); err == nil {
+		return pc.Model
+	}
+	return ""
+}
 
 // routeExecute 工具执行统一入口：mcp_ 前缀路由 MCP 服务器，其余走内置
 func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, error) {
