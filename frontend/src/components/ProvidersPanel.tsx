@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as App from "../../wailsjs/go/main/App";
 import { provider } from "../../wailsjs/go/models";
 
@@ -10,6 +10,21 @@ export function ProvidersPanel(props: {
 }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const [workDir, setWorkDir] = useState("");
+  const [wdDraft, setWdDraft] = useState("");
+
+  useEffect(() => {
+    (App.GetWorkDirForTab as unknown as () => Promise<string>)().then(setWorkDir).catch(() => {});
+  }, []);
+
+  async function saveWorkDir() {
+    if (!wdDraft.trim()) return;
+    try {
+      await (App.SetWorkDirForTab as unknown as (d: string) => Promise<void>)(wdDraft.trim());
+      setWorkDir(wdDraft.trim());
+      setMsg("work dir updated");
+    } catch (e) { setMsg(String(e)); }
+  }
   const [cd, setCd] = useState({ id: "", name: "", baseUrl: "", model: "", wire: "openai-compat" });
 
   async function addCustom() {
@@ -52,6 +67,13 @@ export function ProvidersPanel(props: {
   return (
     <div className="panel">
       <h3>Providers (BYOK)</h3>
+      <div className="workdir">
+        <span className="dim">Work dir (tool sandbox root): {workDir || "(home)"}</span>
+        <div className="provrow">
+          <input placeholder="new work dir" value={wdDraft} onChange={(e) => setWdDraft(e.target.value)} />
+          <button onClick={() => void saveWorkDir()}>Set</button>
+        </div>
+      </div>
       <p className="hint">Keys are stored in the OS credential store (Credential Manager / Keychain), never in plaintext files.</p>
       {props.providers.map((p) => (
         <div key={p.id} className="prov">

@@ -18,6 +18,13 @@ export function DailyPanel() {
     catch (e) { setMsg(String(e)); }
   }
 
+  async function exportDay(day: string) {
+    try {
+      const p = await (App.ExportReportForTab as unknown as (d: string) => Promise<string>)(day);
+      setMsg("exported: " + p);
+    } catch (e) { setMsg(String(e)); }
+  }
+
   async function generate() {
     try {
       await App.DailyGenerateForTab();
@@ -38,6 +45,7 @@ export function DailyPanel() {
             <strong>{r.day}</strong>
             <span className="dim"> {r.sources}</span>
             <button className="mini" onClick={() => void view(r.day)}>view</button>
+            <button className="mini" onClick={() => void exportDay(r.day)}>export</button>
           </li>
         ))}
         {reports.length === 0 && <li className="dim">No reports yet — click Generate.</li>}
