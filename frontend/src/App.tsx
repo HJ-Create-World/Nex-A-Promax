@@ -170,7 +170,9 @@ export default function AppRoot() {
             <div className="empty">
               <h3>Start a conversation</h3>
               <p>Messages go through your configured provider (BYOK).</p>
-              <p className="dim">Set your API key in ⚙ Settings first.</p>
+              {hasKey[defaultId]
+                ? <p className="dim">Model ready: {providers.find((p) => p.id === defaultId)?.model ?? "unknown"} — say something to begin.</p>
+                : <p className="dim">No API key yet — set one in ⚙ Settings → Providers to start.</p>}
             </div>
           )}
           {messages.map((m, i) => (
