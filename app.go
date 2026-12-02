@@ -563,6 +563,16 @@ func (a *App) SetPlannerForTab(tabID, providerID string) error {
 }
 
 // PlannerForTab 当前 planner provider（未设置返回 ""）
+// ContextStatsForTab 当前会话上下文占用估算（字符数/近似 token/消息数/工具调用数）
+func (a *App) ContextStatsForTab(tabID string) map[string]int {
+	sess, err := a.man.GetSessionForTab(tabID)
+	if err != nil || sess == nil {
+		return map[string]int{"chars": 0, "approxTokens": 0, "messages": 0, "toolCalls": 0}
+	}
+	chars, toks, msgs, tcs := sess.ContextStats()
+	return map[string]int{"chars": chars, "approxTokens": toks, "messages": msgs, "toolCalls": tcs}
+}
+
 // QualityFloorForTab 返回当前 tab 的质量底线（"" = off）
 func (a *App) QualityFloorForTab(tabID string) string {
 	return a.loop.QualityFloorForTab(tabID)

@@ -26,6 +26,10 @@ export function CloseTabWithPolicy(arg1) {
   return window['go']['main']['App']['CloseTabWithPolicy'](arg1);
 }
 
+export function ContextStatsForTab(arg1) {
+  return window['go']['main']['App']['ContextStatsForTab'](arg1);
+}
+
 export function CreateTabForTab(arg1) {
   return window['go']['main']['App']['CreateTabForTab'](arg1);
 }

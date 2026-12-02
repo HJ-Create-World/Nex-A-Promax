@@ -24,6 +24,7 @@ export default function AppRoot() {
   const [effort, setEffort] = useState("");
   const [plannerId, setPlannerId] = useState("");
   const [floor, setFloor] = useState("");
+  const [ctx, setCtx] = useState<{chars: number; approxTokens: number; messages: number; toolCalls: number} | null>(null);
   const [providers, setProviders] = useState<provider.ProviderConfig[]>([]);
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [defaultId, setDefaultId] = useState("");
@@ -70,6 +71,15 @@ export default function AppRoot() {
       await (App.SetPlannerForTab as unknown as (id: string, pid: string) => Promise<void>)(activeId, pid);
     } catch (err) { setErr(String(err)); }
   };
+
+  const refreshCtx = async () => {
+    if (!activeId) return;
+    try {
+      const s = await (App.ContextStatsForTab as unknown as (id: string) => Promise<{chars: number; approxTokens: number; messages: number; toolCalls: number}>)(activeId);
+      setCtx(s);
+    } catch { /* ignore */ }
+  };
+  useEffect(() => { void refreshCtx(); }, [activeId, messages.length]);
 
   const changeFloor = async (f: string) => {
     setFloor(f);
@@ -264,6 +274,11 @@ export default function AppRoot() {
           <span className="modelbadge">
             {(() => { const p = providers.find((p) => p.id === defaultId); return p ? p.model : "no model"; })()}
           </span>
+          {ctx && ctx.approxTokens > 0 && (
+            <span className="modelbadge dim" title={"~" + ctx.approxTokens + " tokens / " + ctx.messages + " msgs / " + ctx.toolCalls + " tool calls"}>
+              ctx ~{(ctx.approxTokens / 1000).toFixed(1)}k
+            </span>
+          )}
           <select className="effortsel" value={floor} onChange={(e) => void changeFloor(e.target.value)} title="Quality floor">
             <option value="">floor: off</option>
             <option value="standard">floor: standard</option>

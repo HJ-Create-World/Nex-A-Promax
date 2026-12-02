@@ -157,6 +157,21 @@ func (s *Session) FilePath() string { return s.filePath }
 func (s *Session) TabID() string { return s.tabID }
 
 // LastN 返回最近 n 条消息（agent loop 上下文窗口裁剪用）
+// ContextStats 估算当前会话的上下文占用（F2.1 可视化用）。
+// chars = 全部消息内容字符数；approxTokens ≈ chars/4（CJK 按字符算偏保守）；
+// toolCalls 统计工具调用条数。
+func (s *Session) ContextStats() (chars int, approxTokens int, msgs int, toolCalls int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	msgs = len(s.messages)
+	for _, m := range s.messages {
+		chars += len([]rune(m.Content))
+		toolCalls += len(m.ToolCalls)
+	}
+	approxTokens = chars / 4
+	return
+}
+
 func (s *Session) LastN(n int) []Message {
 	s.mu.Lock()
 	defer s.mu.Unlock()

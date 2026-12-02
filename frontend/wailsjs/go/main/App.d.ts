@@ -24,6 +24,8 @@ export function CheckUpdateForTab():Promise<ota.Manifest>;
 
 export function CloseTabWithPolicy(arg1:string):Promise<void>;
 
+export function ContextStatsForTab(arg1:string):Promise<Record<string, number>>;
+
 export function CreateTabForTab(arg1:string):Promise<agent.Tab>;
 
 export function DailyGenerateForTab():Promise<void>;
