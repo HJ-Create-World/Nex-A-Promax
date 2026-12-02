@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/provider"
+	"github.com/hj/nex-a-promax/internal/store"
 	"github.com/hj/nex-a-promax/internal/tool"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -28,6 +30,7 @@ type App struct {
 	uiApprover  *approval.UIApprover
 	mem         *memory.Store
 	mcp         *mcpclient.Manager
+	store       *store.Store
 }
 
 func NewApp() *App {
@@ -84,10 +87,22 @@ func (a *App) startup(ctx context.Context) {
 				evt["error"] = err.Error()
 			}
 			runtime.EventsEmit(ctx, "agent:turn_done", evt)
+			// M2: 用量先落本地（断网可用）
+			if err == nil && a.store != nil {
+				mdl := ""
+				if pc, perr := a.reg.Default(); perr == nil {
+					mdl = pc.Model
+				}
+				_ = a.store.RecordUsage(tabID, mdl, int64(usage.Input), int64(usage.Output), int64(usage.Reasoning), int64(usage.Cached), time.Now())
+			}
 		},
 	})
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
+	st, serr := store.Open(a.dataDir)
+	if serr == nil {
+		a.store = st
+	}
 	a.loop.Approval = a.approval
 	a.loop.Memory = a.mem
 	a.loop.MCP = a.mcp
@@ -180,6 +195,20 @@ func (a *App) StopMCPServerForTab(name string) error {
 	err := s.Stop()
 	_ = err
 	return nil
+}
+
+// ===== M2 usage API（ForTab 族）=====
+
+// UsageSummaryForTab 读按日按模型聚合（默认近 30 天）
+func (a *App) UsageSummaryForTab(fromDay, toDay string) []store.UsageDay {
+	if a.store == nil {
+		return []store.UsageDay{}
+	}
+	out, err := a.store.UsageSummary(fromDay, toDay)
+	if err != nil {
+		return []store.UsageDay{}
+	}
+	return out
 }
 
 // ListMCPServersForTab 已连接服务器与其工具数
