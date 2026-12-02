@@ -19,7 +19,7 @@ internal/
   memory/          # MEMORY.md 分层记忆 + 召回
   skills/ kb/      # 技能清单(.nex-a/skills) / 向量 RAG（分块+哈希嵌入+余弦）
   daily/ heartbeat/ # 日报引擎（RSS/GitHub Trending）+ 心跳跑批
-  spread/ translate/ # CSV/TSV BOM diff / translate_text（BYOK 翻译）
+  spread/ translate/ deck/  # CSV/TSV BOM diff / translate_text / 纯 Go .pptx 生成（make_pptx）
   agui/            # AG-UI 17 事件编码 + SSE 云宿主（Hub/Registry）
   feishubot/       # 飞书 Bot（事件回调 + tenant_token 缓存 + 回复）
   secure/          # DPAPI + 文件 HMAC 签名 + 派生 key
@@ -39,6 +39,8 @@ docs/adr/          # 决策记录（0001-0005）
 6. **外围能力环境开关**：NEXA_CLOUD_ADDR（AG-UI SSE）/NEXA_FEISHU_APP_ID+SECRET+ADDR（Bot）/NEXA_OTA_URL（OTA），不设变量零开销。
 7. **会话防篡改**：session .jsonl 每行 HMAC 签名（master.key DPAPI 保护），replay 跳过坏行；legacy 行直通一次迁移语义。
 8. **子智能体复用主 loop**：RunSubagent 开 sub-<name> 独立会话，同一 provider/工具/审批；RunSubagentForTab 暴露前端。
+9. **扩展工具统一形态**：knowledge_search/translate_text/make_pptx 都是 Loop 可选依赖（nil/空 = 工具不注册），routeExecute 分发，hook 文件独立（kb_hook/translate_hook/deck_hook）。
+10. **日报导出**：daily.ExportHTML 零依赖 markdown→HTML（dataDir/reports/，浏览器打印即 PDF）。
 
 ## 安全红线（修原版漏洞）
 
