@@ -46,6 +46,8 @@ type Loop struct {
 	Approval *approval.Interceptor
 	// M3: PPT 输出目录（可选；空 = make_pptx 不可用）
 	DeckOutDir string
+	// F3.1: 剪贴板图片输出目录（可选；空 = read_clipboard_image 不可用）
+	ClipboardDir string
 	// M1: 记忆召回（可选；nil = 不注入）
 	Memory *memory.Store
 	// M2: MCP 服务器管理（可选；nil = 无 MCP 工具）
@@ -329,6 +331,9 @@ func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, er
 	if name == "make_pptx" {
 		return l.makeDeck(ctx, input)
 	}
+	if name == "read_clipboard_image" {
+		return l.grabClipboard()
+	}
 	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
 		var args map[string]any
 		_ = json.Unmarshal([]byte(input), &args)
@@ -383,6 +388,17 @@ func (l *Loop) mergedToolDefs() []provider.ToolDef {
 	var defs []provider.ToolDef
 	if l.tools != nil {
 		defs = l.tools.Definitions()
+	}
+	if l.ClipboardDir != "" {
+		defs = append(defs, provider.ToolDef{
+			Name:        "read_clipboard_image",
+			Description: "Grab the current clipboard image (screenshot copy) and save it as PNG. Returns the file path for reference in later turns.",
+			Parameters: map[string]interface{}{
+				"type":                 "object",
+				"properties":           map[string]interface{}{},
+				"required":             []string{},
+			},
+		})
 	}
 	if l.TT != nil {
 		defs = append(defs, provider.ToolDef{

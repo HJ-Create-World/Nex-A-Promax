@@ -25,7 +25,7 @@ internal/
   secure/          # DPAPI + 文件 HMAC 签名 + 派生 key
   store/           # 4 库 SQLite + migrations（usage/task/history/catalog）
   tray/  ota/      # 托盘（systray 纯代码 ICO）/ OTA 自更新
-frontend/          # React+Vite+TS（10 tab 设置抽屉/审批/用量/知识库/日报/BOM）
+frontend/          # React+Vite+TS（11 tab 设置抽屉：Providers/Approvals/Memory/Skills/MCP/Usage/Knowledge/Daily/BOM/Archive/About）
 docs/adr/          # 决策记录（0001-0005）
 ```
 
@@ -41,6 +41,8 @@ docs/adr/          # 决策记录（0001-0005）
 8. **子智能体复用主 loop**：RunSubagent 开 sub-<name> 独立会话，同一 provider/工具/审批；RunSubagentForTab 暴露前端。
 9. **扩展工具统一形态**：knowledge_search/translate_text/make_pptx 都是 Loop 可选依赖（nil/空 = 工具不注册），routeExecute 分发，hook 文件独立（kb_hook/translate_hook/deck_hook）。
 10. **日报导出**：daily.ExportHTML 零依赖 markdown→HTML（dataDir/reports/，浏览器打印即 PDF）。
+11. **F2.1 四件套**：effort 五档（reasoning_effort 透传）/planner 双模型（plan 注入不落历史）/quality floor（delivery 档纪律前缀）/ctx 徽章（rune 近似 token）——全部 tab 维度，Loop 上 mu 锁 map。
+12. **折叠话题**：关闭 Tab 自动登记 catalog 并折叠（Manager.Catalog 接口），Archive 页一键恢复完整历史。
 
 ## 安全红线（修原版漏洞）
 

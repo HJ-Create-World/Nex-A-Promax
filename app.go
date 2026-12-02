@@ -229,6 +229,7 @@ func (a *App) startup(ctx context.Context) {
 		a.loop.TT = translate.NewTranslator(a.reg, a.keys)
 		a.loop.DeckOutDir = filepath.Join(a.dataDir, "decks")
 		_ = os.MkdirAll(a.loop.DeckOutDir, 0o755)
+		a.loop.ClipboardDir = filepath.Join(a.dataDir, "clipboard")
 	}
 	a.skills = skills.NewStore(a.workDir)
 	a.loop.Skills = a.skills
