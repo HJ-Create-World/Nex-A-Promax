@@ -174,6 +174,51 @@ export namespace approval {
 
 }
 
+export namespace kb {
+	
+	export class Doc {
+	    id: number;
+	    name: string;
+	    source: string;
+	    chunkCount: number;
+	    dim: number;
+	    updatedAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Doc(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.source = source["source"];
+	        this.chunkCount = source["chunkCount"];
+	        this.dim = source["dim"];
+	        this.updatedAt = source["updatedAt"];
+	    }
+	}
+	export class Hit {
+	    docName: string;
+	    seq: number;
+	    text: string;
+	    score: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Hit(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.docName = source["docName"];
+	        this.seq = source["seq"];
+	        this.text = source["text"];
+	        this.score = source["score"];
+	    }
+	}
+
+}
+
 export namespace mcpclient {
 	
 	export class Config {

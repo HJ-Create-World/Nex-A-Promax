@@ -42,6 +42,22 @@ export function HasProviderKeyForTab(arg1) {
   return window['go']['main']['App']['HasProviderKeyForTab'](arg1);
 }
 
+export function KbAddDocForTab(arg1, arg2) {
+  return window['go']['main']['App']['KbAddDocForTab'](arg1, arg2);
+}
+
+export function KbListDocsForTab() {
+  return window['go']['main']['App']['KbListDocsForTab']();
+}
+
+export function KbRemoveDocForTab(arg1) {
+  return window['go']['main']['App']['KbRemoveDocForTab'](arg1);
+}
+
+export function KbSearchForTab(arg1, arg2) {
+  return window['go']['main']['App']['KbSearchForTab'](arg1, arg2);
+}
+
 export function ListApprovalRulesForTab() {
   return window['go']['main']['App']['ListApprovalRulesForTab']();
 }
