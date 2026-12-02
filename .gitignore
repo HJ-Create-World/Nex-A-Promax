@@ -1,0 +1,35 @@
+# Go
+*.exe
+*.exe~
+*.test
+*.out
+build/bin/
+dist/
+
+# Wails
+frontend/dist/
+frontend/node_modules/
+frontend/wailsjs/
+
+# Node
+node_modules/
+*.log
+
+# 本地数据 / 密钥
+*.sqlite
+*.sqlite-*
+*.db
+.env
+.env.*
+data/
+desktop-*.json
+admin_session.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
