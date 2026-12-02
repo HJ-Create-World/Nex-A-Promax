@@ -106,6 +106,10 @@ export function ListProviders() {
   return window['go']['main']['App']['ListProviders']();
 }
 
+export function ListRecentWorkspacesForTab() {
+  return window['go']['main']['App']['ListRecentWorkspacesForTab']();
+}
+
 export function ListRewindPointsForTab(arg1) {
   return window['go']['main']['App']['ListRewindPointsForTab'](arg1);
 }
@@ -116,6 +120,10 @@ export function ListSkillsForTab() {
 
 export function ListTabsForTab() {
   return window['go']['main']['App']['ListTabsForTab']();
+}
+
+export function ListWorkspaceDirsForTab(arg1) {
+  return window['go']['main']['App']['ListWorkspaceDirsForTab'](arg1);
 }
 
 export function RecallMemoryForTab(arg1, arg2) {

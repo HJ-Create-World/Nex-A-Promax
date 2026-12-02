@@ -12,9 +12,19 @@ export function ProvidersPanel(props: {
   const [msg, setMsg] = useState("");
   const [workDir, setWorkDir] = useState("");
   const [wdDraft, setWdDraft] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  const [tree, setTree] = useState<string[]>([]);
+
+  async function openTree(d: string) {
+    try {
+      const items = await (App.ListWorkspaceDirsForTab as unknown as (dir: string) => Promise<string[]>)(d);
+      setTree(items || []);
+    } catch { setTree([]); }
+  }
 
   useEffect(() => {
     (App.GetWorkDirForTab as unknown as () => Promise<string>)().then(setWorkDir).catch(() => {});
+    (App.ListRecentWorkspacesForTab as unknown as () => Promise<string[]>)().then(setRecent).catch(() => {});
   }, []);
 
   async function saveWorkDir() {
@@ -22,6 +32,8 @@ export function ProvidersPanel(props: {
     try {
       await (App.SetWorkDirForTab as unknown as (d: string) => Promise<void>)(wdDraft.trim());
       setWorkDir(wdDraft.trim());
+      (App.ListRecentWorkspacesForTab as unknown as () => Promise<string[]>)().then(setRecent).catch(() => {});
+      void openTree(wdDraft.trim());
       setMsg("work dir updated");
     } catch (e) { setMsg(String(e)); }
   }
@@ -73,6 +85,21 @@ export function ProvidersPanel(props: {
           <input placeholder="new work dir" value={wdDraft} onChange={(e) => setWdDraft(e.target.value)} />
           <button onClick={() => void saveWorkDir()}>Set</button>
         </div>
+        {recent.length > 0 && (
+          <div className="recentws">
+            {recent.map((w) => (
+              <button key={w} className="wschip" title={w}
+                onClick={() => { setWdDraft(w); void saveWorkDir(); }}>
+                {w.split(/[\\/]/).pop()}
+              </button>
+            ))}
+          </div>
+        )}
+        {tree.length > 0 && (
+          <div className="wstree">
+            {tree.slice(0, 24).map((n) => <div key={n} className={n.endsWith("/") ? "wsdir" : "wsfile"}>{n}</div>)}
+          </div>
+        )}
       </div>
       <p className="hint">Keys are stored in the OS credential store (Credential Manager / Keychain), never in plaintext files.</p>
       {props.providers.map((p) => (

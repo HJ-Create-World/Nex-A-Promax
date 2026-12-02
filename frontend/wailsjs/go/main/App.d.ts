@@ -64,11 +64,15 @@ export function ListMemoryForTab(arg1:string):Promise<Array<memory.Hit>>;
 
 export function ListProviders():Promise<Array<provider.ProviderConfig>>;
 
+export function ListRecentWorkspacesForTab():Promise<Array<string>>;
+
 export function ListRewindPointsForTab(arg1:string):Promise<Array<agent.RewindPoint>>;
 
 export function ListSkillsForTab():Promise<Array<skills.Skill>>;
 
 export function ListTabsForTab():Promise<Array<agent.Tab>>;
+
+export function ListWorkspaceDirsForTab(arg1:string):Promise<Array<string>>;
 
 export function RecallMemoryForTab(arg1:Array<string>,arg2:number):Promise<Array<memory.Hit>>;
 

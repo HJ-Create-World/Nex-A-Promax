@@ -3,9 +3,11 @@ package main
 import (
 	"net/http"
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"time"
 
 	"github.com/hj/nex-a-promax/internal/agui"
@@ -39,6 +41,7 @@ type App struct {
 	reg         *provider.Registry
 	keys        provider.KeyStore
 	workDir     string
+	wsList      []string // F1.5 最近工作区（持久化 workspaces.json）
 	approval    *approval.Interceptor
 	uiApprover  *approval.UIApprover
 	mem         *memory.Store
@@ -65,6 +68,10 @@ func (a *App) startup(ctx context.Context) {
 	a.dataDir = filepath.Join(home, ".nex-a-promax")
 	_ = os.MkdirAll(a.dataDir, 0o755)
 	a.workDir = home
+	// F1.5: 恢复最近工作区列表
+	if b, err := os.ReadFile(filepath.Join(a.dataDir, "workspaces.json")); err == nil {
+		_ = json.Unmarshal(b, &a.wsList)
+	}
 
 	// provider registry + keyring
 	a.reg = provider.NewRegistry()
@@ -520,18 +527,62 @@ func (a *App) DefaultProviderForTab() (provider.ProviderConfig, error) {
 	return a.reg.Default()
 }
 
-// SetWorkDirForTab 设置工作目录（工具执行根）
+// SetWorkDirForTab 设置工作目录（工具执行根）并记录为最近工作区
 func (a *App) SetWorkDirForTab(dir string) error {
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
 		return fmt.Errorf("not a directory: %s", dir)
 	}
 	a.workDir = dir
+	a.rememberWorkspace(dir)
 	return nil
 }
 
 // GetWorkDirForTab 当前工作目录
 func (a *App) GetWorkDirForTab() string {
 	return a.workDir
+}
+
+// rememberWorkspace 记录最近工作区（去重、最多 8 个、持久化 workspaces.json）
+func (a *App) rememberWorkspace(dir string) {
+	out := []string{dir}
+	for _, w := range a.wsList {
+		if w != dir && len(out) < 8 {
+			out = append(out, w)
+		}
+	}
+	a.wsList = out
+	b, _ := json.Marshal(out)
+	_ = os.WriteFile(filepath.Join(a.dataDir, "workspaces.json"), b, 0o600)
+}
+
+// ListRecentWorkspacesForTab 最近工作区列表（F1.5）
+func (a *App) ListRecentWorkspacesForTab() []string {
+	return a.wsList
+}
+
+// ListWorkspaceDirsForTab 枚举某工作区下的子目录 + 顶层文件（项目树 v1）
+func (a *App) ListWorkspaceDirsForTab(dir string) ([]string, error) {
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		return nil, fmt.Errorf("not a directory: %s", dir)
+	}
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, e := range ents {
+		name := e.Name()
+		if strings.HasPrefix(name, ".") {
+			continue
+		}
+		if e.IsDir() {
+			out = append(out, name+"/")
+		} else {
+			out = append(out, name)
+		}
+	}
+	sort.Strings(out)
+	return out, nil
 }
 // KbAddDocForTab 添加/替换知识文档（分块+向量化入库）
 func (a *App) KbAddDocForTab(name, text string) error {
