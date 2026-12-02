@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -100,24 +101,39 @@ func (b *Builtin) Execute(ctx context.Context, name, input string) (string, erro
 		if v, ok := args["timeout_ms"].(float64); ok && v > 0 {
 			timeoutMs = int(v)
 		}
+		if timeoutMs > 600000 {
+			timeoutMs = 600000 // 上限 10 分钟
+		}
 		return b.runCommand(ctx, str("command"), time.Duration(timeoutMs)*time.Millisecond)
 	default:
 		return "", fmt.Errorf("unknown tool: %s", name)
 	}
 }
 
-func (b *Builtin) resolve(p string) string {
+// resolve 把工具路径收敛进工作目录，拒绝 .. 逃逸与绝对路径出界
+func (b *Builtin) resolve(p string) (string, error) {
 	if p == "" {
-		return b.WorkDir
+		return b.WorkDir, nil
 	}
+	var fp string
 	if filepath.IsAbs(p) {
-		return p
+		// 绝对路径：仅允许位于工作目录之内
+		fp = filepath.Clean(p)
+	} else {
+		fp = filepath.Clean(filepath.Join(b.WorkDir, p))
 	}
-	return filepath.Join(b.WorkDir, p)
+	rel, err := filepath.Rel(b.WorkDir, fp)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("path escapes workspace: %s", p)
+	}
+	return fp, nil
 }
 
 func (b *Builtin) readFile(p string) (string, error) {
-	fp := b.resolve(p)
+	fp, err := b.resolve(p)
+	if err != nil {
+		return "", err
+	}
 	d, err := os.ReadFile(fp)
 	if err != nil {
 		return "", err
@@ -129,7 +145,10 @@ func (b *Builtin) readFile(p string) (string, error) {
 }
 
 func (b *Builtin) writeFile(p, content string) (string, error) {
-	fp := b.resolve(p)
+	fp, err := b.resolve(p)
+	if err != nil {
+		return "", err
+	}
 	if err := os.MkdirAll(filepath.Dir(fp), 0o755); err != nil {
 		return "", err
 	}
@@ -140,7 +159,10 @@ func (b *Builtin) writeFile(p, content string) (string, error) {
 }
 
 func (b *Builtin) listDir(p string) (string, error) {
-	fp := b.resolve(p)
+	fp, err := b.resolve(p)
+	if err != nil {
+		return "", err
+	}
 	entries, err := os.ReadDir(fp)
 	if err != nil {
 		return "", err
@@ -156,6 +178,16 @@ func (b *Builtin) listDir(p string) (string, error) {
 	return sb.String(), nil
 }
 
+// maxToolOutput 工具输出上限（64KB），超出截断并标注
+const maxToolOutput = 1 << 16
+
+func truncateOutput(s string) string {
+	if len(s) <= maxToolOutput {
+		return s
+	}
+	return s[:maxToolOutput] + "\n... (output truncated at 64KB)"
+}
+
 func (b *Builtin) runCommand(ctx context.Context, command string, timeout time.Duration) (string, error) {
 	if strings.TrimSpace(command) == "" {
 		return "", fmt.Errorf("empty command")
@@ -169,17 +201,63 @@ func (b *Builtin) runCommand(ctx context.Context, command string, timeout time.D
 		cmd = exec.CommandContext(cctx, "sh", "-c", command)
 	}
 	cmd.Dir = b.WorkDir
+	// 环境净化：白名单透传，防止 API key/代理变量泄漏进子进程
+	cmd.Env = sanitizedEnv()
+	// 超时杀进程树：Windows 上默认 Cancel 只杀直接子进程，孙进程持 pipe 会卡死 Wait
+	if runtime.GOOS == "windows" {
+		cmd.Cancel = func() error {
+			if cmd.Process != nil {
+				kill := exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid))
+				_ = kill.Run()
+			}
+			return nil
+		}
+		cmd.WaitDelay = 5 * time.Second
+	}
 	var out strings.Builder
 	var errb strings.Builder
 	cmd.Stdout = &out
 	cmd.Stderr = &errb
 	runErr := cmd.Run()
-	result := out.String()
+	result := truncateOutput(out.String())
 	if errb.Len() > 0 {
-		result += "\n[stderr]\n" + errb.String()
+		result += "\n[stderr]\n" + truncateOutput(errb.String())
 	}
 	if runErr != nil {
 		return result, runErr
 	}
 	return result, nil
+}
+
+// sanitizedEnv 子进程环境白名单（系统 PATH/TEMP/USERPROFILE 等 + 语言运行时常规变量）
+func sanitizedEnv() []string {
+	allow := map[string]bool{
+		"PATH": true, "PATHEXT": true, "SystemRoot": true, "SystemDrive": true,
+		"TEMP": true, "TMP": true, "USERPROFILE": true, "HOMEDRIVE": true, "HOMEPATH": true,
+		"APPDATA": true, "LOCALAPPDATA": true, "PROGRAMDATA": true, "PROGRAMFILES": true,
+		"WINDIR": true, "COMSPEC": true, "COMPUTERNAME": true, "USERNAME": true,
+		"OS": true, "PROCESSOR_ARCHITECTURE": true, "NUMBER_OF_PROCESSORS": true,
+		// Go / Node 开发链路
+		"GOPATH": true, "GOROOT": true, "GOCACHE": true, "GOMODCACHE": true, "GOPROXY": true,
+		"HOME": true, "LANG": true, "TZ": true,
+	}
+	var out []string
+	for _, kv := range os.Environ() {
+		eq := strings.Index(kv, "=")
+		if eq <= 0 {
+			continue
+		}
+		k := kv[:eq]
+		upper := strings.ToUpper(k)
+		// 阻断一切密钥/代理类变量
+		if strings.Contains(upper, "KEY") || strings.Contains(upper, "TOKEN") ||
+			strings.Contains(upper, "SECRET") || strings.Contains(upper, "PROXY") ||
+			strings.Contains(upper, "PASSWORD") || strings.Contains(upper, "CREDENTIAL") {
+			continue
+		}
+		if allow[k] || allow[upper] {
+			out = append(out, kv)
+		}
+	}
+	return out
 }
