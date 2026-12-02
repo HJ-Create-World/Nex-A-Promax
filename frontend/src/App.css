@@ -122,3 +122,10 @@
 .tag.replace { background: #5a4a1d; color: #ffe3a0; }
 .tag.approve { background: #2b4a8a; color: #b9d0ff; }
 .dim { color: var(--fg-dim, #888); }
+
+.usetotal { display: flex; gap: 8px; margin: 8px 0; }
+.uselist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.uselist li { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.uselist .bar { flex: 1; height: 8px; background: #2a2a33; border-radius: 4px; overflow: hidden; min-width: 60px; }
+.uselist .bar span { display: block; height: 100%; background: linear-gradient(90deg, #6ea8fe, #a78bfa); border-radius: 4px; }
+.tag.ok { background: #1d3b2a; color: #7ee2a8; }

@@ -46,6 +46,10 @@ export function ListApprovalRulesForTab() {
   return window['go']['main']['App']['ListApprovalRulesForTab']();
 }
 
+export function ListMCPServersForTab() {
+  return window['go']['main']['App']['ListMCPServersForTab']();
+}
+
 export function ListMemoryForTab(arg1) {
   return window['go']['main']['App']['ListMemoryForTab'](arg1);
 }
@@ -56,6 +60,10 @@ export function ListProviders() {
 
 export function ListRewindPointsForTab(arg1) {
   return window['go']['main']['App']['ListRewindPointsForTab'](arg1);
+}
+
+export function ListSkillsForTab() {
+  return window['go']['main']['App']['ListSkillsForTab']();
 }
 
 export function ListTabsForTab() {
@@ -94,10 +102,26 @@ export function SetProviderKeyForTab(arg1, arg2) {
   return window['go']['main']['App']['SetProviderKeyForTab'](arg1, arg2);
 }
 
+export function SetSkillEnabledForTab(arg1, arg2) {
+  return window['go']['main']['App']['SetSkillEnabledForTab'](arg1, arg2);
+}
+
 export function SetWorkDirForTab(arg1) {
   return window['go']['main']['App']['SetWorkDirForTab'](arg1);
 }
 
+export function StartMCPServerForTab(arg1) {
+  return window['go']['main']['App']['StartMCPServerForTab'](arg1);
+}
+
+export function StopMCPServerForTab(arg1) {
+  return window['go']['main']['App']['StopMCPServerForTab'](arg1);
+}
+
 export function SubmitRemoteTab(arg1, arg2) {
   return window['go']['main']['App']['SubmitRemoteTab'](arg1, arg2);
+}
+
+export function UsageSummaryForTab(arg1, arg2) {
+  return window['go']['main']['App']['UsageSummaryForTab'](arg1, arg2);
 }

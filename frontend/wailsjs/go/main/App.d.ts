@@ -4,6 +4,9 @@ import {agent} from '../models';
 import {provider} from '../models';
 import {approval} from '../models';
 import {memory} from '../models';
+import {skills} from '../models';
+import {mcpclient} from '../models';
+import {store} from '../models';
 
 export function ActivateTabForTab(arg1:string):Promise<void>;
 
@@ -27,11 +30,15 @@ export function HasProviderKeyForTab(arg1:string):Promise<boolean>;
 
 export function ListApprovalRulesForTab():Promise<Array<approval.Rule>>;
 
+export function ListMCPServersForTab():Promise<Array<Record<string, any>>>;
+
 export function ListMemoryForTab(arg1:string):Promise<Array<memory.Hit>>;
 
 export function ListProviders():Promise<Array<provider.ProviderConfig>>;
 
 export function ListRewindPointsForTab(arg1:string):Promise<Array<agent.RewindPoint>>;
+
+export function ListSkillsForTab():Promise<Array<skills.Skill>>;
 
 export function ListTabsForTab():Promise<Array<agent.Tab>>;
 
@@ -51,6 +58,14 @@ export function SetDefaultProviderForTab(arg1:string):Promise<void>;
 
 export function SetProviderKeyForTab(arg1:string,arg2:string):Promise<void>;
 
+export function SetSkillEnabledForTab(arg1:string,arg2:boolean):Promise<void>;
+
 export function SetWorkDirForTab(arg1:string):Promise<void>;
 
+export function StartMCPServerForTab(arg1:mcpclient.Config):Promise<string>;
+
+export function StopMCPServerForTab(arg1:string):Promise<void>;
+
 export function SubmitRemoteTab(arg1:string,arg2:string):Promise<void>;
+
+export function UsageSummaryForTab(arg1:string,arg2:string):Promise<Array<store.UsageDay>>;

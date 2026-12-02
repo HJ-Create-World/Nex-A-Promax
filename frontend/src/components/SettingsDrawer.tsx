@@ -2,9 +2,12 @@ import { useState } from "react";
 import { ProvidersPanel } from "./ProvidersPanel";
 import { ApprovalRulesPanel } from "./ApprovalRulesPanel";
 import { MemoryPanel } from "./MemoryPanel";
+import { UsagePanel } from "./UsagePanel";
+import { MCPServersPanel } from "./MCPServersPanel";
+import { SkillsPanel } from "./SkillsPanel";
 import { provider } from "../../wailsjs/go/models";
 
-const TABS = ["Providers", "Approvals", "Memory"] as const;
+const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsDrawer(props: {
@@ -37,6 +40,9 @@ export function SettingsDrawer(props: {
       )}
       {tab === "Approvals" && <ApprovalRulesPanel />}
       {tab === "Memory" && <MemoryPanel />}
+      {tab === "Skills" && <SkillsPanel />}
+      {tab === "MCP" && <MCPServersPanel />}
+      {tab === "Usage" && <UsagePanel />}
     </div>
   );
 }

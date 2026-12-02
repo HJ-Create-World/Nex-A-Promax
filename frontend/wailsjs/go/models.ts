@@ -174,6 +174,29 @@ export namespace approval {
 
 }
 
+export namespace mcpclient {
+	
+	export class Config {
+	    name: string;
+	    command: string;
+	    args?: string[];
+	    env?: Record<string, string>;
+	
+	    static createFrom(source: any = {}) {
+	        return new Config(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.command = source["command"];
+	        this.args = source["args"];
+	        this.env = source["env"];
+	    }
+	}
+
+}
+
 export namespace memory {
 	
 	export class Hit {
@@ -215,6 +238,54 @@ export namespace provider {
 	        this.wire = source["wire"];
 	        this.baseUrl = source["baseUrl"];
 	        this.model = source["model"];
+	    }
+	}
+
+}
+
+export namespace skills {
+	
+	export class Skill {
+	    name: string;
+	    description: string;
+	    path: string;
+	    enabled: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Skill(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.description = source["description"];
+	        this.path = source["path"];
+	        this.enabled = source["enabled"];
+	    }
+	}
+
+}
+
+export namespace store {
+	
+	export class UsageDay {
+	    day: string;
+	    model: string;
+	    inputTokens: number;
+	    outputTokens: number;
+	    reasoningTokens: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new UsageDay(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.day = source["day"];
+	        this.model = source["model"];
+	        this.inputTokens = source["inputTokens"];
+	        this.outputTokens = source["outputTokens"];
+	        this.reasoningTokens = source["reasoningTokens"];
 	    }
 	}
 
