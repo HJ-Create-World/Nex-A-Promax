@@ -348,7 +348,10 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 
 // mergedToolDefs 内置工具 + 各 MCP 服务器工具合并
 func (l *Loop) mergedToolDefs() []provider.ToolDef {
-	defs := l.tools.Definitions()
+	var defs []provider.ToolDef
+	if l.tools != nil {
+		defs = l.tools.Definitions()
+	}
 	if l.TT != nil {
 		defs = append(defs, provider.ToolDef{
 			Name:        "translate_text",

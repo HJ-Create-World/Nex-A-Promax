@@ -20,6 +20,7 @@ func main() {
 	}
 
 	http.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("HIT /v1/chat/completions from %s model-body-len=%d", r.RemoteAddr, r.ContentLength);
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.WriteHeader(200)
 		f := w.(http.Flusher)

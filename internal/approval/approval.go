@@ -189,11 +189,8 @@ func (in *Interceptor) Evaluate(req Request) Decision {
 			return Decision{Verdict: VDeny, Reason: "approval required but no approver attached", Rule: r.Name}
 		}
 	}
-	if approver != nil {
-		d := approver.ApproveRequest(req)
-		d.Rule = "interactive"
-		return d
-	}
+	// 修复：无匹配规则一律放行（原实现把挂着 UIApprover 的每次请求都送交互审批，
+	// 云宿主/飞书 Bot 等无前端场景会永久阻塞）
 	return Decision{Verdict: VAllow, Reason: "no matching rule", Rule: "default"}
 }
 

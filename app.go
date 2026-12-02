@@ -72,6 +72,11 @@ func (a *App) startup(ctx context.Context) {
 		a.reg.Register(p)
 	}
 	_ = a.reg.LoadFrom(a.providersPath())
+	// E2E 后门：NEXA_E2E_BASEURL 指向 mock openai-compat 服务器时注册 e2e provider 并设默认（联调用）
+	if v := os.Getenv("NEXA_E2E_BASEURL"); v != "" {
+		_ = a.reg.Upsert(provider.ProviderConfig{ID: "e2e", Name: "E2E Mock", Wire: provider.WireOpenAICompat, BaseURL: v, Model: "e2e-mock"})
+		_ = a.reg.SetDefaultForTab("e2e")
+	}
 	a.keys = provider.NewFileKeyStore(a.dataDir)
 
 	// Tab 管理器（布局恢复）
