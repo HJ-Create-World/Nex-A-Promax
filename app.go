@@ -25,6 +25,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/provider"
 	"github.com/hj/nex-a-promax/internal/skills"
 	"github.com/hj/nex-a-promax/internal/store"
+	"github.com/hj/nex-a-promax/internal/tray"
 	"github.com/hj/nex-a-promax/internal/tool"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -154,6 +155,24 @@ func (a *App) startup(ctx context.Context) {
 		}()
 		runtime.LogInfof(ctx, "cloud host listening on %s", addr)
 	}
+	// M4: 系统托盘
+	tray.Start(tray.Actions{
+		Show: func() {
+			runtime.WindowUnminimise(ctx)
+			runtime.WindowShow(ctx)
+		},
+		CheckUpd: func() {
+			if oc, err := a.otaClient(); err == nil && oc != nil {
+				if m, cerr := oc.Check(context.Background()); cerr == nil && m != nil {
+					runtime.EventsEmit(ctx, "ota:available", m)
+				}
+			}
+		},
+		Quit: func() {
+			runtime.Quit(ctx)
+		},
+	})
+
 	// M4: 飞书 Bot（可选；NEXA_FEISHU_APP_ID/SECRET + NEXA_FEISHU_ADDR=:8091 启用）
 	if appID := os.Getenv("NEXA_FEISHU_APP_ID"); appID != "" && os.Getenv("NEXA_FEISHU_SECRET") != "" && os.Getenv("NEXA_FEISHU_ADDR") != "" {
 		bot := feishubot.NewBot(feishubot.Config{
@@ -355,6 +374,7 @@ func (a *App) shutdown(ctx context.Context) {
 	if a.feishuSrv != nil {
 		_ = a.feishuSrv.Close()
 	}
+	tray.Stop()
 }
 
 // ===== Tab API（ForTab 族）=====
