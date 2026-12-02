@@ -36,6 +36,13 @@ type Manager struct {
 	tabs     []Tab
 	activeID string
 	sessions map[string]*Session // tabID -> session
+	Catalog  SessionArchiver     // 可选：关闭 Tab 时登记+归档（F1.1）；nil = 只删
+}
+
+// SessionArchiver catalog 归档接口（避免 agent -> store 直接依赖）
+type SessionArchiver interface {
+	UpsertCatalogSession(sessionID, tabID, title string) error
+	FoldSession(sessionID string) error
 }
 
 // NewManager 创建 Tab 管理器并从 desktop-tabs.json 恢复布局
@@ -169,6 +176,11 @@ func (m *Manager) CloseTabWithPolicy(tabID string) error {
 	}
 	if idx < 0 {
 		return fmt.Errorf("tab not found: %s", tabID)
+	}
+	closed := m.tabs[idx]
+	if m.Catalog != nil {
+		_ = m.Catalog.UpsertCatalogSession(tabID, tabID, closed.Title)
+		_ = m.Catalog.FoldSession(tabID)
 	}
 	m.tabs = append(m.tabs[:idx], m.tabs[idx+1:]...)
 	if m.activeID == tabID && len(m.tabs) > 0 {

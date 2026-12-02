@@ -221,6 +221,9 @@ func (a *App) startup(ctx context.Context) {
 	st, serr := store.Open(a.dataDir)
 	if serr == nil {
 		a.store = st
+		if a.man != nil {
+			a.man.Catalog = st // F1.1: 关闭 Tab 归档到 catalog
+		}
 		a.kb = kb.NewStore(st.Catalog)
 		a.loop.KB = a.kb
 		a.loop.TT = translate.NewTranslator(a.reg, a.keys)
