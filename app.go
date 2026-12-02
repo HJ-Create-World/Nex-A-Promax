@@ -12,6 +12,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/provider"
+	"github.com/hj/nex-a-promax/internal/skills"
 	"github.com/hj/nex-a-promax/internal/store"
 	"github.com/hj/nex-a-promax/internal/tool"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -31,6 +32,7 @@ type App struct {
 	mem         *memory.Store
 	mcp         *mcpclient.Manager
 	store       *store.Store
+	skills      *skills.Store
 }
 
 func NewApp() *App {
@@ -103,6 +105,8 @@ func (a *App) startup(ctx context.Context) {
 	if serr == nil {
 		a.store = st
 	}
+	a.skills = skills.NewStore(a.workDir)
+	a.loop.Skills = a.skills
 	a.loop.Approval = a.approval
 	a.loop.Memory = a.mem
 	a.loop.MCP = a.mcp
@@ -195,6 +199,22 @@ func (a *App) StopMCPServerForTab(name string) error {
 	err := s.Stop()
 	_ = err
 	return nil
+}
+
+// ===== M2 skills API（ForTab 族）=====
+
+// ListSkillsForTab 扫描已挂载技能
+func (a *App) ListSkillsForTab() []skills.Skill {
+	out, err := a.skills.Scan()
+	if err != nil {
+		return []skills.Skill{}
+	}
+	return out
+}
+
+// SetSkillEnabledForTab 启用/停用（对齐原版 SetSkillEnabled）
+func (a *App) SetSkillEnabledForTab(name string, enabled bool) error {
+	return a.skills.SetEnabled(name, enabled)
 }
 
 // ===== M2 usage API（ForTab 族）=====

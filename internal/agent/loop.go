@@ -10,6 +10,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
+	"github.com/hj/nex-a-promax/internal/skills"
 	"github.com/hj/nex-a-promax/internal/provider"
 )
 
@@ -45,6 +46,8 @@ type Loop struct {
 	Memory *memory.Store
 	// M2: MCP 服务器管理（可选；nil = 无 MCP 工具）
 	MCP *mcpclient.Manager
+	// M2: 技能（可选；nil = 无技能）
+	Skills *skills.Store
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -84,8 +87,15 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 	for round := 0; round < 16; round++ { // 工具调用轮次上限（防失控）
 		// 组装消息历史（wire 格式）+ 记忆召回注入
 		wireMsgs := l.toWire(sess)
+		sysPrefix := []provider.ChatMessage{}
 		if memCtx := l.memoryContext(userText); memCtx != "" {
-			wireMsgs = append([]provider.ChatMessage{{Role: "system", Content: memCtx}}, wireMsgs...)
+			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: memCtx})
+		}
+		if skCtx := l.skillsContext(); skCtx != "" {
+			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: skCtx})
+		}
+		if len(sysPrefix) > 0 {
+			wireMsgs = append(sysPrefix, wireMsgs...)
 		}
 		var asstBuf strings.Builder
 		var toolCalls []provider.WireToolCall
@@ -220,6 +230,9 @@ func (l *Loop) CancelJobForTab(tabID string) {
 
 // routeExecute 工具执行统一入口：mcp_ 前缀路由 MCP 服务器，其余走内置
 func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, error) {
+	if name == "load_skill" {
+		return l.loadSkill(input)
+	}
 	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
 		var args map[string]any
 		_ = json.Unmarshal([]byte(input), &args)
@@ -272,6 +285,19 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 // mergedToolDefs 内置工具 + 各 MCP 服务器工具合并
 func (l *Loop) mergedToolDefs() []provider.ToolDef {
 	defs := l.tools.Definitions()
+	if l.Skills != nil {
+		defs = append(defs, provider.ToolDef{
+			Name:        "load_skill",
+			Description: "Load an enabled skill by name and return its full content. Skills list is provided in system context.",
+			Parameters: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"name": map[string]interface{}{"type": "string", "description": "Skill name from the available skills list"},
+				},
+				"required": []string{"name"},
+			},
+		})
+	}
 	if l.MCP == nil {
 		return defs
 	}
