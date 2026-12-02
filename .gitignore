@@ -33,3 +33,6 @@ admin_session.json
 # OS
 Thumbs.db
 .DS_Store
+
+# DSH/gh local artifacts
+.local/
