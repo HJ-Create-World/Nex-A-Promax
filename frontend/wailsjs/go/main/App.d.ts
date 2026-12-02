@@ -36,6 +36,8 @@ export function DefaultProviderForTab():Promise<provider.ProviderConfig>;
 
 export function DeleteMemoryForTab(arg1:string,arg2:string):Promise<void>;
 
+export function ExportReportForTab(arg1:string):Promise<string>;
+
 export function GetMessagesForTab(arg1:string):Promise<Array<agent.Message>>;
 
 export function GetWorkDirForTab():Promise<string>;

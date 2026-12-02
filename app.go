@@ -615,3 +615,17 @@ func (a *App) RunSubagentForTab(parentTabID, name, prompt, task string) (string,
 	}
 	return res.Replies[len(res.Replies)-1], nil
 }
+
+// ===== M3 打磨：日报导出 =====
+
+// ExportReportForTab 导出某日日报为 HTML（dataDir/reports/），返回文件路径
+func (a *App) ExportReportForTab(day string) (string, error) {
+	if a.daily == nil {
+		return "", fmt.Errorf("daily store not ready")
+	}
+	r, err := a.daily.GetReport(day)
+	if err != nil {
+		return "", err
+	}
+	return daily.ExportHTML(r, filepath.Join(a.dataDir, "reports"))
+}

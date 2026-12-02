@@ -50,6 +50,10 @@ export function DeleteMemoryForTab(arg1, arg2) {
   return window['go']['main']['App']['DeleteMemoryForTab'](arg1, arg2);
 }
 
+export function ExportReportForTab(arg1) {
+  return window['go']['main']['App']['ExportReportForTab'](arg1);
+}
+
 export function GetMessagesForTab(arg1) {
   return window['go']['main']['App']['GetMessagesForTab'](arg1);
 }
