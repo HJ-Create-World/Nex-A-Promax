@@ -9,7 +9,7 @@ dist/
 # Wails
 frontend/dist/
 frontend/node_modules/
-frontend/wailsjs/
+# wailsjs 生成绑定要入库：App.tsx 直接 import，克隆后必须存在
 
 # Node
 node_modules/
