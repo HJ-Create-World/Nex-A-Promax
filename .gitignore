@@ -36,3 +36,4 @@ Thumbs.db
 
 # DSH/gh local artifacts
 .local/
+internal/agent/master.key
