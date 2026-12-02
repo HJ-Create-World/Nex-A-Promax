@@ -18,6 +18,8 @@ type ChatRequest struct {
 	Messages []ChatMessage
 	Tools    []ToolDef
 	Stream   bool
+	// ReasoningEffort 可选推理力度（minimal/low/medium/high/max）；空 = 不发送（零开销）
+	ReasoningEffort string
 }
 
 // ChatMessage 统一消息
@@ -84,6 +86,7 @@ type chatRequest struct {
 	Tools    []ToolDef     `json:"tools,omitempty"`
 	Stream   bool          `json:"stream"`
 	StreamOptions *streamOptions `json:"stream_options,omitempty"`
+	ReasoningEffort string       `json:"reasoning_effort,omitempty"`
 }
 
 type streamOptions struct {
@@ -128,6 +131,7 @@ func (c *OpenAICompatClient) StreamChat(ctx context.Context, req ChatRequest, on
 		Tools:    req.Tools,
 		Stream:   true,
 		StreamOptions: &streamOptions{IncludeUsage: true},
+		ReasoningEffort: req.ReasoningEffort,
 	}
 	body, err := json.Marshal(wireReq)
 	if err != nil {

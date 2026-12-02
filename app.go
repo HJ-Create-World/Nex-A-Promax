@@ -505,6 +505,16 @@ func (a *App) SetDefaultProviderForTab(providerID string) error {
 	return a.reg.SaveTo(a.providersPath())
 }
 
+// SetEffortForTab 设置会话推理力度（F2.1 五档）
+func (a *App) SetEffortForTab(tabID, effort string) error {
+	switch effort {
+	case "", "minimal", "low", "medium", "high", "max":
+		a.loop.SetEffortForTab(tabID, effort)
+		return nil
+	}
+	return fmt.Errorf("invalid effort: %s", effort)
+}
+
 // DefaultProviderForTab 当前默认渠道
 func (a *App) DefaultProviderForTab() (provider.ProviderConfig, error) {
 	return a.reg.Default()

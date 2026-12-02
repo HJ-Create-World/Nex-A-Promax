@@ -88,6 +88,8 @@ export function SetApprovalDecisionForTab(arg1:string,arg2:boolean,arg3:string):
 
 export function SetDefaultProviderForTab(arg1:string):Promise<void>;
 
+export function SetEffortForTab(arg1:string,arg2:string):Promise<void>;
+
 export function SetProviderKeyForTab(arg1:string,arg2:string):Promise<void>;
 
 export function SetSkillEnabledForTab(arg1:string,arg2:boolean):Promise<void>;

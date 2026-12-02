@@ -154,6 +154,10 @@ export function SetDefaultProviderForTab(arg1) {
   return window['go']['main']['App']['SetDefaultProviderForTab'](arg1);
 }
 
+export function SetEffortForTab(arg1, arg2) {
+  return window['go']['main']['App']['SetEffortForTab'](arg1, arg2);
+}
+
 export function SetProviderKeyForTab(arg1, arg2) {
   return window['go']['main']['App']['SetProviderKeyForTab'](arg1, arg2);
 }

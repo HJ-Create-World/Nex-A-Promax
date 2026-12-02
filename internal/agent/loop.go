@@ -56,10 +56,30 @@ type Loop struct {
 	KB *kb.Store
 	// M3: 翻译器（可选；nil = 无翻译工具）
 	TT *translate.Translator
+	// F2.1: effort 五档（tabID -> minimal/low/medium/high/max；空 = 不发送）
+	Efforts map[string]string
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
-	return &Loop{registry: reg, keys: keys, tools: tools, events: ev, cancels: map[string]context.CancelFunc{}}
+	efforts := map[string]string{}
+	return &Loop{Efforts: efforts, registry: reg, keys: keys, tools: tools, events: ev, cancels: map[string]context.CancelFunc{}}
+}
+
+// SetEffortForTab 设置会话推理力度（F2.1 五档；空串清除）
+func (l *Loop) SetEffortForTab(tabID, effort string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.Efforts == nil {
+		l.Efforts = map[string]string{}
+	}
+	l.Efforts[tabID] = effort
+}
+
+// EffortForTab 读取会话推理力度
+func (l *Loop) EffortForTab(tabID string) string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.Efforts[tabID]
 }
 
 // RunTurnForTab 跑一轮对话（含 0..N 次工具调用）。
@@ -138,6 +158,7 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 			Model:    pc.Model,
 			Messages: wireMsgs,
 			Tools:    l.mergedToolDefs(),
+			ReasoningEffort: l.EffortForTab(tabID),
 		}, func(ev provider.StreamEvent) error {
 			switch ev.Type {
 			case "text_delta":

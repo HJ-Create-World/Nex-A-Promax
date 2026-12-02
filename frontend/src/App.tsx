@@ -21,6 +21,7 @@ export default function AppRoot() {
   const [showSettings, setShowSettings] = useState(false);
   const [showOnboard, setShowOnboard] = useState(false);
   const [tabUsage, setTabUsage] = useState<Record<string, { in: number; out: number }>>({});
+  const [effort, setEffort] = useState("");
   const [providers, setProviders] = useState<provider.ProviderConfig[]>([]);
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [defaultId, setDefaultId] = useState("");
@@ -50,6 +51,14 @@ export default function AppRoot() {
       setSubOpen(false); setSubName(""); setSubTask("");
     } catch (e) { setErr(String(e)); }
     setSubBusy(false);
+  };
+
+  const changeEffort = async (e: string) => {
+    setEffort(e);
+    if (!activeId) return;
+    try {
+      await (App.SetEffortForTab as unknown as (id: string, eff: string) => Promise<void>)(activeId, e);
+    } catch (err) { setErr(String(err)); }
   };
 
   const decideApproval = async (requestId: string, allow: boolean) => {
@@ -237,6 +246,14 @@ export default function AppRoot() {
           <span className="modelbadge">
             {(() => { const p = providers.find((p) => p.id === defaultId); return p ? p.model : "no model"; })()}
           </span>
+          <select className="effortsel" value={effort} onChange={(e) => void changeEffort(e.target.value)} title="Reasoning effort">
+            <option value="">effort: default</option>
+            <option value="minimal">minimal</option>
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+            <option value="max">max</option>
+          </select>
           {(() => { const u = tabUsage[activeId]; return u && (u.in + u.out) > 0 ? (
             <span className="tokbadge" title="input / output tokens (this session)">
               {u.in >= 1000 ? (u.in / 1000).toFixed(1) + "k" : u.in} / {u.out >= 1000 ? (u.out / 1000).toFixed(1) + "k" : u.out}
