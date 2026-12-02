@@ -91,14 +91,23 @@ func (s *Session) replay() error {
 		return err
 	}
 	defer f.Close()
+	key, _ := MasterKey(filepath.Dir(s.filePath))
 	sc := newScanner(f)
 	for sc.Scan() {
 		line := sc.Bytes()
 		if len(line) == 0 {
 			continue
 		}
+		body := line
+		if !isLegacyLine(line) && key != nil {
+			v, verr := verifyLine(key, line)
+			if verr != nil {
+				continue // 篡改/损坏行 fail-closed 跳过
+			}
+			body = v
+		}
 		var m Message
-		if err := json.Unmarshal(line, &m); err != nil {
+		if err := json.Unmarshal(body, &m); err != nil {
 			continue
 		}
 		s.messages = append(s.messages, m)
@@ -116,12 +125,16 @@ func (s *Session) Append(m Message) error {
 	if err != nil {
 		return err
 	}
+	key, kerr := MasterKey(filepath.Dir(s.filePath))
+	if kerr != nil {
+		return kerr
+	}
 	f, err := os.OpenFile(s.filePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	if _, err := f.Write(append(b, 0x0A)); err != nil {
+	if _, err := f.Write(append(signLine(key, b), 0x0A)); err != nil {
 		return err
 	}
 	s.messages = append(s.messages, m)
