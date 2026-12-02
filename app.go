@@ -598,3 +598,20 @@ func (a *App) ApplyUpdateForTab(m *ota.Manifest) (string, error) {
 	}
 	return c.Apply(context.Background(), m)
 }
+
+// ===== M4 打磨：子智能体 API =====
+
+// RunSubagentForTab 在独立子会话里跑一个子智能体（prompt 前缀 + 任务），返回最后回复
+func (a *App) RunSubagentForTab(parentTabID, name, prompt, task string) (string, error) {
+	res, err := a.loop.RunSubagent(context.Background(), a.dataDir, parentTabID, agent.SubagentDef{
+		Name:   name,
+		Prompt: prompt,
+	}, task)
+	if err != nil {
+		return "", err
+	}
+	if len(res.Replies) == 0 {
+		return "", fmt.Errorf("no assistant reply in subagent %s", name)
+	}
+	return res.Replies[len(res.Replies)-1], nil
+}

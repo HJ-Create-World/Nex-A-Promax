@@ -74,6 +74,8 @@ export function RenameTabForTab(arg1:string,arg2:string):Promise<void>;
 
 export function RewindTabForTab(arg1:string,arg2:agent.RewindPoint):Promise<void>;
 
+export function RunSubagentForTab(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+
 export function SaveApprovalRulesForTab(arg1:Array<approval.Rule>):Promise<void>;
 
 export function SetApprovalDecisionForTab(arg1:string,arg2:boolean,arg3:string):Promise<boolean>;
