@@ -23,8 +23,14 @@ export default function AppRoot() {
   const activeView = views[activeId];
   const messages = activeView?.messages ?? [];
 
+  const [approvals, setApprovals] = useState<{id: string; toolName: string; toolInput: string; provider: string}[]>([]);
   const [renamingId, setRenamingId] = useState<string>("");
   const [renameDraft, setRenameDraft] = useState("");
+
+  const decideApproval = async (requestId: string, allow: boolean) => {
+    setApprovals((qs) => qs.filter((q) => q.id !== requestId));
+    (App.SetApprovalDecisionForTab as unknown as (id: string, a: boolean, r: string) => boolean)(requestId, allow, allow ? "" : "denied by user");
+  };
 
   const commitRename = useCallback(async (tabId: string) => {
     const title = renameDraft.trim();
@@ -96,6 +102,9 @@ export default function AppRoot() {
       EventsOn("agent:error", (e: any) => {
         setBusy(false);
         setErr(e.error_text ?? "unknown error");
+      });
+      EventsOn("approval:request", (e: any) => {
+        setApprovals((qs) => [...qs, { id: e.id, toolName: e.toolName ?? "", toolInput: JSON.stringify(e.toolInput ?? ""), provider: e.provider ?? "" }]);
       });
 
       const ps = await App.ListProviders();
@@ -220,6 +229,20 @@ export default function AppRoot() {
           ) : null}
           <div ref={bottomRef} />
         </div>
+        {approvals.length > 0 && (
+          <div className="approvalbar">
+            {approvals.map((q) => (
+              <div key={q.id} className="approvalcard">
+                <div className="approvaltitle">🔐 Approval required: <b>{q.toolName}</b></div>
+                <div className="approvalinput">{q.toolInput.slice(0, 200)}</div>
+                <div className="approvalrow">
+                  <button className="btn-allow" onClick={() => void decideApproval(q.id, true)}>Allow</button>
+                  <button className="btn-deny" onClick={() => void decideApproval(q.id, false)}>Deny</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {err && <div className="errbar">⚠ {err}</div>}
         <div className="composer">
           <textarea
