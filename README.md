@@ -4,8 +4,8 @@
 
 Nex-A-Promax 是对 Nex-A（BOE AI Agent 桌面工作台）的开源复刻与增强：
 
-- **平台层 100% 对齐**：多 Tab 会话 / agent loop / MCP / 工具审批 / 技能 / Hooks / 记忆 / 心跳 / 子智能体 / rewind / 用量统计
-- **超越点**：安全加固（修掉原版 9 项已知漏洞）、sqlite-vec 向量 RAG、AG-UI 协议事件流、Univer 表格线、开源 marketplace、用量可视化面板
+- **平台层 100% 对齐**：多 Tab 会话 / agent loop / MCP / 工具审批 / 技能 / Hooks / 记忆 / 心跳 / rewind / 用量统计
+- **超越点**：安全加固（修掉原版 9 项已知漏洞）、本地向量 RAG、AG-UI 协议事件流、BOM 表格 diff、日报引擎、用量可视化面板
 - **双部署**：本地单 exe（Wails v2）与云宿主共用同一 runtime（AG-UI 契约）
 
 ## 技术栈
@@ -14,32 +14,49 @@ Nex-A-Promax 是对 Nex-A（BOE AI Agent 桌面工作台）的开源复刻与增
 |---|---|
 | 后端 | Go 1.27 + Wails v2（WebView2 单 exe） |
 | 前端 | React 19 + Vite + TypeScript |
-| MCP | modelcontextprotocol/go-sdk |
-| 存储 | modernc.org/sqlite（纯 Go 免 CGO）×5 库（usage/task/history/catalog） |
-| 模型 | anthropic wire 基座 + openai-compat 层，BYOK + keyring |
+| MCP | mark3labs/mcp-go（stdio 客户端） |
+| 存储 | modernc.org/sqlite（纯 Go 免 CGO）×4 库（usage/task/history/catalog） |
+| 模型 | openai-compat wire，BYOK + OS keyring（Windows Credential Manager） |
 
-## 开发
+## 功能总览（已落地）
+
+| 里程碑 | 交付 |
+|---|---|
+| **M0** | Tab 会话核心 + agent loop（16 轮 tool-use）+ DeepSeek/GLM BYOK 对话 + 会话 .jsonl 落盘 |
+| **M1** | 内置工具（shell/fs/fetch）+ 沙箱 + 审批拦截器（hook 点×作用域×裁决）+ rewind + 分层记忆 |
+| **M2** | MCP 客户端管理 + skills 系统 + hooks 全 4 点接线 + 用量落库与面板 + AG-UI 事件流 |
+| **M3** | 知识库 RAG（分块/嵌入/余弦检索 + knowledge_search 工具）+ 日报引擎（RSS/GitHub Trending + 心跳跑批）+ BOM 表格 diff + translate_text 翻译工具 |
+| **M4** | OTA 自更新 + AG-UI SSE 云宿主 + 飞书 Bot 接入 |
+
+## 快速开始
 
 ```bash
 wails dev        # 桌面开发模式
-pnpm --dir frontend dev   # 仅前端
-wails build      # 构建单 exe
+wails build      # 构建单 exe（build/bin/nex-a-promax.exe）
+go test ./...    # 后端测试
 ```
 
-## 里程碑
+首次启动后打开 Settings 抽屉：
 
-- **W0** 脚手架 + CI
-- **M0** Tab 会话核心 + DeepSeek/GLM BYOK 首轮 tool-use 对话
-- **M1** 工具系统 + 审批拦截器 + rewind + 记忆
-- **M2** MCP + skills + hooks + 用量面板 + AG-UI 事件流
-- **M3** kb RAG + 日报 + Univer 表格 + PPT + ASR + 翻译
-- **M4** 云宿主 + 飞书 Bot + OTA
+1. **Providers** — 填入 DeepSeek/GLM API Key（存 OS keyring）
+2. **Knowledge** — 导入 .md 文档建立本地知识库
+3. **Skills** — 把 .md 技能放进工作目录 .nex-a/skills/
+4. **MCP** — 启动 stdio MCP 服务器，工具自动并入 agent loop
+5. **Usage** — 查看按日按模型的本地用量统计
 
-## 文档
+## 环境开关（可选服务）
 
-- 逆向证据链与 PRD：参见 24_Nex-A_逆向 目录（01-架构破解报告 / 04-PRD / 05-排期）
-- 决策记录：docs/adr/
+| 变量 | 作用 |
+|---|---|
+| `NEXA_CLOUD_ADDR=:8090` | 启动 AG-UI SSE 云宿主（GET /api/events、POST /api/turn、GET /api/health） |
+| `NEXA_FEISHU_APP_ID` / `NEXA_FEISHU_SECRET` / `NEXA_FEISHU_ADDR=:8091` | 启动飞书 Bot 事件回调（/callback），消息转发 agent loop |
+| `NEXA_OTA_URL` | OTA 更新清单地址（版本比较 + SHA256 校验 + 原子替换） |
+
+## 架构文档
+
+- 决策记录：docs/adr/（技术栈 / wire 基座 / 5 库 / RAG / 环境开关）
 - AI 开发索引：AGENTS.md
+- 逆向证据链与 PRD：24_Nex-A_逆向 目录（01-架构破解报告 / 04-PRD / 05-排期）
 
 ## License
 
