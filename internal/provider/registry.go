@@ -4,7 +4,9 @@
 package provider
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 )
@@ -135,6 +137,54 @@ func (r *Registry) Delete(id string) error {
 		for pid := range r.providers {
 			r.defaultID = pid
 			break
+		}
+	}
+	return nil
+}
+
+// SaveTo 持久化自定义渠道到 JSON（仅 custom，key 在 keyring 不落盘）
+func (r *Registry) SaveTo(path string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	builtin := map[string]bool{}
+	for _, p := range BuiltinPresets {
+		builtin[p.ID] = true
+	}
+	customs := make([]ProviderConfig, 0)
+	for _, c := range r.providers {
+		if !builtin[c.ID] {
+			customs = append(customs, c)
+		}
+	}
+	def := r.defaultID
+	b, err := json.MarshalIndent(map[string]any{"customs": customs, "default": def}, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, b, 0o600)
+}
+
+// LoadFrom 启动时恢复自定义渠道
+func (r *Registry) LoadFrom(path string) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil // 无文件首启，不算错
+	}
+	var m struct {
+		Customs []ProviderConfig `json:"customs"`
+		Default string           `json:"default"`
+	}
+	if err := json.Unmarshal(b, &m); err != nil {
+		return fmt.Errorf("providers.json parse: %w", err)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, c := range m.Customs {
+		r.providers[c.ID] = c
+	}
+	if m.Default != "" {
+		if _, ok := r.providers[m.Default]; ok {
+			r.defaultID = m.Default
 		}
 	}
 	return nil

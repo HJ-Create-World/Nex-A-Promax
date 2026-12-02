@@ -71,6 +71,7 @@ func (a *App) startup(ctx context.Context) {
 	for _, p := range provider.BuiltinPresets {
 		a.reg.Register(p)
 	}
+	_ = a.reg.LoadFrom(a.providersPath())
 	a.keys = provider.NewFileKeyStore(a.dataDir)
 
 	// Tab 管理器（布局恢复）
@@ -470,19 +471,33 @@ func (a *App) HasProviderKeyForTab(providerID string) (bool, error) {
 	return false, nil
 }
 
+// providersPath 自定义渠道持久化文件
+func (a *App) providersPath() string {
+	return filepath.Join(a.dataDir, "providers.json")
+}
+
 // UpsertProviderForTab 新增/更新自定义渠道（Go 侧强校验，不信任前端）
 func (a *App) UpsertProviderForTab(c provider.ProviderConfig) error {
-	return a.reg.Upsert(c)
+	if err := a.reg.Upsert(c); err != nil {
+		return err
+	}
+	return a.reg.SaveTo(a.providersPath())
 }
 
 // DeleteProviderForTab 删除自定义渠道
 func (a *App) DeleteProviderForTab(providerID string) error {
-	return a.reg.Delete(providerID)
+	if err := a.reg.Delete(providerID); err != nil {
+		return err
+	}
+	return a.reg.SaveTo(a.providersPath())
 }
 
 // SetDefaultProviderForTab 设置默认渠道
 func (a *App) SetDefaultProviderForTab(providerID string) error {
-	return a.reg.SetDefaultForTab(providerID)
+	if err := a.reg.SetDefaultForTab(providerID); err != nil {
+		return err
+	}
+	return a.reg.SaveTo(a.providersPath())
 }
 
 // DefaultProviderForTab 当前默认渠道
