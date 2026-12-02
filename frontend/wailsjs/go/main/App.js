@@ -94,6 +94,10 @@ export function ListApprovalRulesForTab() {
   return window['go']['main']['App']['ListApprovalRulesForTab']();
 }
 
+export function ListFoldedSessionsForTab() {
+  return window['go']['main']['App']['ListFoldedSessionsForTab']();
+}
+
 export function ListMCPServersForTab() {
   return window['go']['main']['App']['ListMCPServersForTab']();
 }
@@ -136,6 +140,10 @@ export function ReloadApprovalRulesForTab() {
 
 export function RenameTabForTab(arg1, arg2) {
   return window['go']['main']['App']['RenameTabForTab'](arg1, arg2);
+}
+
+export function RestoreTabForTab(arg1, arg2) {
+  return window['go']['main']['App']['RestoreTabForTab'](arg1, arg2);
 }
 
 export function RewindTabForTab(arg1, arg2) {

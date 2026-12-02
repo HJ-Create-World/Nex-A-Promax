@@ -12,8 +12,9 @@ import { SpreadPanel } from "./SpreadPanel";
 import { UpdatePanel } from "./UpdatePanel";
 import { provider } from "../../wailsjs/go/models";
 import { useI18n } from "../i18n";
+import { ArchivePanel } from "./ArchivePanel";
 
-const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "About"] as const;
+const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Archive", "About"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsDrawer(props: {
@@ -53,6 +54,7 @@ export function SettingsDrawer(props: {
       {tab === "Knowledge" && <KnowledgePanel />}
       {tab === "Daily" && <DailyPanel />}
       {tab === "BOM" && <SpreadPanel />}
+      {tab === "Archive" && <ArchivePanel />}
       {tab === "About" && <UpdatePanel />}
       {tab === "About" && <AboutPanel />}
     </div>

@@ -277,6 +277,32 @@ func (a *App) ReloadApprovalRulesForTab() error {
 // ===== M1 rewind API（ForTab 族）=====
 
 // ListRewindPointsForTab 列出 Tab 的回退点
+// F1.1: 折叠归档——列出已关闭（折叠）的会话
+func (a *App) ListFoldedSessionsForTab() ([]store.CatalogSession, error) {
+	if a.store == nil {
+		return nil, fmt.Errorf("store not ready")
+	}
+	all, err := a.store.ListCatalogSessions()
+	if err != nil {
+		return nil, err
+	}
+	var folded []store.CatalogSession
+	for _, s := range all {
+		if s.Folded {
+			folded = append(folded, s)
+		}
+	}
+	return folded, nil
+}
+
+// F1.1: 恢复归档 Tab——重建 Tab 并回放历史会话
+func (a *App) RestoreTabForTab(tabID, title string) (agent.Tab, error) {
+	if a.man == nil {
+		return agent.Tab{}, fmt.Errorf("tab manager not ready")
+	}
+	return a.man.RestoreArchivedTabForTab(tabID, title)
+}
+
 func (a *App) ListRewindPointsForTab(tabID string) ([]agent.RewindPoint, error) {
 	sess, err := a.man.GetSessionForTab(tabID)
 	if err != nil {

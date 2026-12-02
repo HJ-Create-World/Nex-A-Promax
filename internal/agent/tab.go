@@ -204,6 +204,40 @@ func (m *Manager) ActiveTabForTab() (Tab, bool) {
 	return Tab{}, false
 }
 
+// RestoreArchivedTabForTab 从折叠归档恢复一个 Tab：重建 Tab 并回放会话文件
+func (m *Manager) RestoreArchivedTabForTab(tabID, title string) (Tab, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	// 已存在则不重复
+	for _, t := range m.tabs {
+		if t.ID == tabID {
+			return t, nil
+		}
+	}
+	sess, err := OpenSession(m.dataDir, tabID)
+	if err != nil {
+		return Tab{}, err
+	}
+	if m.sessions == nil {
+		m.sessions = make(map[string]*Session)
+	}
+	m.sessions[tabID] = sess
+	now := time.Now()
+	t := Tab{
+		ID:        tabID,
+		Title:     title,
+		CreatedAt: now,
+		UpdatedAt: now,
+		Active:    true,
+	}
+	for i := range m.tabs {
+		m.tabs[i].Active = false
+	}
+	m.tabs = append(m.tabs, t)
+	m.activeID = tabID
+	return t, m.save()
+}
+
 // GetSessionForTab 返回 Tab 对应会话（没有则创建）
 func (m *Manager) GetSessionForTab(tabID string) (*Session, error) {
 	m.mu.Lock()

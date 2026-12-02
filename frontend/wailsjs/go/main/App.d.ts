@@ -7,10 +7,10 @@ import {provider} from '../models';
 import {heartbeat} from '../models';
 import {kb} from '../models';
 import {approval} from '../models';
+import {store} from '../models';
 import {memory} from '../models';
 import {skills} from '../models';
 import {mcpclient} from '../models';
-import {store} from '../models';
 
 export function ActivateTabForTab(arg1:string):Promise<void>;
 
@@ -58,6 +58,8 @@ export function KbSearchForTab(arg1:string,arg2:number):Promise<Array<kb.Hit>>;
 
 export function ListApprovalRulesForTab():Promise<Array<approval.Rule>>;
 
+export function ListFoldedSessionsForTab():Promise<Array<store.CatalogSession>>;
+
 export function ListMCPServersForTab():Promise<Array<Record<string, any>>>;
 
 export function ListMemoryForTab(arg1:string):Promise<Array<memory.Hit>>;
@@ -79,6 +81,8 @@ export function RecallMemoryForTab(arg1:Array<string>,arg2:number):Promise<Array
 export function ReloadApprovalRulesForTab():Promise<void>;
 
 export function RenameTabForTab(arg1:string,arg2:string):Promise<void>;
+
+export function RestoreTabForTab(arg1:string,arg2:string):Promise<agent.Tab>;
 
 export function RewindTabForTab(arg1:string,arg2:agent.RewindPoint):Promise<void>;
 

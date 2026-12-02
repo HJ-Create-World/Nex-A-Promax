@@ -403,6 +403,28 @@ export namespace skills {
 
 export namespace store {
 	
+	export class CatalogSession {
+	    SessionID: string;
+	    TabID: string;
+	    Title: string;
+	    Pinned: boolean;
+	    Folded: boolean;
+	    UpdatedAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new CatalogSession(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.SessionID = source["SessionID"];
+	        this.TabID = source["TabID"];
+	        this.Title = source["Title"];
+	        this.Pinned = source["Pinned"];
+	        this.Folded = source["Folded"];
+	        this.UpdatedAt = source["UpdatedAt"];
+	    }
+	}
 	export class UsageDay {
 	    day: string;
 	    model: string;
