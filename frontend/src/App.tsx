@@ -3,6 +3,7 @@ import "./App.css";
 import * as App from "../wailsjs/go/main/App";
 import { EventsOn } from "../wailsjs/runtime/runtime";
 import { agent, provider } from "../wailsjs/go/models";
+import { SettingsDrawer } from "./components/SettingsDrawer";
 
 type View = { messages: agent.Message[]; streaming: string };
 
@@ -14,7 +15,6 @@ export default function AppRoot() {
   const [busy, setBusy] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [providers, setProviders] = useState<provider.ProviderConfig[]>([]);
-  const [keyDraft, setKeyDraft] = useState<Record<string, string>>({});
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [defaultId, setDefaultId] = useState("");
   const [err, setErr] = useState("");
@@ -118,16 +118,14 @@ export default function AppRoot() {
     }
   }
 
-  async function saveKey(id: string) {
-    const k = keyDraft[id]; if (!k) return;
-    await App.SetProviderKeyForTab(id, k);
-    setKeyDraft((d) => ({ ...d, [id]: "" }));
-    setHasKey((h) => ({ ...h, [id]: true }));
-  }
-
-  async function makeDefault(id: string) {
-    await App.SetDefaultProviderForTab(id);
-    setDefaultId(id);
+  async function refreshProviderState() {
+    const ps = await App.ListProviders();
+    setProviders(ps);
+    const hk: Record<string, boolean> = {};
+    for (const p of ps) hk[p.id] = await App.HasProviderKeyForTab(p.id);
+    setHasKey(hk);
+    const d = await App.DefaultProviderForTab();
+    setDefaultId(d.id);
   }
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.length, activeView?.streaming]);
@@ -190,33 +188,13 @@ export default function AppRoot() {
         </div>
       </main>
       {showSettings && (
-        <div className="drawer">
-          <div className="drawerhead">
-            <h2>Settings · BYOK</h2>
-            <button className="tabclose" onClick={() => setShowSettings(false)}>×</button>
-          </div>
-          <p className="hint">Model API keys are stored locally on this machine only.</p>
-          {providers.map((p) => (
-            <div key={p.id} className="prov">
-              <div className="provhead">
-                <b>{p.name}</b>
-                <span className="tag">{p.model}</span>
-                {defaultId === p.id && <span className="tag def">default</span>}
-                {hasKey[p.id] && <span className="tag ok">key set</span>}
-              </div>
-              <div className="provrow">
-                <input
-                  type="password"
-                  placeholder="API Key"
-                  value={keyDraft[p.id] ?? ""}
-                  onChange={(e) => setKeyDraft((d) => ({ ...d, [p.id]: e.target.value }))}
-                />
-                <button onClick={() => void saveKey(p.id)}>Save</button>
-                <button onClick={() => void makeDefault(p.id)}>Set Default</button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <SettingsDrawer
+          providers={providers}
+          hasKey={hasKey}
+          defaultId={defaultId}
+          onClose={() => setShowSettings(false)}
+          onChanged={() => void refreshProviderState()}
+        />
       )}
     </div>
   );

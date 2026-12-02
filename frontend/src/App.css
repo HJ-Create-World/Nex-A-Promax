@@ -93,3 +93,32 @@
   border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px;
 }
 .provrow button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ===== M1 settings drawer 多面板 ===== */
+.drawertabs { display: flex; gap: 6px; padding: 0 16px; border-bottom: 1px solid var(--border, #333); }
+.drawertab { background: none; border: none; color: var(--fg-dim, #888); padding: 8px 12px; cursor: pointer; font-size: 13px; border-bottom: 2px solid transparent; }
+.drawertab.on { color: var(--fg, #eee); border-bottom-color: var(--accent, #4f8cff); }
+.panel { padding: 12px 16px; overflow-y: auto; }
+.panel h3 { margin: 8px 0 4px; font-size: 14px; }
+.hint { font-size: 12px; color: var(--fg-dim, #888); }
+.ruletable { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+.ruletable th, .ruletable td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border, #2a2a2a); }
+.ruletable tr.off { opacity: 0.45; }
+.ruletable code { background: var(--bg2, #1c1c1c); padding: 1px 4px; border-radius: 3px; }
+.ruletable button { margin-right: 4px; font-size: 11px; padding: 2px 6px; }
+.ruleform { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ruleform input, .ruleform select { font-size: 12px; padding: 4px 6px; background: var(--bg2, #1c1c1c); border: 1px solid var(--border, #333); color: var(--fg, #eee); border-radius: 4px; flex: 1; min-width: 90px; }
+.ruleform button { font-size: 12px; padding: 4px 10px; }
+.memhead { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.memhead select { font-size: 12px; padding: 3px 6px; }
+.memlist { list-style: none; padding: 0; margin: 8px 0; max-height: 300px; overflow-y: auto; }
+.memlist li { font-size: 12px; padding: 5px 6px; border-bottom: 1px solid var(--border, #2a2a2a); display: flex; align-items: center; gap: 6px; }
+.memlist li .mini { margin-left: auto; font-size: 11px; padding: 1px 6px; }
+.tag { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: var(--bg2, #1c1c1c); color: var(--fg-dim, #888); }
+.tag.def { background: #2b4a8a; color: #b9d0ff; }
+.tag.ok { background: #1d4a2c; color: #9be3ae; }
+.tag.deny { background: #5a1d1d; color: #ffb0b0; }
+.tag.allow { background: #1d4a2c; color: #9be3ae; }
+.tag.replace { background: #5a4a1d; color: #ffe3a0; }
+.tag.approve { background: #2b4a8a; color: #b9d0ff; }
+.dim { color: var(--fg-dim, #888); }

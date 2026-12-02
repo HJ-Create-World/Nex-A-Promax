@@ -1,0 +1,42 @@
+import { useState } from "react";
+import { ProvidersPanel } from "./ProvidersPanel";
+import { ApprovalRulesPanel } from "./ApprovalRulesPanel";
+import { MemoryPanel } from "./MemoryPanel";
+import { provider } from "../../wailsjs/go/models";
+
+const TABS = ["Providers", "Approvals", "Memory"] as const;
+type Tab = (typeof TABS)[number];
+
+export function SettingsDrawer(props: {
+  providers: provider.ProviderConfig[];
+  hasKey: Record<string, boolean>;
+  defaultId: string;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const [tab, setTab] = useState<Tab>("Providers");
+
+  return (
+    <div className="drawer">
+      <div className="drawerhead">
+        <h2>Settings</h2>
+        <button className="tabclose" onClick={props.onClose}>×</button>
+      </div>
+      <div className="drawertabs">
+        {TABS.map((t) => (
+          <button key={t} className={"drawertab" + (tab === t ? " on" : "")} onClick={() => setTab(t)}>{t}</button>
+        ))}
+      </div>
+      {tab === "Providers" && (
+        <ProvidersPanel
+          providers={props.providers}
+          hasKey={props.hasKey}
+          defaultId={props.defaultId}
+          onKeySaved={() => props.onChanged()}
+        />
+      )}
+      {tab === "Approvals" && <ApprovalRulesPanel />}
+      {tab === "Memory" && <MemoryPanel />}
+    </div>
+  );
+}

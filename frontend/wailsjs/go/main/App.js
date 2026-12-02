@@ -6,6 +6,10 @@ export function ActivateTabForTab(arg1) {
   return window['go']['main']['App']['ActivateTabForTab'](arg1);
 }
 
+export function AddMemoryForTab(arg1, arg2, arg3) {
+  return window['go']['main']['App']['AddMemoryForTab'](arg1, arg2, arg3);
+}
+
 export function CancelJobForTab(arg1) {
   return window['go']['main']['App']['CancelJobForTab'](arg1);
 }
@@ -22,6 +26,10 @@ export function DefaultProviderForTab() {
   return window['go']['main']['App']['DefaultProviderForTab']();
 }
 
+export function DeleteMemoryForTab(arg1, arg2) {
+  return window['go']['main']['App']['DeleteMemoryForTab'](arg1, arg2);
+}
+
 export function GetMessagesForTab(arg1) {
   return window['go']['main']['App']['GetMessagesForTab'](arg1);
 }
@@ -34,16 +42,48 @@ export function HasProviderKeyForTab(arg1) {
   return window['go']['main']['App']['HasProviderKeyForTab'](arg1);
 }
 
+export function ListApprovalRulesForTab() {
+  return window['go']['main']['App']['ListApprovalRulesForTab']();
+}
+
+export function ListMemoryForTab(arg1) {
+  return window['go']['main']['App']['ListMemoryForTab'](arg1);
+}
+
 export function ListProviders() {
   return window['go']['main']['App']['ListProviders']();
+}
+
+export function ListRewindPointsForTab(arg1) {
+  return window['go']['main']['App']['ListRewindPointsForTab'](arg1);
 }
 
 export function ListTabsForTab() {
   return window['go']['main']['App']['ListTabsForTab']();
 }
 
+export function RecallMemoryForTab(arg1, arg2) {
+  return window['go']['main']['App']['RecallMemoryForTab'](arg1, arg2);
+}
+
+export function ReloadApprovalRulesForTab() {
+  return window['go']['main']['App']['ReloadApprovalRulesForTab']();
+}
+
 export function RenameTabForTab(arg1, arg2) {
   return window['go']['main']['App']['RenameTabForTab'](arg1, arg2);
+}
+
+export function RewindTabForTab(arg1, arg2) {
+  return window['go']['main']['App']['RewindTabForTab'](arg1, arg2);
+}
+
+export function SaveApprovalRulesForTab(arg1) {
+  return window['go']['main']['App']['SaveApprovalRulesForTab'](arg1);
+}
+
+export function SetApprovalDecisionForTab(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SetApprovalDecisionForTab'](arg1, arg2, arg3);
 }
 
 export function SetDefaultProviderForTab(arg1) {

@@ -79,6 +79,24 @@ export namespace agent {
 		    return a;
 		}
 	}
+	export class RewindPoint {
+	    lineIndex: number;
+	    messageId: string;
+	    preview: string;
+	    createdAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new RewindPoint(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.lineIndex = source["lineIndex"];
+	        this.messageId = source["messageId"];
+	        this.preview = source["preview"];
+	        this.createdAt = source["createdAt"];
+	    }
+	}
 	export class Tab {
 	    id: string;
 	    title: string;
@@ -120,6 +138,60 @@ export namespace agent {
 		}
 	}
 	
+
+}
+
+export namespace approval {
+	
+	export class Rule {
+	    name: string;
+	    hookPoint: string;
+	    scope: string;
+	    match?: string;
+	    inputContains?: string;
+	    verdict: string;
+	    replacement?: string;
+	    reason?: string;
+	    disabled?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Rule(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.hookPoint = source["hookPoint"];
+	        this.scope = source["scope"];
+	        this.match = source["match"];
+	        this.inputContains = source["inputContains"];
+	        this.verdict = source["verdict"];
+	        this.replacement = source["replacement"];
+	        this.reason = source["reason"];
+	        this.disabled = source["disabled"];
+	    }
+	}
+
+}
+
+export namespace memory {
+	
+	export class Hit {
+	    layer: string;
+	    section: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Hit(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.layer = source["layer"];
+	        this.section = source["section"];
+	        this.text = source["text"];
+	    }
+	}
 
 }
 
