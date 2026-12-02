@@ -7,9 +7,10 @@ import { MCPServersPanel } from "./MCPServersPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { DailyPanel } from "./DailyPanel";
+import { SpreadPanel } from "./SpreadPanel";
 import { provider } from "../../wailsjs/go/models";
 
-const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily"] as const;
+const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsDrawer(props: {
@@ -47,6 +48,7 @@ export function SettingsDrawer(props: {
       {tab === "Usage" && <UsagePanel />}
       {tab === "Knowledge" && <KnowledgePanel />}
       {tab === "Daily" && <DailyPanel />}
+      {tab === "BOM" && <SpreadPanel />}
     </div>
   );
 }
