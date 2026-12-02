@@ -44,6 +44,8 @@ type Loop struct {
 	cancels   map[string]context.CancelFunc
 	// M1: 审批拦截（可选；nil = 不拦截）
 	Approval *approval.Interceptor
+	// M3: PPT 输出目录（可选；空 = make_pptx 不可用）
+	DeckOutDir string
 	// M1: 记忆召回（可选；nil = 不注入）
 	Memory *memory.Store
 	// M2: MCP 服务器管理（可选；nil = 无 MCP 工具）
@@ -292,6 +294,9 @@ func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, er
 	if name == "translate_text" {
 		return l.translateText(input)
 	}
+	if name == "make_pptx" {
+		return l.makeDeck(ctx, input)
+	}
 	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
 		var args map[string]any
 		_ = json.Unmarshal([]byte(input), &args)
@@ -382,6 +387,21 @@ func (l *Loop) mergedToolDefs() []provider.ToolDef {
 					"name": map[string]interface{}{"type": "string", "description": "Skill name from the available skills list"},
 				},
 				"required": []string{"name"},
+			},
+		})
+	}
+	if l.DeckOutDir != "" {
+		defs = append(defs, provider.ToolDef{
+			Name:        "make_pptx",
+			Description: "Generate a PowerPoint (.pptx) file with one title slide and bullet points. Returns the output file name.",
+			Parameters: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"title":    map[string]interface{}{"type": "string", "description": "Slide title"},
+					"bullets":  map[string]interface{}{"type": "array", "items": map[string]interface{}{"type": "string"}, "description": "Bullet points"},
+					"filename": map[string]interface{}{"type": "string", "description": "Output file name without extension (default: deck)"},
+				},
+				"required": []string{"title", "bullets"},
 			},
 		})
 	}
