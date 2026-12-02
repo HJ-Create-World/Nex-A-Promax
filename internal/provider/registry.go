@@ -196,4 +196,5 @@ var BuiltinPresets = []ProviderConfig{
 	{ID: "deepseek-reasoner", Name: "DeepSeek Reasoner", Wire: WireOpenAICompat, BaseURL: "https://api.deepseek.com/v1", Model: "deepseek-reasoner"},
 	{ID: "glm", Name: "GLM (ZAI)", Wire: WireOpenAICompat, BaseURL: "https://open.bigmodel.cn/api/paas/v4", Model: "glm-4.7"},
 	{ID: "kimi", Name: "Kimi (Moonshot)", Wire: WireOpenAICompat, BaseURL: "https://api.moonshot.cn/v1", Model: "kimi-k2.5"},
+	{ID: "qwen", Name: "Qwen (DashScope)", Wire: WireOpenAICompat, BaseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1", Model: "qwen3-max"},
 }

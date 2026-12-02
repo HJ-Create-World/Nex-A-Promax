@@ -58,11 +58,14 @@ type Loop struct {
 	TT *translate.Translator
 	// F2.1: effort 五档（tabID -> minimal/low/medium/high/max；空 = 不发送）
 	Efforts map[string]string
+	// F2.1: planner 双模型（tabID -> providerID；空 = 无 planner）
+	Planners map[string]string
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
 	efforts := map[string]string{}
-	return &Loop{Efforts: efforts, registry: reg, keys: keys, tools: tools, events: ev, cancels: map[string]context.CancelFunc{}}
+	planners := map[string]string{}
+	return &Loop{Efforts: efforts, Planners: planners, registry: reg, keys: keys, tools: tools, events: ev, cancels: map[string]context.CancelFunc{}}
 }
 
 // SetEffortForTab 设置会话推理力度（F2.1 五档；空串清除）
@@ -138,9 +141,12 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 
 	client := provider.NewOpenAICompatClient(pc.BaseURL, apiKey)
 	for round := 0; round < 16; round++ { // 工具调用轮次上限（防失控）
-		// 组装消息历史（wire 格式）+ 记忆召回注入
+		// 组装消息历史（wire 格式）+ 记忆召回注入 + planner 计划注入（不落历史）
 		wireMsgs := l.toWire(sess)
 		sysPrefix := []provider.ChatMessage{}
+		if plan := l.planWithPlanner(ctx, tabID, userText); plan != "" {
+			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: plan})
+		}
 		if memCtx := l.memoryContext(userText); memCtx != "" {
 			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: memCtx})
 		}

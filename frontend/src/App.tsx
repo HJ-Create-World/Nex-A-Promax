@@ -22,6 +22,7 @@ export default function AppRoot() {
   const [showOnboard, setShowOnboard] = useState(false);
   const [tabUsage, setTabUsage] = useState<Record<string, { in: number; out: number }>>({});
   const [effort, setEffort] = useState("");
+  const [plannerId, setPlannerId] = useState("");
   const [providers, setProviders] = useState<provider.ProviderConfig[]>([]);
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [defaultId, setDefaultId] = useState("");
@@ -58,6 +59,14 @@ export default function AppRoot() {
     if (!activeId) return;
     try {
       await (App.SetEffortForTab as unknown as (id: string, eff: string) => Promise<void>)(activeId, e);
+    } catch (err) { setErr(String(err)); }
+  };
+
+  const changePlanner = async (pid: string) => {
+    setPlannerId(pid);
+    if (!activeId) return;
+    try {
+      await (App.SetPlannerForTab as unknown as (id: string, pid: string) => Promise<void>)(activeId, pid);
     } catch (err) { setErr(String(err)); }
   };
 
@@ -246,6 +255,10 @@ export default function AppRoot() {
           <span className="modelbadge">
             {(() => { const p = providers.find((p) => p.id === defaultId); return p ? p.model : "no model"; })()}
           </span>
+          <select className="effortsel" value={plannerId} onChange={(e) => void changePlanner(e.target.value)} title="Planner model">
+            <option value="">planner: off</option>
+            {providers.map((p) => <option key={p.id} value={p.id}>planner: {p.name || p.id}</option>)}
+          </select>
           <select className="effortsel" value={effort} onChange={(e) => void changeEffort(e.target.value)} title="Reasoning effort">
             <option value="">effort: default</option>
             <option value="minimal">minimal</option>

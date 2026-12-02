@@ -551,6 +551,22 @@ func (a *App) SetEffortForTab(tabID, effort string) error {
 	return fmt.Errorf("invalid effort: %s", effort)
 }
 
+// SetPlannerForTab 设置 planner 模型（Go 侧强校验 providerID 存在；"" = 关闭）
+func (a *App) SetPlannerForTab(tabID, providerID string) error {
+	if providerID != "" {
+		if _, err := a.reg.Get(providerID); err != nil {
+			return fmt.Errorf("unknown planner provider: %s", providerID)
+		}
+	}
+	a.loop.SetPlannerForTab(tabID, providerID)
+	return nil
+}
+
+// PlannerForTab 当前 planner provider（未设置返回 ""）
+func (a *App) PlannerForTab(tabID string) string {
+	return a.loop.PlannerForTab(tabID)
+}
+
 // DefaultProviderForTab 当前默认渠道
 func (a *App) DefaultProviderForTab() (provider.ProviderConfig, error) {
 	return a.reg.Default()

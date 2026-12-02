@@ -130,6 +130,10 @@ export function ListWorkspaceDirsForTab(arg1) {
   return window['go']['main']['App']['ListWorkspaceDirsForTab'](arg1);
 }
 
+export function PlannerForTab(arg1) {
+  return window['go']['main']['App']['PlannerForTab'](arg1);
+}
+
 export function RecallMemoryForTab(arg1, arg2) {
   return window['go']['main']['App']['RecallMemoryForTab'](arg1, arg2);
 }
@@ -172,6 +176,10 @@ export function SetDefaultProviderForTab(arg1) {
 
 export function SetEffortForTab(arg1, arg2) {
   return window['go']['main']['App']['SetEffortForTab'](arg1, arg2);
+}
+
+export function SetPlannerForTab(arg1, arg2) {
+  return window['go']['main']['App']['SetPlannerForTab'](arg1, arg2);
 }
 
 export function SetProviderKeyForTab(arg1, arg2) {
