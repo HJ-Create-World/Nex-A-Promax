@@ -46,6 +46,7 @@ type App struct {
 	uiApprover  *approval.UIApprover
 	mem         *memory.Store
 	mcp         *mcpclient.Manager
+	mcpCfg      *mcpclient.ConfigFile
 	store       *store.Store
 	skills      *skills.Store
 	kb          *kb.Store
@@ -218,6 +219,12 @@ func (a *App) startup(ctx context.Context) {
 	}
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
+	a.mcpCfg = mcpclient.NewConfigFile(a.dataDir)
+	for _, cfg := range a.mcpCfg.Load() {
+		if _, err := a.mcp.Start(context.Background(), cfg); err != nil {
+			runtime.LogWarningf(ctx, "mcp %s autostart failed: %v", cfg.Name, err)
+		}
+	}
 	st, serr := store.Open(a.dataDir)
 	if serr == nil {
 		a.store = st
@@ -366,6 +373,9 @@ func (a *App) StartMCPServerForTab(cfg mcpclient.Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if a.mcpCfg != nil {
+		_ = a.mcpCfg.Upsert(cfg)
+	}
 	return fmt.Sprintf("connected %s: %d tools", s.Name, len(s.Tools())), nil
 }
 
@@ -377,6 +387,25 @@ func (a *App) StopMCPServerForTab(name string) error {
 	}
 	err := s.Stop()
 	_ = err
+	return nil
+}
+
+// ListMCPConfigsForTab 持久化的服务器配置清单（mcp.json）
+func (a *App) ListMCPConfigsForTab() []mcpclient.Config {
+	if a.mcpCfg == nil {
+		return []mcpclient.Config{}
+	}
+	return a.mcpCfg.Load()
+}
+
+// RemoveMCPServerForTab 断开并从 mcp.json 删除
+func (a *App) RemoveMCPServerForTab(name string) error {
+	if err := a.mcpCfg.Remove(name); err != nil {
+		return err
+	}
+	if s, ok := a.mcp.GetServer(name); ok {
+		_ = s.Stop()
+	}
 	return nil
 }
 

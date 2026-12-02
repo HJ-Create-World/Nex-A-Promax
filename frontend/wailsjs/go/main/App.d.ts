@@ -8,9 +8,9 @@ import {heartbeat} from '../models';
 import {kb} from '../models';
 import {approval} from '../models';
 import {store} from '../models';
+import {mcpclient} from '../models';
 import {memory} from '../models';
 import {skills} from '../models';
-import {mcpclient} from '../models';
 
 export function ActivateTabForTab(arg1:string):Promise<void>;
 
@@ -62,6 +62,8 @@ export function ListApprovalRulesForTab():Promise<Array<approval.Rule>>;
 
 export function ListFoldedSessionsForTab():Promise<Array<store.CatalogSession>>;
 
+export function ListMCPConfigsForTab():Promise<Array<mcpclient.Config>>;
+
 export function ListMCPServersForTab():Promise<Array<Record<string, any>>>;
 
 export function ListMemoryForTab(arg1:string):Promise<Array<memory.Hit>>;
@@ -85,6 +87,8 @@ export function QualityFloorForTab(arg1:string):Promise<string>;
 export function RecallMemoryForTab(arg1:Array<string>,arg2:number):Promise<Array<memory.Hit>>;
 
 export function ReloadApprovalRulesForTab():Promise<void>;
+
+export function RemoveMCPServerForTab(arg1:string):Promise<void>;
 
 export function RenameTabForTab(arg1:string,arg2:string):Promise<void>;
 

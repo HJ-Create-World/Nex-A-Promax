@@ -32,6 +32,14 @@ export function MCPServersPanel() {
     } catch (e) { setMsg(String(e)); }
   }
 
+  async function remove(n: string) {
+    try {
+      await App.RemoveMCPServerForTab(n);
+      setMsg("removed " + n + " (config deleted)");
+      await load();
+    } catch (e) { setMsg(String(e)); }
+  }
+
   return (
     <div className="panel">
       <h3>MCP Servers</h3>
@@ -41,6 +49,7 @@ export function MCPServersPanel() {
           <li key={i}>
             <span className="tag">{s.name}</span> {Array.isArray(s.tools) ? s.tools.length : 0} tools
             <button className="mini" onClick={() => void stop(s.name)}>stop</button>
+            <button className="mini" onClick={() => void remove(s.name)}>remove</button>
           </li>
         ))}
         {servers.length === 0 && <li className="dim">No MCP servers connected.</li>}
