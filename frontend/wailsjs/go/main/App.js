@@ -134,6 +134,10 @@ export function PlannerForTab(arg1) {
   return window['go']['main']['App']['PlannerForTab'](arg1);
 }
 
+export function QualityFloorForTab(arg1) {
+  return window['go']['main']['App']['QualityFloorForTab'](arg1);
+}
+
 export function RecallMemoryForTab(arg1, arg2) {
   return window['go']['main']['App']['RecallMemoryForTab'](arg1, arg2);
 }
@@ -184,6 +188,10 @@ export function SetPlannerForTab(arg1, arg2) {
 
 export function SetProviderKeyForTab(arg1, arg2) {
   return window['go']['main']['App']['SetProviderKeyForTab'](arg1, arg2);
+}
+
+export function SetQualityFloorForTab(arg1, arg2) {
+  return window['go']['main']['App']['SetQualityFloorForTab'](arg1, arg2);
 }
 
 export function SetSkillEnabledForTab(arg1, arg2) {

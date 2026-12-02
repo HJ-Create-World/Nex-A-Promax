@@ -563,6 +563,21 @@ func (a *App) SetPlannerForTab(tabID, providerID string) error {
 }
 
 // PlannerForTab 当前 planner provider（未设置返回 ""）
+// QualityFloorForTab 返回当前 tab 的质量底线（"" = off）
+func (a *App) QualityFloorForTab(tabID string) string {
+	return a.loop.QualityFloorForTab(tabID)
+}
+
+// SetQualityFloorForTab 设置质量底线（Go 侧枚举校验；"" = 关闭）
+func (a *App) SetQualityFloorForTab(tabID, floor string) error {
+	switch floor {
+	case "", agent.QualityFloorStandard, agent.QualityFloorDelivery:
+		a.loop.SetQualityFloorForTab(tabID, floor)
+		return nil
+	}
+	return fmt.Errorf("invalid quality floor: %s", floor)
+}
+
 func (a *App) PlannerForTab(tabID string) string {
 	return a.loop.PlannerForTab(tabID)
 }

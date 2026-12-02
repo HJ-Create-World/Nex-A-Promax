@@ -78,6 +78,8 @@ export function ListWorkspaceDirsForTab(arg1:string):Promise<Array<string>>;
 
 export function PlannerForTab(arg1:string):Promise<string>;
 
+export function QualityFloorForTab(arg1:string):Promise<string>;
+
 export function RecallMemoryForTab(arg1:Array<string>,arg2:number):Promise<Array<memory.Hit>>;
 
 export function ReloadApprovalRulesForTab():Promise<void>;
@@ -103,6 +105,8 @@ export function SetEffortForTab(arg1:string,arg2:string):Promise<void>;
 export function SetPlannerForTab(arg1:string,arg2:string):Promise<void>;
 
 export function SetProviderKeyForTab(arg1:string,arg2:string):Promise<void>;
+
+export function SetQualityFloorForTab(arg1:string,arg2:string):Promise<void>;
 
 export function SetSkillEnabledForTab(arg1:string,arg2:boolean):Promise<void>;
 

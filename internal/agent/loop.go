@@ -60,6 +60,8 @@ type Loop struct {
 	Efforts map[string]string
 	// F2.1: planner 双模型（tabID -> providerID；空 = 无 planner）
 	Planners map[string]string
+	// F2.1: quality floor（tabID -> standard/delivery；空 = off）
+	Floors map[string]string
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -146,6 +148,9 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 		sysPrefix := []provider.ChatMessage{}
 		if plan := l.planWithPlanner(ctx, tabID, userText); plan != "" {
 			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: plan})
+		}
+		if fp := l.qualityFloorPrefix(tabID); fp != "" {
+			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: fp})
 		}
 		if memCtx := l.memoryContext(userText); memCtx != "" {
 			sysPrefix = append(sysPrefix, provider.ChatMessage{Role: "system", Content: memCtx})
