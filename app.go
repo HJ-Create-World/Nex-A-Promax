@@ -278,6 +278,21 @@ func (a *App) RewindTabForTab(tabID string, point agent.RewindPoint) error {
 	return sess.RewindForTab(point)
 }
 
+// RewindTabToPointForTab 按行号回退（前端友好封装：查 ListRewindPoints 匹配 LineIndex）
+func (a *App) RewindTabToPointForTab(tabID string, lineIndex int) error {
+	sess, err := a.man.GetSessionForTab(tabID)
+	if err != nil {
+		return err
+	}
+	points := sess.ListRewindPointsForTab()
+	for _, p := range points {
+		if p.LineIndex == lineIndex {
+			return sess.RewindForTab(p)
+		}
+	}
+	return fmt.Errorf("no rewind point at line %d", lineIndex)
+}
+
 // ===== M1 记忆 API（ForTab 族）=====
 
 // AddMemoryForTab 写记忆

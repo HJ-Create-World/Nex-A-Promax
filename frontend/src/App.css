@@ -131,3 +131,14 @@
 .tag.ok { background: #1d3b2a; color: #7ee2a8; }
 
 .reportpre { background: #1a1a22; border: 1px solid #33333f; border-radius: 8px; padding: 10px; font-size: 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; }
+
+.rewind-btn {
+  float: right;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.25;
+  font-size: 12px;
+  padding: 0 2px;
+}
+.rewind-btn:hover { opacity: 0.9; }

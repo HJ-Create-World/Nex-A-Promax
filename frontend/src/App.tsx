@@ -23,6 +23,17 @@ export default function AppRoot() {
   const activeView = views[activeId];
   const messages = activeView?.messages ?? [];
 
+  const rewindTo = useCallback(async (tabId: string, lineIndex: number) => {
+    try {
+      await (App.RewindTabToPointForTab as unknown as (t: string, i: number) => Promise<void>)(tabId, lineIndex);
+      setViews((vs) => {
+        const view = vs[tabId]; if (!view) return vs;
+        const msgs = view.messages.slice(0, lineIndex + 1); // user 消息保留，其后的 assistant/工具消息移除
+        return { ...vs, [tabId]: { ...view, messages: msgs, streaming: "" } };
+      });
+    } catch (e) { setErr(String(e)); }
+  }, []);
+
   const refresh = useCallback(async (tabId: string) => {
     try {
       const msgs = await App.GetMessagesForTab(tabId);
@@ -66,6 +77,7 @@ export default function AppRoot() {
       });
       EventsOn("agent:turn_done", (e: any) => {
         setBusy(false);
+        if (e.error) setErr(String(e.error));
         void refresh(e.tabId);
       });
       EventsOn("agent:error", (e: any) => {
@@ -165,6 +177,13 @@ export default function AppRoot() {
             <div key={m.id + "-" + i} className={"msg " + m.role}>
               <div className="bubble">
                 {m.content || (m.toolCalls && m.toolCalls.length ? "(tool use)" : "")}
+                {m.role === "user" && !busy && (
+                  <button
+                    className="rewind-btn"
+                    title="Rewind to here (drop later messages)"
+                    onClick={() => void rewindTo(activeId, i)}
+                  >⏪</button>
+                )}
               </div>
             </div>
           ))}

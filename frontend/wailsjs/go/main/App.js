@@ -130,6 +130,10 @@ export function RewindTabForTab(arg1, arg2) {
   return window['go']['main']['App']['RewindTabForTab'](arg1, arg2);
 }
 
+export function RewindTabToPointForTab(arg1, arg2) {
+  return window['go']['main']['App']['RewindTabToPointForTab'](arg1, arg2);
+}
+
 export function RunSubagentForTab(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['RunSubagentForTab'](arg1, arg2, arg3, arg4);
 }
