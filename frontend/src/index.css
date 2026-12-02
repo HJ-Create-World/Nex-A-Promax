@@ -20,3 +20,17 @@ body {
   font-size: 14px;
   overflow: hidden;
 }
+
+/* 主题：dark（默认）+ light（data-theme="light"） */
+[data-theme="light"] {
+  --bg: #f6f7f9;
+  --bg2: #ffffff;
+  --bg3: #eceff3;
+  --fg: #1a1d23;
+  --fg-dim: #5f6672;
+  --accent: #2b6cd9;
+  --accent2: #6b4fe0;
+  --ok: #1e8e3e;
+  --warn: #b06000;
+  --err: #d33b2c;
+}

@@ -5,11 +5,13 @@ import { EventsOn } from "../wailsjs/runtime/runtime";
 import { agent, provider } from "../wailsjs/go/models";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { useI18n } from "./i18n";
+import { useTheme } from "./theme";
 
 type View = { messages: agent.Message[]; streaming: string };
 
 export default function AppRoot() {
   const { t, lang, setLang } = useI18n();
+  const { theme, setTheme } = useTheme();
   const [tabs, setTabs] = useState<agent.Tab[]>([]);
   const [activeId, setActiveId] = useState("");
   const [views, setViews] = useState<Record<string, View>>({});
@@ -211,6 +213,7 @@ export default function AppRoot() {
             </div>
           ))}
         </div>
+        <button className="settings-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "🌙" : "☀️"}</button>
         <button className="settings-btn" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中文" : "EN"}</button>
         <button className="settings-btn" onClick={() => setShowSettings((s) => !s)}>{t("app.settings")}</button>
       </aside>
