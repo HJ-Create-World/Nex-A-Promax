@@ -28,6 +28,7 @@ const (
 // Store 记忆存储
 type Store struct {
 	mu         sync.Mutex
+	dataDir    string
 	globalPath string
 	projPath   string
 	// MaxEntriesPerLayer 每层最大条目数（超出时按最旧淘汰）
@@ -37,6 +38,7 @@ type Store struct {
 // NewStore dataDir 为全局数据目录，workDir 为项目工作目录
 func NewStore(dataDir, workDir string) *Store {
 	return &Store{
+		dataDir:            dataDir,
 		globalPath:         filepath.Join(dataDir, "MEMORY.md"),
 		projPath:           filepath.Join(workDir, ".nex-a", "MEMORY.md"),
 		MaxEntriesPerLayer: 200,
@@ -111,6 +113,10 @@ func (st *Store) saveLayer(path string, entries []entry) error {
 func (st *Store) Add(layer Layer, section, text string) error {
 	st.mu.Lock()
 	defer st.mu.Unlock()
+	return st.addLocked(layer, section, text)
+}
+
+func (st *Store) addLocked(layer Layer, section, text string) error {
 	text = strings.TrimSpace(text)
 	if text == "" {
 		return fmt.Errorf("empty memory text")
@@ -204,6 +210,10 @@ func (st *Store) List(layer Layer) ([]Hit, error) {
 func (st *Store) Delete(layer Layer, text string) error {
 	st.mu.Lock()
 	defer st.mu.Unlock()
+	return st.deleteLocked(layer, text)
+}
+
+func (st *Store) deleteLocked(layer Layer, text string) error {
 	entries, err := st.loadLayer(st.pathFor(layer))
 	if err != nil {
 		return err

@@ -327,6 +327,30 @@ export namespace memory {
 	        this.text = source["text"];
 	    }
 	}
+	export class Revision {
+	    id: string;
+	    layer: string;
+	    op: string;
+	    section: string;
+	    text: string;
+	    createdAt: string;
+	    status: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Revision(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.layer = source["layer"];
+	        this.op = source["op"];
+	        this.section = source["section"];
+	        this.text = source["text"];
+	        this.createdAt = source["createdAt"];
+	        this.status = source["status"];
+	    }
+	}
 
 }
 

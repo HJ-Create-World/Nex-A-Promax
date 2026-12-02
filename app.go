@@ -363,6 +363,16 @@ func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
 	return a.mem.Recall(keywords, limit)
 }
 
+// ListMemoryRevisionsForTab 记忆修订清单（status: "" 全部 / pending / approved / rejected）
+func (a *App) ListMemoryRevisionsForTab(status string) []memory.Revision {
+	return a.mem.ListRevisions(status)
+}
+
+// ResolveMemoryRevisionForTab 审批记忆修订（approve→执行 add/del；false→拒绝）
+func (a *App) ResolveMemoryRevisionForTab(id string, approve bool) (memory.Revision, error) {
+	return a.mem.Resolve(id, approve)
+}
+
 // ===== M2 MCP API（ForTab 族）=====
 
 // StartMCPServerForTab 连接一个 MCP 服务器（stdio），完成握手与工具发现

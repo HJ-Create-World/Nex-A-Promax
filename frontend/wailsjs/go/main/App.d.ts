@@ -68,6 +68,8 @@ export function ListMCPServersForTab():Promise<Array<Record<string, any>>>;
 
 export function ListMemoryForTab(arg1:string):Promise<Array<memory.Hit>>;
 
+export function ListMemoryRevisionsForTab(arg1:string):Promise<Array<memory.Revision>>;
+
 export function ListProviders():Promise<Array<provider.ProviderConfig>>;
 
 export function ListRecentWorkspacesForTab():Promise<Array<string>>;
@@ -91,6 +93,8 @@ export function ReloadApprovalRulesForTab():Promise<void>;
 export function RemoveMCPServerForTab(arg1:string):Promise<void>;
 
 export function RenameTabForTab(arg1:string,arg2:string):Promise<void>;
+
+export function ResolveMemoryRevisionForTab(arg1:string,arg2:boolean):Promise<memory.Revision>;
 
 export function RestoreTabForTab(arg1:string,arg2:string):Promise<agent.Tab>;
 

@@ -114,6 +114,10 @@ export function ListMemoryForTab(arg1) {
   return window['go']['main']['App']['ListMemoryForTab'](arg1);
 }
 
+export function ListMemoryRevisionsForTab(arg1) {
+  return window['go']['main']['App']['ListMemoryRevisionsForTab'](arg1);
+}
+
 export function ListProviders() {
   return window['go']['main']['App']['ListProviders']();
 }
@@ -160,6 +164,10 @@ export function RemoveMCPServerForTab(arg1) {
 
 export function RenameTabForTab(arg1, arg2) {
   return window['go']['main']['App']['RenameTabForTab'](arg1, arg2);
+}
+
+export function ResolveMemoryRevisionForTab(arg1, arg2) {
+  return window['go']['main']['App']['ResolveMemoryRevisionForTab'](arg1, arg2);
 }
 
 export function RestoreTabForTab(arg1, arg2) {

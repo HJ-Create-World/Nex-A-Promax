@@ -334,6 +334,9 @@ func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, er
 	if name == "read_clipboard_image" {
 		return l.grabClipboard()
 	}
+	if name == "propose_memory" {
+		return l.proposeMemory(input)
+	}
 	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
 		var args map[string]any
 		_ = json.Unmarshal([]byte(input), &args)
@@ -411,6 +414,22 @@ func (l *Loop) mergedToolDefs() []provider.ToolDef {
 					"target_lang": map[string]interface{}{"type": "string", "description": "Target language, e.g. English / 中文"},
 				},
 				"required": []string{"text"},
+			},
+		})
+	}
+	if l.Memory != nil {
+		defs = append(defs, provider.ToolDef{
+			Name:        "propose_memory",
+			Description: "Propose a memory revision (add or delete an entry in MEMORY.md). Takes effect only after the user approves it.",
+			Parameters: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"op":      map[string]interface{}{"type": "string", "enum": []string{"add", "del"}, "description": "add or delete"},
+					"layer":   map[string]interface{}{"type": "string", "enum": []string{"global", "project"}, "description": "memory layer"},
+					"section": map[string]interface{}{"type": "string", "description": "Section title (add only, e.g. prefs)"},
+					"text":    map[string]interface{}{"type": "string", "description": "Entry text (delete matches by text)"},
+				},
+				"required": []string{"op", "layer", "text"},
 			},
 		})
 	}

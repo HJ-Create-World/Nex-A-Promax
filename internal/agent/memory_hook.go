@@ -1,7 +1,11 @@
 package agent
 
 import (
+	"encoding/json"
+	"fmt"
 	"strings"
+
+	"github.com/hj/nex-a-promax/internal/memory"
 )
 
 // memoryContext 关键词召回记忆，拼成注入块（空召回返回空串）
@@ -46,4 +50,33 @@ func keywordsOf(text string) []string {
 		}
 	}
 	return out
+}
+
+// proposeMemory F2.4：agent 提交记忆修订（待用户审批后生效，不直接写 MEMORY.md）
+func (l *Loop) proposeMemory(input string) (string, error) {
+	if l.Memory == nil {
+		return "", fmt.Errorf("memory not configured")
+	}
+	var args struct {
+		Op      string `json:"op"`
+		Layer   string `json:"layer"`
+		Section string `json:"section"`
+		Text    string `json:"text"`
+	}
+	if err := json.Unmarshal([]byte(input), &args); err != nil {
+		return "", err
+	}
+	op := memory.Op(args.Op)
+	if op != memory.OpAdd && op != memory.OpDel {
+		return "", fmt.Errorf("op must be add or del")
+	}
+	layer := memory.Layer(args.Layer)
+	if layer != memory.Global && layer != memory.Project {
+		return "", fmt.Errorf("layer must be global or project")
+	}
+	rev, err := l.Memory.Propose(layer, op, args.Section, args.Text)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("memory revision %s proposed (%s %s [%s]): %s — waiting for user approval", rev.ID, rev.Op, rev.Layer, rev.Section, rev.Text), nil
 }
