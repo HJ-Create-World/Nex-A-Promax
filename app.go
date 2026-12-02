@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"context"
+	"sync"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -56,6 +57,8 @@ type App struct {
 	daily       *daily.ReportStore
 	heartbeat   *heartbeat.Scheduler
 	aguiBridge  *agent.AGUIBridge
+	aguiBridges map[string]*agent.AGUIBridge
+	aguiMu      sync.Mutex
 }
 
 func NewApp() *App {
@@ -105,9 +108,7 @@ func (a *App) startup(ctx context.Context) {
 	btools := tool.NewBuiltin(a.workDir)
 	a.loop = agent.NewLoop(a.reg, a.keys, btools, agent.LoopEvents{
 		OnTextDelta: func(tabID, text string) {
-			if a.aguiBridge != nil {
-				a.aguiBridge.TextDelta(text)
-			}
+			a.bridgeFor(tabID).TextDelta(text)
 			runtime.EventsEmit(ctx, "agent:text_delta", map[string]string{"tabId": tabID, "text": text})
 		},
 		OnToolCall: func(tabID string, call provider.WireToolCall, phase string) {
@@ -116,9 +117,7 @@ func (a *App) startup(ctx context.Context) {
 				"arguments": call.Function.Arguments, "phase": phase})
 		},
 		OnToolResult: func(tabID, callID, name, result string, isErr bool) {
-			if a.aguiBridge != nil {
-				a.aguiBridge.ToolCall(callID, name, "", result, isErr)
-			}
+			a.bridgeFor(tabID).ToolCall(callID, name, "", result, isErr)
 			runtime.EventsEmit(ctx, "agent:tool_result", map[string]interface{}{
 				"tabId": tabID, "callId": callID, "name": name, "result": result, "error": isErr})
 		},
@@ -126,9 +125,7 @@ func (a *App) startup(ctx context.Context) {
 			evt := map[string]interface{}{"tabId": tabID, "usage": usage}
 			if err != nil {
 				evt["error"] = err.Error()
-				if a.aguiBridge != nil {
-					a.aguiBridge.RunError("TURN_ERROR", err.Error())
-				}
+				a.bridgeFor(tabID).RunError("TURN_ERROR", err.Error())
 			}
 			runtime.EventsEmit(ctx, "agent:turn_done", evt)
 			// M2: 用量先落本地（断网可用）
@@ -142,6 +139,7 @@ func (a *App) startup(ctx context.Context) {
 		},
 	})
 	a.aguiReg = agui.NewRegistry()
+	a.aguiBridges = map[string]*agent.AGUIBridge{}
 	a.aguiBridge = agent.NewAGUIBridge("tab", "run", func(frame string) {
 		runtime.EventsEmit(ctx, "agui:frame", frame)
 		// 云宿主同源广播（SSE 订阅者）
@@ -781,6 +779,28 @@ func (a *App) SpreadDiffForTab(oldCSV, newCSV, keyHeaders string) (string, error
 const CurrentAppVersion = "0.1.0"
 
 // OTAClientForTab 构造 OTA 客户端（manifest URL 取环境变量 NEXA_OTA_URL，未设置报错）
+// bridgeFor 每 tab 一个 AGUIBridge（帧带 threadId=tabID，桌面 Wails 与云宿主 SSE 同源广播）
+func (a *App) bridgeFor(tabID string) *agent.AGUIBridge {
+	a.aguiMu.Lock()
+	defer a.aguiMu.Unlock()
+	if b, ok := a.aguiBridges[tabID]; ok {
+		return b
+	}
+	tab := tabID
+	if tab == "" {
+		tab = "tab"
+	}
+	runID := "run-" + tab + "-" + time.Now().Format("150405.000")
+	b := agent.NewAGUIBridge(tab, runID, func(frame string) {
+		runtime.EventsEmit(a.ctx, "agui:frame", frame)
+		if a.aguiReg != nil {
+			a.aguiReg.HubFor(tab).Publish(frame)
+		}
+	})
+	a.aguiBridges[tabID] = b
+	return b
+}
+
 func (a *App) otaClient() (*ota.Client, error) {
 	url := os.Getenv("NEXA_OTA_URL")
 	if url == "" {
