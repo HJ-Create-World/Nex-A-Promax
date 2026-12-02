@@ -33,6 +33,7 @@ type App struct {
 	mcp         *mcpclient.Manager
 	store       *store.Store
 	skills      *skills.Store
+	aguiBridge  *agent.AGUIBridge
 }
 
 func NewApp() *App {
@@ -72,6 +73,9 @@ func (a *App) startup(ctx context.Context) {
 	btools := tool.NewBuiltin(a.workDir)
 	a.loop = agent.NewLoop(a.reg, a.keys, btools, agent.LoopEvents{
 		OnTextDelta: func(tabID, text string) {
+			if a.aguiBridge != nil {
+				a.aguiBridge.TextDelta(text)
+			}
 			runtime.EventsEmit(ctx, "agent:text_delta", map[string]string{"tabId": tabID, "text": text})
 		},
 		OnToolCall: func(tabID string, call provider.WireToolCall, phase string) {
@@ -80,6 +84,9 @@ func (a *App) startup(ctx context.Context) {
 				"arguments": call.Function.Arguments, "phase": phase})
 		},
 		OnToolResult: func(tabID, callID, name, result string, isErr bool) {
+			if a.aguiBridge != nil {
+				a.aguiBridge.ToolCall(callID, name, "", result, isErr)
+			}
 			runtime.EventsEmit(ctx, "agent:tool_result", map[string]interface{}{
 				"tabId": tabID, "callId": callID, "name": name, "result": result, "error": isErr})
 		},
@@ -87,6 +94,9 @@ func (a *App) startup(ctx context.Context) {
 			evt := map[string]interface{}{"tabId": tabID, "usage": usage}
 			if err != nil {
 				evt["error"] = err.Error()
+				if a.aguiBridge != nil {
+					a.aguiBridge.RunError("TURN_ERROR", err.Error())
+				}
 			}
 			runtime.EventsEmit(ctx, "agent:turn_done", evt)
 			// M2: 用量先落本地（断网可用）
@@ -98,6 +108,9 @@ func (a *App) startup(ctx context.Context) {
 				_ = a.store.RecordUsage(tabID, mdl, int64(usage.Input), int64(usage.Output), int64(usage.Reasoning), int64(usage.Cached), time.Now())
 			}
 		},
+	})
+	a.aguiBridge = agent.NewAGUIBridge("tab", "run", func(frame string) {
+		runtime.EventsEmit(ctx, "agui:frame", frame)
 	})
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
