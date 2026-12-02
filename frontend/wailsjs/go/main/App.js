@@ -22,6 +22,18 @@ export function CreateTabForTab(arg1) {
   return window['go']['main']['App']['CreateTabForTab'](arg1);
 }
 
+export function DailyGenerateForTab() {
+  return window['go']['main']['App']['DailyGenerateForTab']();
+}
+
+export function DailyReportForTab(arg1) {
+  return window['go']['main']['App']['DailyReportForTab'](arg1);
+}
+
+export function DailyReportsForTab(arg1) {
+  return window['go']['main']['App']['DailyReportsForTab'](arg1);
+}
+
 export function DefaultProviderForTab() {
   return window['go']['main']['App']['DefaultProviderForTab']();
 }
@@ -40,6 +52,10 @@ export function GetWorkDirForTab() {
 
 export function HasProviderKeyForTab(arg1) {
   return window['go']['main']['App']['HasProviderKeyForTab'](arg1);
+}
+
+export function HeartbeatStatusForTab() {
+  return window['go']['main']['App']['HeartbeatStatusForTab']();
 }
 
 export function KbAddDocForTab(arg1, arg2) {

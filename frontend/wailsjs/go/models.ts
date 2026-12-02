@@ -174,6 +174,73 @@ export namespace approval {
 
 }
 
+export namespace daily {
+	
+	export class Report {
+	    day: string;
+	    content: string;
+	    itemCount: number;
+	    sources: string;
+	    generatedAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Report(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.day = source["day"];
+	        this.content = source["content"];
+	        this.itemCount = source["itemCount"];
+	        this.sources = source["sources"];
+	        this.generatedAt = source["generatedAt"];
+	    }
+	}
+
+}
+
+export namespace heartbeat {
+	
+	export class JobStatus {
+	    name: string;
+	    interval: string;
+	    // Go type: time
+	    lastRun: any;
+	    lastError?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new JobStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.interval = source["interval"];
+	        this.lastRun = this.convertValues(source["lastRun"], null);
+	        this.lastError = source["lastError"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace kb {
 	
 	export class Doc {

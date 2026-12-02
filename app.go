@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/hj/nex-a-promax/internal/agent"
+	"github.com/hj/nex-a-promax/internal/daily"
+	"github.com/hj/nex-a-promax/internal/heartbeat"
 	"github.com/hj/nex-a-promax/internal/kb"
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
@@ -35,6 +37,8 @@ type App struct {
 	store       *store.Store
 	skills      *skills.Store
 	kb          *kb.Store
+	daily       *daily.ReportStore
+	heartbeat   *heartbeat.Scheduler
 	aguiBridge  *agent.AGUIBridge
 }
 
@@ -114,19 +118,31 @@ func (a *App) startup(ctx context.Context) {
 	a.aguiBridge = agent.NewAGUIBridge("tab", "run", func(frame string) {
 		runtime.EventsEmit(ctx, "agui:frame", frame)
 	})
-	a.kb = kb.NewStore(a.store.Catalog)
-	a.loop.KB = a.kb
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
 	st, serr := store.Open(a.dataDir)
 	if serr == nil {
 		a.store = st
+		a.kb = kb.NewStore(st.Catalog)
+		a.loop.KB = a.kb
 	}
 	a.skills = skills.NewStore(a.workDir)
 	a.loop.Skills = a.skills
 	a.loop.Approval = a.approval
 	a.loop.Memory = a.mem
 	a.loop.MCP = a.mcp
+
+	// M3: 日报跑批（心跳调度）
+	a.daily = daily.NewReportStore(st.Task)
+	engine := daily.NewEngine(
+		&daily.GitHubTrendingSource{Language: "go"},
+	)
+	job := &daily.DailyJob{Engine: engine, Store: a.daily}
+	a.heartbeat = heartbeat.NewScheduler()
+	a.heartbeat.Register(job)
+	hbCtx, hbCancel := context.WithCancel(ctx)
+	_ = hbCancel // 随 app 生命周期；shutdown 时随进程退出
+	a.heartbeat.Start(hbCtx)
 }
 
 // ===== M1 审批 API（ForTab 族）=====
@@ -263,6 +279,9 @@ func (a *App) ListMCPServersForTab() []map[string]any {
 }
 
 func (a *App) shutdown(ctx context.Context) {
+	if a.heartbeat != nil {
+		a.heartbeat.Stop()
+	}
 }
 
 // ===== Tab API（ForTab 族）=====
@@ -396,4 +415,39 @@ func (a *App) KbSearchForTab(query string, topK int) ([]kb.Hit, error) {
 		return nil, fmt.Errorf("knowledge base not ready")
 	}
 	return a.kb.Search(kb.HashEmbed(query), topK)
+}
+
+// ===== M3 日报 API（ForTab 族）=====
+
+// DailyReportsForTab 最近 N 天日报列表（预览）
+func (a *App) DailyReportsForTab(limit int) ([]daily.Report, error) {
+	if a.daily == nil {
+		return nil, fmt.Errorf("daily store not ready")
+	}
+	return a.daily.ListReports(limit)
+}
+
+// DailyReportForTab 某日全文
+func (a *App) DailyReportForTab(day string) (*daily.Report, error) {
+	if a.daily == nil {
+		return nil, fmt.Errorf("daily store not ready")
+	}
+	return a.daily.GetReport(day)
+}
+
+// DailyGenerateForTab 手动触发生成当日日报
+func (a *App) DailyGenerateForTab() error {
+	if a.heartbeat == nil || a.daily == nil {
+		return fmt.Errorf("daily not configured")
+	}
+	job := &daily.DailyJob{Engine: daily.NewEngine(&daily.GitHubTrendingSource{Language: "go"}), Store: a.daily}
+	return job.Run(context.Background())
+}
+
+// HeartbeatStatusForTab 调度状态
+func (a *App) HeartbeatStatusForTab() []heartbeat.JobStatus {
+	if a.heartbeat == nil {
+		return nil
+	}
+	return a.heartbeat.Status()
 }

@@ -107,6 +107,16 @@ var taskMigrations = []migration{
 			"state TEXT NOT NULL, " +
 			"created_at TEXT NOT NULL DEFAULT (datetime('now')))",
 	}},
+	// M3: 日报
+	{version: 2, name: "task_daily", stmts: []string{
+		"CREATE TABLE daily_reports (" +
+			"report_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+			"day TEXT NOT NULL UNIQUE, " +
+			"content TEXT NOT NULL, " +
+			"item_count INTEGER NOT NULL DEFAULT 0, " +
+			"sources TEXT NOT NULL DEFAULT '', " +
+			"generated_at TEXT NOT NULL DEFAULT (datetime('now')))",
+	}},
 }
 
 // usage：M0 先建骨架表（files/records/rollups 对齐原版），M2 填充统计逻辑
