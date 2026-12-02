@@ -23,6 +23,19 @@ export default function AppRoot() {
   const activeView = views[activeId];
   const messages = activeView?.messages ?? [];
 
+  const [renamingId, setRenamingId] = useState<string>("");
+  const [renameDraft, setRenameDraft] = useState("");
+
+  const commitRename = useCallback(async (tabId: string) => {
+    const title = renameDraft.trim();
+    setRenamingId("");
+    if (!title) return;
+    try {
+      await (App.RenameTabForTab as unknown as (id: string, t: string) => Promise<void>)(tabId, title);
+      setTabs((ts) => ts.map((t) => (t.id === tabId ? Object.assign({}, t, { title }) : t)));
+    } catch (e) { setErr(String(e)); }
+  }, [renameDraft]);
+
   const rewindTo = useCallback(async (tabId: string, lineIndex: number) => {
     try {
       await (App.RewindTabToPointForTab as unknown as (t: string, i: number) => Promise<void>)(tabId, lineIndex);
@@ -150,8 +163,21 @@ export default function AppRoot() {
         <div className="tablist">
           {tabs.map((t) => (
             <div key={t.id} className={"tabitem" + (t.id === activeId ? " on" : "")}
-              onClick={() => { void App.ActivateTabForTab(t.id).then(() => setActiveId(t.id)); }}>
+              onClick={() => { void App.ActivateTabForTab(t.id).then(() => setActiveId(t.id)); }}
+              onDoubleClick={(e) => { e.stopPropagation(); setRenamingId(t.id); setRenameDraft(t.title); }}>
+              {renamingId === t.id ? (
+                <input
+                  className="rename-input"
+                  autoFocus
+                  value={renameDraft}
+                  onChange={(e) => setRenameDraft(e.target.value)}
+                  onBlur={() => void commitRename(t.id)}
+                  onKeyDown={(e) => { if (e.key === "Enter") void commitRename(t.id); if (e.key === "Escape") setRenamingId(""); }}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              ) : (
               <span className="tabtitle">{t.title}</span>
+              )}
               <button className="tabclose" onClick={(e) => { e.stopPropagation(); void closeTab(t.id); }}>×</button>
             </div>
           ))}

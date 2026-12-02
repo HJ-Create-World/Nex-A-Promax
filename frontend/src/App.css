@@ -142,3 +142,14 @@
   padding: 0 2px;
 }
 .rewind-btn:hover { opacity: 0.9; }
+
+.rename-input {
+  width: 100%;
+  font-size: 12px;
+  padding: 2px 4px;
+  background: var(--bg, #1e1e1e);
+  color: inherit;
+  border: 1px solid #4a90d9;
+  border-radius: 3px;
+  outline: none;
+}
