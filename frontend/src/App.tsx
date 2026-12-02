@@ -20,6 +20,7 @@ export default function AppRoot() {
   const [busy, setBusy] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showOnboard, setShowOnboard] = useState(false);
+  const [tabUsage, setTabUsage] = useState<Record<string, { in: number; out: number }>>({});
   const [providers, setProviders] = useState<provider.ProviderConfig[]>([]);
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [defaultId, setDefaultId] = useState("");
@@ -120,6 +121,13 @@ export default function AppRoot() {
       });
       EventsOn("agent:turn_done", (e: any) => {
         setBusy(false);
+        if (e.usage) {
+          const u = e.usage;
+          setTabUsage((us) => {
+            const prev = us[e.tabId] ?? { in: 0, out: 0 };
+            return { ...us, [e.tabId]: { in: prev.in + (u.input ?? 0), out: prev.out + (u.output ?? 0) } };
+          });
+        }
         if (e.error) setErr(String(e.error));
         void refresh(e.tabId);
       });
@@ -229,6 +237,11 @@ export default function AppRoot() {
           <span className="modelbadge">
             {(() => { const p = providers.find((p) => p.id === defaultId); return p ? p.model : "no model"; })()}
           </span>
+          {(() => { const u = tabUsage[activeId]; return u && (u.in + u.out) > 0 ? (
+            <span className="tokbadge" title="input / output tokens (this session)">
+              {u.in >= 1000 ? (u.in / 1000).toFixed(1) + "k" : u.in} / {u.out >= 1000 ? (u.out / 1000).toFixed(1) + "k" : u.out}
+            </span>
+          ) : null; })()}
         </header>
         <div className="msgs">
           {messages.length === 0 && !activeView?.streaming && (

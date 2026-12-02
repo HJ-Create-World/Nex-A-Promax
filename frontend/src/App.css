@@ -203,3 +203,11 @@
 .onboardrow button { padding: 6px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; background: var(--bg3); color: var(--fg); }
 .onboardrow .btn-allow { background: var(--accent); color: #fff; }
 .onboardrow button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.tokbadge {
+  font-size: 11px;
+  color: var(--fg-dim);
+  border: 1px solid var(--bg3);
+  border-radius: 8px;
+  padding: 1px 8px;
+}
