@@ -11,6 +11,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/agui"
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/daily"
+	"github.com/hj/nex-a-promax/internal/feishubot"
 	"github.com/hj/nex-a-promax/internal/heartbeat"
 	"strings"
 
@@ -46,6 +47,7 @@ type App struct {
 	kb          *kb.Store
 	aguiReg     *agui.Registry
 	cloudSrv    *http.Server
+	feishuSrv   *http.Server
 	daily       *daily.ReportStore
 	heartbeat   *heartbeat.Scheduler
 	aguiBridge  *agent.AGUIBridge
@@ -151,6 +153,36 @@ func (a *App) startup(ctx context.Context) {
 			_ = a.cloudSrv.ListenAndServe()
 		}()
 		runtime.LogInfof(ctx, "cloud host listening on %s", addr)
+	}
+	// M4: 飞书 Bot（可选；NEXA_FEISHU_APP_ID/SECRET + NEXA_FEISHU_ADDR=:8091 启用）
+	if appID := os.Getenv("NEXA_FEISHU_APP_ID"); appID != "" && os.Getenv("NEXA_FEISHU_SECRET") != "" && os.Getenv("NEXA_FEISHU_ADDR") != "" {
+		bot := feishubot.NewBot(feishubot.Config{
+			AppID:     appID,
+			AppSecret: os.Getenv("NEXA_FEISHU_SECRET"),
+		}, func(rctx context.Context, chatID, text string) (string, error) {
+			sess, err := agent.OpenSession(a.dataDir, "feishu-"+chatID)
+			if err != nil {
+				return "", err
+			}
+			if err := a.loop.RunTurnForTab(rctx, sess, "feishu-"+chatID, text); err != nil {
+				return "", err
+			}
+			// 取最后一条 assistant 消息作回复
+			msgs := sess.Messages()
+			for i := len(msgs) - 1; i >= 0; i-- {
+				if msgs[i].Role == "assistant" {
+					return msgs[i].Content, nil
+				}
+			}
+			return "", fmt.Errorf("no assistant reply")
+		})
+		mux := http.NewServeMux()
+		mux.Handle("/callback", bot)
+		a.feishuSrv = &http.Server{Addr: os.Getenv("NEXA_FEISHU_ADDR"), Handler: mux}
+		go func() {
+			_ = a.feishuSrv.ListenAndServe()
+		}()
+		runtime.LogInfof(ctx, "feishu bot listening on %s", os.Getenv("NEXA_FEISHU_ADDR"))
 	}
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
@@ -319,6 +351,9 @@ func (a *App) shutdown(ctx context.Context) {
 	}
 	if a.cloudSrv != nil {
 		_ = a.cloudSrv.Close()
+	}
+	if a.feishuSrv != nil {
+		_ = a.feishuSrv.Close()
 	}
 }
 
