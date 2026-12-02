@@ -24,8 +24,26 @@ export default function AppRoot() {
   const messages = activeView?.messages ?? [];
 
   const [approvals, setApprovals] = useState<{id: string; toolName: string; toolInput: string; provider: string}[]>([]);
+  const [subOpen, setSubOpen] = useState(false);
+  const [subName, setSubName] = useState("");
+  const [subTask, setSubTask] = useState("");
+  const [subBusy, setSubBusy] = useState(false);
   const [renamingId, setRenamingId] = useState<string>("");
   const [renameDraft, setRenameDraft] = useState("");
+
+  const runSubagent = async () => {
+    if (!subName.trim() || !subTask.trim() || subBusy) return;
+    setSubBusy(true);
+    try {
+      const reply = await (App.RunSubagentForTab as unknown as (p: string, n: string, pr: string, t: string) => Promise<string>)(activeId, subName.trim(), "", subTask.trim());
+      setViews((vs) => {
+        const view = vs[activeId]; if (!view) return vs;
+        return { ...vs, [activeId]: { ...view, streaming: (view.streaming ? view.streaming + "\n" : "") + "🤖 [" + subName.trim() + "] " + reply } };
+      });
+      setSubOpen(false); setSubName(""); setSubTask("");
+    } catch (e) { setErr(String(e)); }
+    setSubBusy(false);
+  };
 
   const decideApproval = async (requestId: string, allow: boolean) => {
     setApprovals((qs) => qs.filter((q) => q.id !== requestId));
@@ -244,6 +262,15 @@ export default function AppRoot() {
           </div>
         )}
         {err && <div className="errbar">⚠ {err}</div>}
+        {subOpen && (
+          <div className="subpanel">
+            <input placeholder="agent name" value={subName} onChange={(e) => setSubName(e.target.value)} />
+            <input placeholder="task for the subagent" value={subTask} onChange={(e) => setSubTask(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") void runSubagent(); }} />
+            <button onClick={() => void runSubagent()} disabled={subBusy}>{subBusy ? "Running…" : "Run"}</button>
+            <button onClick={() => setSubOpen(false)}>×</button>
+          </div>
+        )}
         <div className="composer">
           <textarea
             value={input}
@@ -252,6 +279,7 @@ export default function AppRoot() {
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
             disabled={busy}
           />
+          <button className="btn-sub" title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}>🤖</button>
           {busy
             ? <button className="btn-send stop" onClick={() => void App.CancelJobForTab(activeId)}>Stop</button>
             : <button className="btn-send" onClick={() => void submit()} disabled={!input.trim()}>Send</button>}

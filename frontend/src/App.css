@@ -173,3 +173,13 @@
 .approvalrow button { padding: 3px 12px; border-radius: 4px; border: none; cursor: pointer; font-size: 12px; }
 .approvalrow .btn-allow { background: #2d5a2d; color: #c8e6c9; }
 .approvalrow .btn-deny { background: #5a2d2d; color: #ffcdd2; }
+
+.subpanel {
+  display: flex;
+  gap: 6px;
+  padding: 6px 14px;
+  border-top: 1px solid #333;
+}
+.subpanel input { flex: 1; }
+.btn-sub { background: transparent; border: none; cursor: pointer; font-size: 16px; padding: 0 4px; opacity: 0.7; }
+.btn-sub:hover { opacity: 1; }

@@ -25,7 +25,7 @@ internal/
   secure/          # DPAPI + 文件 HMAC 签名 + 派生 key
   store/           # 4 库 SQLite + migrations（usage/task/history/catalog）
   tray/  ota/      # 托盘（systray 纯代码 ICO）/ OTA 自更新
-frontend/          # React+Vite+TS（9 tab 设置抽屉/审批/用量/知识库/日报/BOM）
+frontend/          # React+Vite+TS（10 tab 设置抽屉/审批/用量/知识库/日报/BOM）
 docs/adr/          # 决策记录（0001-0005）
 ```
 
