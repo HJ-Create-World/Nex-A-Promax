@@ -1,18 +1,21 @@
 package main
 
 import (
+	"net/http"
 	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 	"time"
 
+	"github.com/hj/nex-a-promax/internal/agui"
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/daily"
 	"github.com/hj/nex-a-promax/internal/heartbeat"
 	"strings"
 
 	"github.com/hj/nex-a-promax/internal/kb"
+	"github.com/hj/nex-a-promax/internal/ota"
 	"github.com/hj/nex-a-promax/internal/spread"
 	"github.com/hj/nex-a-promax/internal/translate"
 	"github.com/hj/nex-a-promax/internal/approval"
@@ -41,6 +44,8 @@ type App struct {
 	store       *store.Store
 	skills      *skills.Store
 	kb          *kb.Store
+	aguiReg     *agui.Registry
+	cloudSrv    *http.Server
 	daily       *daily.ReportStore
 	heartbeat   *heartbeat.Scheduler
 	aguiBridge  *agent.AGUIBridge
@@ -119,9 +124,34 @@ func (a *App) startup(ctx context.Context) {
 			}
 		},
 	})
+	a.aguiReg = agui.NewRegistry()
 	a.aguiBridge = agent.NewAGUIBridge("tab", "run", func(frame string) {
 		runtime.EventsEmit(ctx, "agui:frame", frame)
+		// 云宿主同源广播（SSE 订阅者）
+		if a.aguiReg != nil {
+			a.aguiReg.HubFor("tab").Publish(frame)
+		}
 	})
+	// M4: 云宿主 SSE 端点（可选；NEXA_CLOUD_ADDR=:8090 启用）
+	if addr := os.Getenv("NEXA_CLOUD_ADDR"); addr != "" {
+		mux := http.NewServeMux()
+		aguiSrv := &agui.Server{
+			Reg: a.aguiReg,
+			Runner: func(tabID, text string) error {
+				sess, err := agent.OpenSession(a.dataDir, tabID)
+				if err != nil {
+					return err
+				}
+				return a.loop.RunTurnForTab(context.Background(), sess, tabID, text)
+			},
+		}
+		mux.Handle("/api/", aguiSrv)
+		a.cloudSrv = &http.Server{Addr: addr, Handler: mux}
+		go func() {
+			_ = a.cloudSrv.ListenAndServe()
+		}()
+		runtime.LogInfof(ctx, "cloud host listening on %s", addr)
+	}
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
 	a.mcp = mcpclient.NewManager()
 	st, serr := store.Open(a.dataDir)
@@ -286,6 +316,9 @@ func (a *App) ListMCPServersForTab() []map[string]any {
 func (a *App) shutdown(ctx context.Context) {
 	if a.heartbeat != nil {
 		a.heartbeat.Stop()
+	}
+	if a.cloudSrv != nil {
+		_ = a.cloudSrv.Close()
 	}
 }
 
@@ -477,4 +510,36 @@ func (a *App) SpreadDiffForTab(oldCSV, newCSV, keyHeaders string) (string, error
 	}
 	changes := spread.DiffBOM(oldT, newT, keys)
 	return spread.RenderDiff(changes), nil
+}
+
+// ===== M4 OTA API =====
+
+// CurrentAppVersion 当前版本（发版时更新）
+const CurrentAppVersion = "0.1.0"
+
+// OTAClientForTab 构造 OTA 客户端（manifest URL 取环境变量 NEXA_OTA_URL，未设置报错）
+func (a *App) otaClient() (*ota.Client, error) {
+	url := os.Getenv("NEXA_OTA_URL")
+	if url == "" {
+		return nil, fmt.Errorf("OTA not configured (set NEXA_OTA_URL)")
+	}
+	return ota.NewClient(url, CurrentAppVersion), nil
+}
+
+// CheckUpdateForTab 检查更新；返回 nil 表示已是最新
+func (a *App) CheckUpdateForTab() (*ota.Manifest, error) {
+	c, err := a.otaClient()
+	if err != nil {
+		return nil, err
+	}
+	return c.Check(context.Background())
+}
+
+// ApplyUpdateForTab 下载并替换当前 exe（重启后生效）
+func (a *App) ApplyUpdateForTab(m *ota.Manifest) (string, error) {
+	c, err := a.otaClient()
+	if err != nil {
+		return "", err
+	}
+	return c.Apply(context.Background(), m)
 }

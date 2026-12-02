@@ -10,8 +10,16 @@ export function AddMemoryForTab(arg1, arg2, arg3) {
   return window['go']['main']['App']['AddMemoryForTab'](arg1, arg2, arg3);
 }
 
+export function ApplyUpdateForTab(arg1) {
+  return window['go']['main']['App']['ApplyUpdateForTab'](arg1);
+}
+
 export function CancelJobForTab(arg1) {
   return window['go']['main']['App']['CancelJobForTab'](arg1);
+}
+
+export function CheckUpdateForTab() {
+  return window['go']['main']['App']['CheckUpdateForTab']();
 }
 
 export function CloseTabWithPolicy(arg1) {
