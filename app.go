@@ -10,7 +10,11 @@ import (
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/daily"
 	"github.com/hj/nex-a-promax/internal/heartbeat"
+	"strings"
+
 	"github.com/hj/nex-a-promax/internal/kb"
+	"github.com/hj/nex-a-promax/internal/spread"
+	"github.com/hj/nex-a-promax/internal/translate"
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
@@ -125,6 +129,7 @@ func (a *App) startup(ctx context.Context) {
 		a.store = st
 		a.kb = kb.NewStore(st.Catalog)
 		a.loop.KB = a.kb
+		a.loop.TT = translate.NewTranslator(a.reg, a.keys)
 	}
 	a.skills = skills.NewStore(a.workDir)
 	a.loop.Skills = a.skills
@@ -450,4 +455,26 @@ func (a *App) HeartbeatStatusForTab() []heartbeat.JobStatus {
 		return nil
 	}
 	return a.heartbeat.Status()
+}
+
+// ===== M3 表格/BOM diff API =====
+
+// SpreadDiffForTab 两版 CSV diff（keyHeaders 逗号分隔；空 = 全列）
+func (a *App) SpreadDiffForTab(oldCSV, newCSV, keyHeaders string) (string, error) {
+	oldT, err := spread.ParseCSV(oldCSV)
+	if err != nil {
+		return "", fmt.Errorf("old: %w", err)
+	}
+	newT, err := spread.ParseCSV(newCSV)
+	if err != nil {
+		return "", fmt.Errorf("new: %w", err)
+	}
+	keys := []string{}
+	for _, k := range strings.Split(keyHeaders, ",") {
+		if strings.TrimSpace(k) != "" {
+			keys = append(keys, strings.TrimSpace(k))
+		}
+	}
+	changes := spread.DiffBOM(oldT, newT, keys)
+	return spread.RenderDiff(changes), nil
 }

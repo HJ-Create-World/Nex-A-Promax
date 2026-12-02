@@ -9,6 +9,7 @@ import (
 
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/kb"
+	"github.com/hj/nex-a-promax/internal/translate"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/skills"
@@ -51,6 +52,8 @@ type Loop struct {
 	Skills *skills.Store
 	// M3: 知识库（可选；nil = 无知识检索）
 	KB *kb.Store
+	// M3: 翻译器（可选；nil = 无翻译工具）
+	TT *translate.Translator
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -286,6 +289,9 @@ func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, er
 	if name == "knowledge_search" {
 		return l.knowledgeSearch(input)
 	}
+	if name == "translate_text" {
+		return l.translateText(input)
+	}
 	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
 		var args map[string]any
 		_ = json.Unmarshal([]byte(input), &args)
@@ -338,6 +344,20 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 // mergedToolDefs 内置工具 + 各 MCP 服务器工具合并
 func (l *Loop) mergedToolDefs() []provider.ToolDef {
 	defs := l.tools.Definitions()
+	if l.TT != nil {
+		defs = append(defs, provider.ToolDef{
+			Name:        "translate_text",
+			Description: "Translate text into a target language using the configured BYOK model.",
+			Parameters: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"text":        map[string]interface{}{"type": "string", "description": "Text to translate"},
+					"target_lang": map[string]interface{}{"type": "string", "description": "Target language, e.g. English / 中文"},
+				},
+				"required": []string{"text"},
+			},
+		})
+	}
 	if l.KB != nil {
 		defs = append(defs, provider.ToolDef{
 			Name:        "knowledge_search",

@@ -142,6 +142,10 @@ export function SetWorkDirForTab(arg1) {
   return window['go']['main']['App']['SetWorkDirForTab'](arg1);
 }
 
+export function SpreadDiffForTab(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SpreadDiffForTab'](arg1, arg2, arg3);
+}
+
 export function StartMCPServerForTab(arg1) {
   return window['go']['main']['App']['StartMCPServerForTab'](arg1);
 }
