@@ -110,6 +110,26 @@ func (a *App) ReloadApprovalRulesForTab() error {
 	return a.approval.Reload()
 }
 
+// ===== M1 rewind API（ForTab 族）=====
+
+// ListRewindPointsForTab 列出 Tab 的回退点
+func (a *App) ListRewindPointsForTab(tabID string) ([]agent.RewindPoint, error) {
+	sess, err := a.man.GetSessionForTab(tabID)
+	if err != nil {
+		return nil, err
+	}
+	return sess.ListRewindPointsForTab(), nil
+}
+
+// RewindTabForTab 回退到指定点
+func (a *App) RewindTabForTab(tabID string, point agent.RewindPoint) error {
+	sess, err := a.man.GetSessionForTab(tabID)
+	if err != nil {
+		return err
+	}
+	return sess.RewindForTab(point)
+}
+
 func (a *App) shutdown(ctx context.Context) {
 }
 

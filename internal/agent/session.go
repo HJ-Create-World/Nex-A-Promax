@@ -74,6 +74,13 @@ func OpenSession(dataDir, tabID string) (*Session, error) {
 	return s, nil
 }
 
+// newScanner 大行安全的 scanner（16MB 上限）
+func newScanner(f *os.File) *bufio.Scanner {
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 1024*1024), 16*1024*1024)
+	return sc
+}
+
 // replay 从 .jsonl 回放（崩溃恢复的基础）
 func (s *Session) replay() error {
 	f, err := os.Open(s.filePath)
@@ -84,8 +91,7 @@ func (s *Session) replay() error {
 		return err
 	}
 	defer f.Close()
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 1024*1024), 16*1024*1024)
+	sc := newScanner(f)
 	for sc.Scan() {
 		line := sc.Bytes()
 		if len(line) == 0 {
