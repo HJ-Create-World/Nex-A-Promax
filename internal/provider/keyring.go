@@ -3,10 +3,13 @@ package provider
 import (
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/zalando/go-keyring"
 )
 
 // KeyStore BYOK 密钥存储接口。M1 迁移到 zalando/go-keyring（OS 凭据库）。
@@ -18,90 +21,84 @@ type KeyStore interface {
 	Delete(providerID string) error
 }
 
-// fileKeyStore M0 过渡实现：~/.nex-a-promax/keys.json，权限 0600
-type fileKeyStore struct {
-	mu   sync.Mutex
-	path string
+// osKeyStore M1 实现：OS 凭据库（Windows Credential Manager / macOS Keychain / Linux Secret Service）
+// service 固定 "nex-a-promax"，account = providerID。M0 keys.json 自动迁移（迁完删除明文文件）。
+type osKeyStore struct {
+	mu      sync.Mutex
+	service string
+	legacy  string // 旧 keys.json 路径，迁移用
 }
 
 func NewFileKeyStore(dataDir string) KeyStore {
-	return &fileKeyStore{path: filepath.Join(dataDir, "keys.json")}
+	return &osKeyStore{service: "nex-a-promax", legacy: filepath.Join(dataDir, "keys.json")}
+}
+
+// migrateLegacy 把 M0 file keyring 迁到 OS 凭据库，成功后删除明文 keys.json
+func (k *osKeyStore) migrateLegacy() {
+	b, err := os.ReadFile(k.legacy)
+	if err != nil {
+		return // 没有旧文件，无事
+	}
+	var kf keyFile
+	if err := json.Unmarshal(b, &kf); err != nil || kf.Keys == nil {
+		return
+	}
+	moved := 0
+	for pid, v := range kf.Keys {
+		if _, err := keyring.Get(k.service, pid); err == nil {
+			continue // 已有，跳过
+		}
+		dec, err := base64.StdEncoding.DecodeString(v)
+		if err != nil {
+			continue
+		}
+		if err := keyring.Set(k.service, pid, string(dec)); err == nil {
+			moved++
+		}
+	}
+	if moved == len(kf.Keys) {
+		_ = os.Remove(k.legacy) // 全部迁走才删明文
+	}
 }
 
 type keyFile struct {
 	Keys map[string]string `json:"keys"`
 }
 
-func (f *fileKeyStore) load() (keyFile, error) {
-	var kf keyFile
-	b, err := os.ReadFile(f.path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			kf.Keys = map[string]string{}
-			return kf, nil
+
+
+func (k *osKeyStore) Set(providerID, apiKey string) error {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.migrateLegacy()
+	return keyring.Set(k.service, providerID, apiKey)
+}
+
+func (k *osKeyStore) Get(providerID string) (string, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.migrateLegacy()
+	v, err := keyring.Get(k.service, providerID)
+	if err != nil || v == "" {
+		// ErrNotFound 或空值统一视为"未配置"（含 keyring 不可用的兜底场景）
+		if err == keyring.ErrNotFound || err == keyring.ErrSetDataTooBig {
+			return "", fmt.Errorf("no key for provider: %s", providerID)
 		}
-		return kf, err
-	}
-	if err := json.Unmarshal(b, &kf); err != nil {
-		return kf, fmt.Errorf("keys.json corrupted: %w", err)
-	}
-	if kf.Keys == nil {
-		kf.Keys = map[string]string{}
-	}
-	return kf, nil
-}
-
-func (f *fileKeyStore) save(kf keyFile) error {
-	b, err := json.MarshalIndent(kf, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(f.path), 0o700); err != nil {
-		return err
-	}
-	tmp := f.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, f.path)
-}
-
-func (f *fileKeyStore) Set(providerID, apiKey string) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	kf, err := f.load()
-	if err != nil {
-		return err
-	}
-	kf.Keys[providerID] = base64.StdEncoding.EncodeToString([]byte(apiKey))
-	return f.save(kf)
-}
-
-func (f *fileKeyStore) Get(providerID string) (string, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	kf, err := f.load()
-	if err != nil {
-		return "", err
-	}
-	v, ok := kf.Keys[providerID]
-	if !ok {
+		if err != nil && !errors.Is(err, keyring.ErrNotFound) {
+			return "", err
+		}
 		return "", fmt.Errorf("no key for provider: %s", providerID)
 	}
-	b, err := base64.StdEncoding.DecodeString(v)
-	if err != nil {
-		return "", err
-	}
-	return string(b), nil
+	return v, nil
 }
 
-func (f *fileKeyStore) Delete(providerID string) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	kf, err := f.load()
-	if err != nil {
-		return err
+func (k *osKeyStore) Delete(providerID string) error {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.migrateLegacy()
+	err := keyring.Delete(k.service, providerID)
+	if err != nil && errors.Is(err, keyring.ErrNotFound) {
+		return nil
 	}
-	delete(kf.Keys, providerID)
-	return f.save(kf)
+	return err
 }
