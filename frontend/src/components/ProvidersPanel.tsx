@@ -10,6 +10,27 @@ export function ProvidersPanel(props: {
 }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const [cd, setCd] = useState({ id: "", name: "", baseUrl: "", model: "", wire: "openai-compat" });
+
+  async function addCustom() {
+    try {
+      await (App.UpsertProviderForTab as unknown as (c: unknown) => Promise<void>)({
+        id: cd.id.trim(), name: cd.name.trim(), wire: cd.wire,
+        baseUrl: cd.baseUrl.trim(), model: cd.model.trim(),
+      });
+      setMsg("provider added: " + cd.id);
+      setCd({ id: "", name: "", baseUrl: "", model: "", wire: "openai-compat" });
+      props.onKeySaved(cd.id); // 触发父层刷新
+    } catch (e) { setMsg(String(e)); }
+  }
+
+  async function removeCustom(id: string) {
+    try {
+      await (App.DeleteProviderForTab as unknown as (id: string) => Promise<void>)(id);
+      setMsg("provider deleted: " + id);
+      props.onKeySaved(id);
+    } catch (e) { setMsg(String(e)); }
+  }
 
   async function saveKey(id: string) {
     const k = draft[id]; if (!k) return;
@@ -49,9 +70,26 @@ export function ProvidersPanel(props: {
             />
             <button onClick={() => void saveKey(p.id)}>Save</button>
             <button onClick={() => void makeDefault(p.id)}>Set Default</button>
+            {["deepseek","deepseek-reasoner","glm","kimi","anthropic"].indexOf(p.id) < 0 && (
+              <button className="danger" onClick={() => void removeCustom(p.id)}>Delete</button>
+            )}
           </div>
         </div>
       ))}
+      <h4>Add custom provider</h4>
+      <div className="provrow">
+        <input placeholder="id (unique)" value={cd.id} onChange={(e) => setCd({ ...cd, id: e.target.value })} />
+        <input placeholder="name" value={cd.name} onChange={(e) => setCd({ ...cd, name: e.target.value })} />
+        <select value={cd.wire} onChange={(e) => setCd({ ...cd, wire: e.target.value })}>
+          <option value="openai-compat">openai-compat</option>
+          <option value="anthropic">anthropic</option>
+        </select>
+      </div>
+      <div className="provrow">
+        <input placeholder="Base URL (https://...)" value={cd.baseUrl} onChange={(e) => setCd({ ...cd, baseUrl: e.target.value })} />
+        <input placeholder="model" value={cd.model} onChange={(e) => setCd({ ...cd, model: e.target.value })} />
+        <button onClick={() => void addCustom()}>Add</button>
+      </div>
       {msg && <p className="hint">{msg}</p>}
     </div>
   );

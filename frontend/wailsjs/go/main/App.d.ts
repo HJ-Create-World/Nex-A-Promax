@@ -36,6 +36,8 @@ export function DefaultProviderForTab():Promise<provider.ProviderConfig>;
 
 export function DeleteMemoryForTab(arg1:string,arg2:string):Promise<void>;
 
+export function DeleteProviderForTab(arg1:string):Promise<void>;
+
 export function ExportReportForTab(arg1:string):Promise<string>;
 
 export function GetMessagesForTab(arg1:string):Promise<Array<agent.Message>>;
@@ -99,5 +101,7 @@ export function StartMCPServerForTab(arg1:mcpclient.Config):Promise<string>;
 export function StopMCPServerForTab(arg1:string):Promise<void>;
 
 export function SubmitRemoteTab(arg1:string,arg2:string):Promise<void>;
+
+export function UpsertProviderForTab(arg1:provider.ProviderConfig):Promise<void>;
 
 export function UsageSummaryForTab(arg1:string,arg2:string):Promise<Array<store.UsageDay>>;

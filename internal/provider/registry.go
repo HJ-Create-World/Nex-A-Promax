@@ -5,6 +5,7 @@ package provider
 
 import (
 	"fmt"
+	"strings"
 	"sync"
 )
 
@@ -88,6 +89,55 @@ func (r *Registry) List() []ProviderConfig {
 		out = append(out, c)
 	}
 	return out
+}
+
+// Upsert 新增或更新自定义渠道（Go 侧强校验）
+func (r *Registry) Upsert(c ProviderConfig) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if c.ID == "" {
+		return fmt.Errorf("provider id required")
+	}
+	if c.Wire != WireOpenAICompat && c.Wire != WireAnthropic {
+		return fmt.Errorf("invalid wire: %s", c.Wire)
+	}
+	if !strings.HasPrefix(c.BaseURL, "http://") && !strings.HasPrefix(c.BaseURL, "https://") {
+		return fmt.Errorf("baseUrl must be http(s), got: %s", c.BaseURL)
+	}
+	if c.Model == "" {
+		return fmt.Errorf("model required")
+	}
+	if c.Name == "" {
+		c.Name = c.ID
+	}
+	r.providers[c.ID] = c
+	if r.defaultID == "" {
+		r.defaultID = c.ID
+	}
+	return nil
+}
+
+// Delete 删除渠道（预置渠道不允许删）
+func (r *Registry) Delete(id string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, p := range BuiltinPresets {
+		if p.ID == id {
+			return fmt.Errorf("builtin provider %s cannot be deleted", id)
+		}
+	}
+	if _, ok := r.providers[id]; !ok {
+		return fmt.Errorf("provider not found: %s", id)
+	}
+	delete(r.providers, id)
+	if r.defaultID == id {
+		r.defaultID = ""
+		for pid := range r.providers {
+			r.defaultID = pid
+			break
+		}
+	}
+	return nil
 }
 
 // BuiltinPresets 预置渠道定义（key 由用户 BYOK 输入，经 keyring 存取）

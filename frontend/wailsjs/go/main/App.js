@@ -50,6 +50,10 @@ export function DeleteMemoryForTab(arg1, arg2) {
   return window['go']['main']['App']['DeleteMemoryForTab'](arg1, arg2);
 }
 
+export function DeleteProviderForTab(arg1) {
+  return window['go']['main']['App']['DeleteProviderForTab'](arg1);
+}
+
 export function ExportReportForTab(arg1) {
   return window['go']['main']['App']['ExportReportForTab'](arg1);
 }
@@ -176,6 +180,10 @@ export function StopMCPServerForTab(arg1) {
 
 export function SubmitRemoteTab(arg1, arg2) {
   return window['go']['main']['App']['SubmitRemoteTab'](arg1, arg2);
+}
+
+export function UpsertProviderForTab(arg1) {
+  return window['go']['main']['App']['UpsertProviderForTab'](arg1);
 }
 
 export function UsageSummaryForTab(arg1, arg2) {

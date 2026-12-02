@@ -470,6 +470,16 @@ func (a *App) HasProviderKeyForTab(providerID string) (bool, error) {
 	return false, nil
 }
 
+// UpsertProviderForTab 新增/更新自定义渠道（Go 侧强校验，不信任前端）
+func (a *App) UpsertProviderForTab(c provider.ProviderConfig) error {
+	return a.reg.Upsert(c)
+}
+
+// DeleteProviderForTab 删除自定义渠道
+func (a *App) DeleteProviderForTab(providerID string) error {
+	return a.reg.Delete(providerID)
+}
+
 // SetDefaultProviderForTab 设置默认渠道
 func (a *App) SetDefaultProviderForTab(providerID string) error {
 	return a.reg.SetDefaultForTab(providerID)
