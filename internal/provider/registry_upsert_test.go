@@ -16,6 +16,9 @@ func TestUpsertValidation(t *testing.T) {
 	if err := r.Upsert(ProviderConfig{ID: "x", Wire: WireOpenAICompat, BaseURL: "ftp://x", Model: "m"}); err == nil {
 		t.Fatal("non-http baseURL should fail")
 	}
+	if err := r.Upsert(ProviderConfig{ID: "x", Wire: WireAnthropic, BaseURL: "https://x", Model: "m"}); err == nil {
+		t.Fatal("anthropic wire should be rejected (not implemented)")
+	}
 	if err := r.Upsert(ProviderConfig{ID: "x", Wire: WireOpenAICompat, BaseURL: "http://127.0.0.1:1", Model: ""}); err == nil {
 		t.Fatal("empty model should fail")
 	}

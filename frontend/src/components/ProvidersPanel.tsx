@@ -82,7 +82,6 @@ export function ProvidersPanel(props: {
         <input placeholder="name" value={cd.name} onChange={(e) => setCd({ ...cd, name: e.target.value })} />
         <select value={cd.wire} onChange={(e) => setCd({ ...cd, wire: e.target.value })}>
           <option value="openai-compat">openai-compat</option>
-          <option value="anthropic">anthropic</option>
         </select>
       </div>
       <div className="provrow">

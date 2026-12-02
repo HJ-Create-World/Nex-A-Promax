@@ -100,8 +100,8 @@ func (r *Registry) Upsert(c ProviderConfig) error {
 	if c.ID == "" {
 		return fmt.Errorf("provider id required")
 	}
-	if c.Wire != WireOpenAICompat && c.Wire != WireAnthropic {
-		return fmt.Errorf("invalid wire: %s", c.Wire)
+	if c.Wire != WireOpenAICompat {
+		return fmt.Errorf("unsupported wire (only openai-compat implemented): %s", c.Wire)
 	}
 	if !strings.HasPrefix(c.BaseURL, "http://") && !strings.HasPrefix(c.BaseURL, "https://") {
 		return fmt.Errorf("baseUrl must be http(s), got: %s", c.BaseURL)
@@ -196,5 +196,4 @@ var BuiltinPresets = []ProviderConfig{
 	{ID: "deepseek-reasoner", Name: "DeepSeek Reasoner", Wire: WireOpenAICompat, BaseURL: "https://api.deepseek.com/v1", Model: "deepseek-reasoner"},
 	{ID: "glm", Name: "GLM (ZAI)", Wire: WireOpenAICompat, BaseURL: "https://open.bigmodel.cn/api/paas/v4", Model: "glm-4.7"},
 	{ID: "kimi", Name: "Kimi (Moonshot)", Wire: WireOpenAICompat, BaseURL: "https://api.moonshot.cn/v1", Model: "kimi-k2.5"},
-	{ID: "anthropic", Name: "Anthropic", Wire: WireAnthropic, BaseURL: "https://api.anthropic.com", Model: "claude-sonnet-4-5"},
 }
