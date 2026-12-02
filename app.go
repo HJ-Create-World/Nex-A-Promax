@@ -8,6 +8,7 @@ import (
 
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/approval"
+	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/provider"
 	"github.com/hj/nex-a-promax/internal/tool"
@@ -26,6 +27,7 @@ type App struct {
 	approval    *approval.Interceptor
 	uiApprover  *approval.UIApprover
 	mem         *memory.Store
+	mcp         *mcpclient.Manager
 }
 
 func NewApp() *App {
@@ -85,8 +87,10 @@ func (a *App) startup(ctx context.Context) {
 		},
 	})
 	a.mem = memory.NewStore(a.dataDir, a.workDir)
+	a.mcp = mcpclient.NewManager()
 	a.loop.Approval = a.approval
 	a.loop.Memory = a.mem
+	a.loop.MCP = a.mcp
 }
 
 // ===== M1 审批 API（ForTab 族）=====
@@ -154,6 +158,42 @@ func (a *App) DeleteMemoryForTab(layer, text string) error {
 // RecallMemoryForTab 关键词召回
 func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
 	return a.mem.Recall(keywords, limit)
+}
+
+// ===== M2 MCP API（ForTab 族）=====
+
+// StartMCPServerForTab 连接一个 MCP 服务器（stdio），完成握手与工具发现
+func (a *App) StartMCPServerForTab(cfg mcpclient.Config) (string, error) {
+	s, err := a.mcp.Start(context.Background(), cfg)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("connected %s: %d tools", s.Name, len(s.Tools())), nil
+}
+
+// StopMCPServerForTab 断开
+func (a *App) StopMCPServerForTab(name string) error {
+	s, ok := a.mcp.GetServer(name)
+	if !ok {
+		return fmt.Errorf("mcp server %s not connected", name)
+	}
+	err := s.Stop()
+	_ = err
+	return nil
+}
+
+// ListMCPServersForTab 已连接服务器与其工具数
+func (a *App) ListMCPServersForTab() []map[string]any {
+	out := []map[string]any{}
+	for _, name := range a.mcp.ListServers() {
+		s, _ := a.mcp.GetServer(name)
+		n := 0
+		if s != nil {
+			n = len(s.Tools())
+		}
+		out = append(out, map[string]any{"name": name, "tools": n})
+	}
+	return out
 }
 
 func (a *App) shutdown(ctx context.Context) {

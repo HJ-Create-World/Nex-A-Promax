@@ -2,11 +2,13 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"sync"
 
 	"github.com/hj/nex-a-promax/internal/approval"
+	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
 	"github.com/hj/nex-a-promax/internal/provider"
 )
@@ -41,6 +43,8 @@ type Loop struct {
 	Approval *approval.Interceptor
 	// M1: 记忆召回（可选；nil = 不注入）
 	Memory *memory.Store
+	// M2: MCP 服务器管理（可选；nil = 无 MCP 工具）
+	MCP *mcpclient.Manager
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -90,7 +94,7 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 		_, err = client.StreamChat(ctx, provider.ChatRequest{
 			Model:    pc.Model,
 			Messages: wireMsgs,
-			Tools:    l.tools.Definitions(),
+			Tools:    l.mergedToolDefs(),
 		}, func(ev provider.StreamEvent) error {
 			switch ev.Type {
 			case "text_delta":
@@ -214,12 +218,25 @@ func (l *Loop) CancelJobForTab(tabID string) {
 }
 
 
+// routeExecute 工具执行统一入口：mcp_ 前缀路由 MCP 服务器，其余走内置
+func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, error) {
+	if srvName, toolName, ok := splitMCPName(name); ok && l.MCP != nil {
+		var args map[string]any
+		_ = json.Unmarshal([]byte(input), &args)
+		if srv, found := l.MCP.GetServer(srvName); found {
+			return srv.CallTool(ctx, toolName, args)
+		}
+		return "", fmt.Errorf("mcp server %s not connected", srvName)
+	}
+	return l.tools.Execute(ctx, name, input)
+}
+
 // executeWithApproval M1 审批路径：拦截器在位则走 tool.before/after，否则直执行
 func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provider.WireToolCall) (string, error) {
 	name := tc.Function.Name
 	input := tc.Function.Arguments
 	if l.Approval == nil {
-		return l.tools.Execute(ctx, name, input)
+		return l.routeExecute(ctx, name, input)
 	}
 	d := l.Approval.Evaluate(approval.Request{
 		HookPoint: approval.HookToolBefore,
@@ -233,7 +250,7 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 	case approval.VReplace:
 		input = d.Replacement
 	}
-	result, execErr := l.tools.Execute(ctx, name, input)
+	result, execErr := l.routeExecute(ctx, name, input)
 	if execErr != nil {
 		return result, execErr
 	}
@@ -250,4 +267,31 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 		return ad.Replacement, nil
 	}
 	return result, nil
+}
+
+// mergedToolDefs 内置工具 + 各 MCP 服务器工具合并
+func (l *Loop) mergedToolDefs() []provider.ToolDef {
+	defs := l.tools.Definitions()
+	if l.MCP == nil {
+		return defs
+	}
+	for _, srvName := range l.MCP.ListServers() {
+		if srv, ok := l.MCP.GetServer(srvName); ok {
+			defs = append(defs, srv.Tools()...)
+		}
+	}
+	return defs
+}
+
+// splitMCPName 拆 "mcp_<server>_<tool>"（server 名取首段，tool 名可含下划线）
+func splitMCPName(name string) (server, tool string, ok bool) {
+	if !strings.HasPrefix(name, "mcp_") {
+		return "", "", false
+	}
+	rest := strings.TrimPrefix(name, "mcp_")
+	i := strings.Index(rest, "_")
+	if i <= 0 {
+		return "", "", false
+	}
+	return rest[:i], rest[i+1:], true
 }
