@@ -4,7 +4,7 @@ import * as App from "../../wailsjs/go/main/App";
 
 type Manifest = { version: string; url: string; sha256: string; notes: string };
 
-type TelemetrySummary = { enabled: boolean; total: number; byName: Record<string, number>; byDay: Record<string, number> };
+type TelemetrySummary = { enabled: boolean; total: number; byName: Record<string, number>; byDay: Record<string, number>; exportNote?: string };
 
 export function UpdatePanel() {
   const { t } = useI18n();
@@ -85,12 +85,22 @@ export function TelemetrySection() {
     try { await App.TelemetryResetForTab(); } catch (e) { console.error(e); }
     await load();
   }
+  async function exportCsv() {
+    setBusy(true);
+    try {
+      const r = (await (App as unknown as { TelemetryExportForTab: () => Promise<[string, number]> }).TelemetryExportForTab());
+      const [path, rows] = r;
+      setS((prev) => prev ? { ...prev, exportNote: path + " (" + rows + " rows)" } : prev);
+    } catch (e) { console.error(e); }
+    setBusy(false);
+  }
 
   if (!s) return null;
   return (
     <div className="section">
       <h3>{t("upd.teleTitle")}</h3>
       <p className="dim">{t("upd.teleHint")}</p>
+      {s.exportNote && <p className="dim">exported: {s.exportNote}</p>}
       <label>
         <input type="checkbox" checked={s.enabled} onChange={toggle} disabled={busy} />
         {" "}Enable local usage counters
@@ -103,7 +113,8 @@ export function TelemetrySection() {
               <li key={k}>{k}: {v}</li>
             ))}
           </ul>
-          <button onClick={reset} disabled={busy}>{t("upd.reset")}</button>
+          <button className="mini" onClick={() => void exportCsv()} disabled={busy}>Export CSV</button>
+          <button className="mini" onClick={() => void reset()} disabled={busy}>{t("upd.reset")}</button>
         </div>
       )}
     </div>

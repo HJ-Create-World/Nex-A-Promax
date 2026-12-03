@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -133,4 +136,53 @@ func (c *Counter) Reset() error {
 	on := c.data.Enabled
 	c.data = counterData{Enabled: on, ByName: map[string]int64{}, ByDay: map[string]int64{}}
 	return c.saveLocked()
+}
+
+// ExportCSV 导出统计为 CSV（两个段：daily 汇总 + name 计数），返回写入行数。
+// UTF-8 无 BOM；调用方负责路径（约定 dataDir/telemetry-export.csv）。
+func (c *Counter) ExportCSV(path string) (int, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.loadLocked()
+	days := make([]string, 0, len(c.data.ByDay))
+	for d := range c.data.ByDay {
+		days = append(days, d)
+	}
+	sort.Strings(days)
+	names := make([]string, 0, len(c.data.ByName))
+	for n := range c.data.ByName {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	var b strings.Builder
+	b.WriteString("section,key,count\r\n")
+	rows := 0
+	for _, d := range days {
+		b.WriteString("daily,")
+		b.WriteString(csvField(d))
+		b.WriteString(",")
+		b.WriteString(strconv.FormatInt(c.data.ByDay[d], 10))
+		b.WriteString("\r\n")
+		rows++
+	}
+	for _, n := range names {
+		b.WriteString("name,")
+		b.WriteString(csvField(n))
+		b.WriteString(",")
+		b.WriteString(strconv.FormatInt(c.data.ByName[n], 10))
+		b.WriteString("\r\n")
+		rows++
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return 0, err
+	}
+	return rows, os.WriteFile(path, []byte(b.String()), 0o644)
+}
+
+// csvField 简易 CSV 字段转义（含逗号/引号/换行时加引号）
+func csvField(s string) string {
+	if strings.ContainsAny(s, ",\"\r\n") {
+		return "\"" + strings.ReplaceAll(s, "\"", "\"\"") + "\""
+	}
+	return s
 }

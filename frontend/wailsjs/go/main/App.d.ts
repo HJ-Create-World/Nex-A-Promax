@@ -156,6 +156,8 @@ export function StopMCPServerForTab(arg1:string):Promise<void>;
 
 export function SubmitRemoteTab(arg1:string,arg2:string):Promise<void>;
 
+export function TelemetryExportForTab():Promise<string>;
+
 export function TelemetryResetForTab():Promise<void>;
 
 export function TelemetrySetEnabledForTab(arg1:boolean):Promise<void>;

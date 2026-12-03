@@ -1045,6 +1045,19 @@ func (a *App) TelemetryResetForTab() error {
 	return a.tele.Reset()
 }
 
+// TelemetryExportForTab 导出统计 CSV 到 dataDir/telemetry-export.csv，返回路径与行数
+func (a *App) TelemetryExportForTab() (string, int, error) {
+	if a.tele == nil {
+		return "", 0, errors.New("telemetry not initialized")
+	}
+	path := filepath.Join(a.dataDir, "telemetry-export.csv")
+	rows, err := a.tele.ExportCSV(path)
+	if err != nil {
+		return "", 0, err
+	}
+	return path, rows, nil
+}
+
 // allowChats NEXA_FEISHU_ALLOW 环境变量（逗号分隔 chat_id；"*" 全放行；空 = 拒绝所有）
 func allowChats() []string {
 	v := strings.TrimSpace(os.Getenv("NEXA_FEISHU_ALLOW"))
