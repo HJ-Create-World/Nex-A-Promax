@@ -5,6 +5,7 @@ package ota
 
 import (
 	"context"
+	"errors"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -23,6 +24,8 @@ type Manifest struct {
 	URL     string `json:"url"`
 	SHA256  string `json:"sha256"`
 	Notes   string `json:"notes"`
+	// Signature minisign 签名文件内容（对 manifest 除本字段外的规范化 JSON），可选
+	Signature string `json:"signature,omitempty"`
 }
 
 // Client OTA 客户端
@@ -178,4 +181,38 @@ func verifySHA(path, want string) error {
 		return fmt.Errorf("sha256 mismatch: got %s want %s", got, want)
 	}
 	return nil
+}
+
+// ApplyVerified 带签名校验的自更新：
+//   - manifest 带 Signature：必须验签通过才 Apply（fail-closed）
+//   - manifest 不带 Signature：requireSig=true 直接拒绝；false 走原 Apply（兼容旧 manifest）
+func (c *Client) ApplyVerified(ctx context.Context, m Manifest, pubFile string, requireSig bool) error {
+	if err := c.verifyGate(m, pubFile, requireSig); err != nil {
+		return err
+	}
+	_, err := c.Apply(ctx, &m)
+	return err
+}
+
+// verifyGate 签名校验门（纯函数，可独立测试）
+func (c *Client) verifyGate(m Manifest, pubFile string, requireSig bool) error {
+	if m.Signature == "" {
+		if requireSig {
+			return errors.New("ota: manifest missing signature")
+		}
+		return nil
+	}
+	if pubFile == "" {
+		return errors.New("ota: signature present but no public key configured")
+	}
+	return verifyUpdate(pubFile, m.Signature, []byte(c.canonicalPayload(m)))
+}
+
+// canonicalPayload 验签负载体：签名对 manifest JSON 规范化到 Signature 之外的部分。
+// 发布侧用同样规则生成（见 scripts 里的 ota-sign 提示）。
+func (c *Client) canonicalPayload(m Manifest) string {
+	mm := m
+	mm.Signature = ""
+	b, _ := json.Marshal(mm)
+	return string(b)
 }

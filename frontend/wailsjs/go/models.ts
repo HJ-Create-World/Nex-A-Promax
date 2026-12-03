@@ -377,6 +377,7 @@ export namespace ota {
 	    url: string;
 	    sha256: string;
 	    notes: string;
+	    signature?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Manifest(source);
@@ -388,6 +389,7 @@ export namespace ota {
 	        this.url = source["url"];
 	        this.sha256 = source["sha256"];
 	        this.notes = source["notes"];
+	        this.signature = source["signature"];
 	    }
 	}
 

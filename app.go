@@ -31,6 +31,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/tray"
 	"github.com/hj/nex-a-promax/internal/tool"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"errors"
 )
 
 // App 是 Wails 绑定的应用层：ForTab API 族从这里暴露给前端。
@@ -885,13 +886,32 @@ func (a *App) CheckUpdateForTab() (*ota.Manifest, error) {
 	return c.Check(context.Background())
 }
 
-// ApplyUpdateForTab 下载并替换当前 exe（重启后生效）
+// ApplyUpdateForTab 下载并替换当前 exe（重启后生效）。
+// 签名校验：manifest 带 Signature 必须验签通过；NEXA_OTA_REQUIRE_SIG=1 时无签名直接拒绝。
+// 公钥：NEXA_OTA_PUBKEY（文件路径）或 NEXA_OTA_PUBKEY_INLINE（内容）。
 func (a *App) ApplyUpdateForTab(m *ota.Manifest) (string, error) {
+	if m == nil {
+		return "", errors.New("no update manifest")
+	}
 	c, err := a.otaClient()
 	if err != nil {
 		return "", err
 	}
-	return c.Apply(context.Background(), m)
+	pub := ""
+	if p := os.Getenv("NEXA_OTA_PUBKEY"); p != "" {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return "", err
+		}
+		pub = string(b)
+	} else if p := os.Getenv("NEXA_OTA_PUBKEY_INLINE"); p != "" {
+		pub = p
+	}
+	requireSig := os.Getenv("NEXA_OTA_REQUIRE_SIG") == "1"
+	if err := c.ApplyVerified(context.Background(), *m, pub, requireSig); err != nil {
+		return "", err
+	}
+	return "update applied, restart to take effect", nil
 }
 
 // ===== M4 打磨：子智能体 API =====
