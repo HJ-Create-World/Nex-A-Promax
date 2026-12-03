@@ -78,6 +78,10 @@ export function GetWorkDirForTab() {
   return window['go']['main']['App']['GetWorkDirForTab']();
 }
 
+export function GlobalSearchForTab(arg1, arg2) {
+  return window['go']['main']['App']['GlobalSearchForTab'](arg1, arg2);
+}
+
 export function HasProviderKeyForTab(arg1) {
   return window['go']['main']['App']['HasProviderKeyForTab'](arg1);
 }

@@ -10,6 +10,7 @@ import { useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import { CitationChips } from "./components/CitationChips";
 import { Markdown } from "./components/Markdown";
+import { SearchOverlay } from "./components/SearchOverlay";
 import { ExportSessionForTab } from "../wailsjs/go/main/App";
 
 type View = { messages: agent.Message[]; streaming: string };
@@ -45,6 +46,7 @@ export default function AppRoot() {
   const [subBusy, setSubBusy] = useState(false);
   const [renamingId, setRenamingId] = useState<string>("");
   const [renameDraft, setRenameDraft] = useState("");
+const [showSearch, setShowSearch] = useState(false);
 
   const runSubagent = async () => {
     if (!subName.trim() || !subTask.trim() || subBusy) return;
@@ -315,6 +317,7 @@ export default function AppRoot() {
             </span>
           ) : null; })()}
           <button className="ghostbtn" title="Export this conversation as markdown" onClick={() => void exportSession()}>Export</button>
+          <button className="ghostbtn" title="Search across all conversations" onClick={() => setShowSearch(true)}>Search</button>
         </header>
         <div className="msgs">
           {messages.length === 0 && !activeView?.streaming && (
@@ -393,6 +396,13 @@ export default function AppRoot() {
           defaultId={defaultId}
           onClose={() => setShowSettings(false)}
           onChanged={() => void refreshProviderState()}
+        />
+      )}
+      {showSearch && activeId && (
+        <SearchOverlay
+          tabId={activeId}
+          onClose={() => setShowSearch(false)}
+          onJump={(tid) => { if (tid !== activeId) void App.ActivateTabForTab(tid).then(() => setActiveId(tid)); }}
         />
       )}
       {showOnboard && (

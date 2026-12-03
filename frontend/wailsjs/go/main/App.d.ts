@@ -4,6 +4,7 @@ import {ota} from '../models';
 import {agent} from '../models';
 import {daily} from '../models';
 import {provider} from '../models';
+import {search} from '../models';
 import {heartbeat} from '../models';
 import {kb} from '../models';
 import {approval} from '../models';
@@ -50,6 +51,8 @@ export function ExportSessionForTab(arg1:string):Promise<string>;
 export function GetMessagesForTab(arg1:string):Promise<Array<agent.Message>>;
 
 export function GetWorkDirForTab():Promise<string>;
+
+export function GlobalSearchForTab(arg1:string,arg2:string):Promise<search.Result>;
 
 export function HasProviderKeyForTab(arg1:string):Promise<boolean>;
 

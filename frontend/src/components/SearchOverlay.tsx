@@ -1,0 +1,58 @@
+import { useState } from "react";
+import { GlobalSearchForTab } from "../../wailsjs/go/main/App";
+import { search } from "../../wailsjs/go/models";
+
+export function SearchOverlay({ tabId, onClose, onJump }: {
+  tabId: string;
+  onClose: () => void;
+  onJump: (tabId: string) => void;
+}) {
+  const [q, setQ] = useState("");
+  const [res, setRes] = useState<search.Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const run = async () => {
+    if (!q.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await (GlobalSearchForTab as unknown as (id: string, query: string) => Promise<search.Result>)(tabId, q);
+      setRes(r);
+    } catch (e) {
+      setError(String(e));
+    }
+    setBusy(false);
+  };
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="panel searchpanel" onClick={(e) => e.stopPropagation()}>
+        <div className="searchbar">
+          <input autoFocus placeholder="Search all conversations..." value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") void run(); }} />
+          <button disabled={busy} onClick={() => void run()}>{busy ? "..." : "Search"}</button>
+          <button className="ghostbtn" onClick={onClose}>Close</button>
+        </div>
+        {error && <p className="dim">{error}</p>}
+        {res && (
+          <div className="searchres">
+            <p className="dim">{res.total} hit(s)</p>
+            {Object.entries(res.groups || {}).map(([tab, hits]) => (
+              <div key={tab} className="searchgroup">
+                <h4 onClick={() => { onJump(tab); onClose(); }} title="Switch to this tab">{tab} ({hits.length})</h4>
+                {hits.map((h: search.Hit, i: number) => (
+                  <p key={i} className="searchhit">
+                    <span className={"role-" + h.role}>{h.role}</span> {h.snippet}
+                  </p>
+                ))}
+              </div>
+            ))}
+            {res.total === 0 && <p className="dim">No matches.</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

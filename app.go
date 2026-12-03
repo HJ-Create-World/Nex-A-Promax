@@ -14,6 +14,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/agui"
 	"github.com/hj/nex-a-promax/internal/agent"
 	"github.com/hj/nex-a-promax/internal/export"
+	"github.com/hj/nex-a-promax/internal/search"
 	"github.com/hj/nex-a-promax/internal/daily"
 	"github.com/hj/nex-a-promax/internal/feishubot"
 	"github.com/hj/nex-a-promax/internal/heartbeat"
@@ -382,6 +383,10 @@ func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
 	return a.mem.Recall(keywords, limit)
 }
 
+// GlobalSearchForTab 跨会话全局搜索（每个 tab 最多 10 条命中，最多扫 50 个 tab）
+func (a *App) GlobalSearchForTab(tabID string, query string) (*search.Result, error) {
+	return search.Search(a.dataDir, query, 10, 50)
+}
 // ExportSessionForTab 把 tab 会话导出为 markdown（dataDir/exports/），返回绝对路径
 func (a *App) ExportSessionForTab(tabID string) (string, error) {
 	sess, err := agent.OpenSession(a.dataDir, tabID)
