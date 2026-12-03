@@ -109,7 +109,7 @@
 .provrow button:hover { border-color: var(--action); color: var(--action); }
 
 /* ===== M1 settings drawer 多面板 ===== */
-.drawertabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.drawertabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 -20px; padding: 0 16px; border-bottom: 1px solid var(--border); }
 .drawertab { background: none; border: none; color: var(--fg-dim); padding: 8px 10px; cursor: pointer; font-size: 13px; border-bottom: 2px solid transparent; border-radius: 0; }
 .drawertab:hover { color: var(--fg); }
 .drawertab.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
@@ -453,3 +453,10 @@
 .col-stretch { flex-direction: column; align-items: stretch; gap: 6px; }
 .flexrow { display: flex; gap: 6px; }
 .archrow { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+
+/* Settings 抽屉内部排版统一 */
+.drawerhead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.drawerhead h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.drawerhead .tabclose { height: 26px; width: 26px; padding: 0; background: none; border: none; color: var(--fg-dim); font-size: 16px; cursor: pointer; border-radius: var(--radius-sm); }
+.drawerhead .tabclose:hover { background: var(--accent-soft); color: var(--fg); }
+.themerow { display: flex; align-items: center; gap: 6px; padding: 0; margin: 0 0 10px; }
