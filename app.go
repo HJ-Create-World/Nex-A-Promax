@@ -257,9 +257,7 @@ func (a *App) startup(ctx context.Context) {
 
 	// M3: 日报跑批（心跳调度）
 	a.daily = daily.NewReportStore(st.Task)
-	engine := daily.NewEngine(
-		&daily.GitHubTrendingSource{Language: "go"},
-	)
+	engine := daily.NewEngine(daily.BuiltinDefaults()...)
 	a.dailySrc = daily.NewSourceFile(a.dataDir)
 	for _, cs := range a.dailySrc.Load() {
 		if cs.Disabled {
@@ -825,7 +823,7 @@ func (a *App) RemoveDailySourceForTab(name string) error {
 		return err
 	}
 	// 重建引擎（保留静态源 + 剩余自定义源）
-	engine := daily.NewEngine(&daily.GitHubTrendingSource{Language: "go"})
+	engine := daily.NewEngine(daily.BuiltinDefaults()...)
 	for _, cs := range a.dailySrc.Load() {
 		if cs.Disabled {
 			continue
