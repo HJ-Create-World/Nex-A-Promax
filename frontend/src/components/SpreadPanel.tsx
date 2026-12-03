@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 
 export function SpreadPanel() {
@@ -48,8 +49,7 @@ export function SpreadPanel() {
 
   return (
     <div className="panel">
-      <h3>{t("spread.title")}</h3>
-      <p className="hint">{t("spread.hint")}</p>
+      <PageHeader icon="📊" title={t("spread.title")} desc={t("spread.hint")} />
       <div className="ruleform" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
         <input placeholder={t("spread.keysPh")} value={keys} onChange={(e) => setKeys(e.target.value)} />
         <div style={{ display: "flex", gap: 6 }}>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 import { kb } from "../../wailsjs/go/models";
 
@@ -51,8 +52,7 @@ export function KnowledgePanel() {
 
   return (
     <div className="panel">
-      <h3>{t("kb.title")}</h3>
-      <p className="hint">{t("kb.hint")}</p>
+      <PageHeader icon="📚" title={t("kb.title")} desc={t("kb.hint")} />
       <ul className="memlist">
         {docs.map((d) => (
           <li key={d.name}>

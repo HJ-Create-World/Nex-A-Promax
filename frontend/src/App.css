@@ -339,3 +339,20 @@
 .tabstrip { display: flex; gap: 6px; padding: 8px 12px 0; overflow-x: auto; background: var(--bg2); }
 .tabstrip .tabitem { width: auto; min-width: 120px; max-width: 200px; border: 1px solid var(--border); background: var(--bg3); }
 .tabstrip .tabitem.on { background: var(--accent-soft); border-color: var(--accent); border-left: 2px solid var(--accent); }
+
+/* R3 页头范式 */
+.pagehead { display: flex; align-items: center; gap: 12px; padding: 4px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.pagehead-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.pagehead-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--fg); }
+.pagehead-desc { margin: 2px 0 0; font-size: 13px; color: var(--fg-dim); }
+
+/* chat 空态范式（居中图标 + 主文 + 副文） */
+.msgs .empty {
+  margin: auto; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 40px 20px; text-align: center;
+}
+.msgs .empty h3 { margin: 0 0 4px; font-size: 20px; font-weight: 600; color: var(--fg); }
+.msgs .empty p { margin: 0; font-size: 13px; color: var(--fg-dim); }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 
 export function TranslatePanel() {
@@ -32,8 +33,7 @@ export function TranslatePanel() {
 
   return (
     <div className="panel">
-      <h3>{t("tr.title")}</h3>
-      <p className="hint">{t("tr.hint")}</p>
+      <PageHeader icon="🌐" title={t("tr.title")} desc={t("tr.hint")} />
       <textarea rows={4} placeholder={t("tr.textPh")} value={text} onChange={(e) => setText(e.target.value)} style={{ width: "100%" }} />
       <div className="ruleform" style={{ marginTop: 6 }}>
         <input placeholder={t("tr.langPh")} style={{ maxWidth: 110 }} value={lang} onChange={(e) => setLang(e.target.value)} />
