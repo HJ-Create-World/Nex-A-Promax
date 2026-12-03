@@ -9,28 +9,30 @@
 - UI 重构 R1-R6 + 用户截图反馈两轮修复；Settings 空白根因修复（03f9971：同步抛错崩树两处 + 12 tab 渲染回归测试）
 - 风格收口批次：面板 inline style → 工具类（526ad16）、Settings 抽屉内部排版统一（de5481a）；CI 双绿（47098313331/47098644192）
 - mock E2E 全链路（scripts/e2e-turn.ps1 + mockapi + keytool）
+- 组件测试覆盖批次1-5（d42fdf9/69d1f07/cc4663c/56d9345/7519fdd）：19/24 组件 89 测试全绿（余量仅 PageBoundary/Icon/PageHeader 纯渲染小组件）
 
 ## 进行中 / 短期（P0）
 
 1. 真 API 端到端验证（等用户 key 或指定渠道）：mockapi 换真渠道，跑通 Send→审批→工具→SSE 渲染全链路
 2. CI 绿守恒：每次 push 后确认 Actions success
-3. 细节风格持续收口：新组件复用 token + 统一钮高（28 描边 / 30 主操作）
+3. go 侧测试深化：loop 重试/超时路径、approval 组合规则、kb 召回阈值
+4. 细节风格持续收口：新组件复用 token + 统一钮高（28 描边 / 30 主操作）
 
 ## 中期（P1）
 
-4. 触发式增强：F4.5 ASR / 宣传片素材线（待用户触发）
-5. OTA 发布：演练闭环（a6c7922）+ 一键发布脚本 scripts/release.ps1（1ef95db，dry-run 全流程验证）+ About 面板版本徽章（3097735）；真实发布只差一条命令（脚本去掉 -DryRun）+ 公钥指纹进 README
-6. Pages 部署（待用户在 repo Settings 启用 GitHub Pages）
+5. 触发式增强：F4.5 ASR / 宣传片素材线（待用户触发）
+6. OTA 发布：演练闭环（a6c7922）+ 一键发布脚本 scripts/release.ps1（1ef95db，dry-run 全流程验证）+ About 面板版本徽章（3097735）；真实发布只差一条命令（脚本去掉 -DryRun）+ 公钥指纹进 README
+7. Pages 部署（待用户在 repo Settings 启用 GitHub Pages）
 
 ## 长期 / 观察项（P2）
 
-7. 多窗口会话（原版 Nex-A Multi-Window 特性）：Wails v2 无多窗口 API（多窗口是 v3 的 application.Window.NewWithOptions，见 wails.io/features/windows/multiple/）；v2.17.1 下做不了，搁置待 v3 迁移评估
-8. 记忆跨项目迁移：已完成（97bc40f——ExportAll/ImportAll JSON bundle，section+text 去重合并，MemoryPanel 导出/导入按钮）
-9. 遥测数据导出：已完成（3fba0cc——ExportCSV 后端 + About 面板 Export CSV 按钮）
+8. 多窗口会话（原版 Nex-A Multi-Window 特性）：Wails v2 无多窗口 API（多窗口是 v3 的 application.Window.NewWithOptions，见 wails.io/features/windows/multiple/）；v2.17.1 下做不了，搁置待 v3 迁移评估
+9. 记忆跨项目迁移：已完成（97bc40f——ExportAll/ImportAll JSON bundle，section+text 去重合并，MemoryPanel 导出/导入按钮）
+10. 遥测数据导出：已完成（3fba0cc——ExportCSV 后端 + About 面板 Export CSV 按钮）
 
 ## 质量门（每轮迭代必过）
 
 - go test ./... 全绿（当前 22 包）
-- pnpm --dir frontend test 全绿（当前 8 测试）
+- pnpm --dir frontend test 全绿（当前 89 tests / 19 files）
 - wails build 成功 + exe 可启动
 - 涉及新绑定的改动：wails build 后再 pnpm build，wailsjs 一并提交
