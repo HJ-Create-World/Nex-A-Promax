@@ -239,3 +239,11 @@
 .wsent.dir { color: var(--accent, #4a90d9); font-weight: 600; }
 .wsrecent { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .wsrecent .mini { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cites { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.cite-chip {
+  font-size: 11px; padding: 1px 7px; border-radius: 8px;
+  background: rgba(74, 144, 217, 0.12); color: #4a90d9;
+  cursor: default; user-select: none;
+}
+.cite-chip:hover { background: rgba(74, 144, 217, 0.25); }
