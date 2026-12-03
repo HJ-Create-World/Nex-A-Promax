@@ -69,7 +69,7 @@ export function KnowledgePanel() {
         <textarea placeholder={t("kb.pastePh")} rows={4} value={text} onChange={(e) => setText(e.target.value)} />
         <div className="flexrow">
           <button onClick={() => void add()}>{t("kb.add")}</button>
-          <button onClick={() => fileRef.current?.click()}>{t("kb.import")}</button>
+          <button className="mini" onClick={() => fileRef.current?.click()}>{t("kb.import")}</button>
           <input ref={fileRef} type="file" accept=".md,.txt" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void addFile(f); e.target.value = ""; }} />
         </div>

@@ -36,7 +36,7 @@ export function ArchivePanel() {
         <div key={s.SessionID} className="row archrow">
           <span className="flex1">{s.Title || s.SessionID}</span>
           <span className="dim">{new Date(s.UpdatedAt).toLocaleString()}</span>
-          <button disabled={busy === s.SessionID} onClick={() => restore(s)}>{t("arch.restore")}</button>
+          <button className="mini" disabled={busy === s.SessionID} onClick={() => restore(s)}>{t("arch.restore")}</button>
         </div>
       ))}
     </div>

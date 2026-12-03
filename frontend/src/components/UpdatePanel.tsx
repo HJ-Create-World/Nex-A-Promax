@@ -47,7 +47,7 @@ export function UpdatePanel() {
           <div className="memlist">
             <div><span className="tag">{t("upd.new")}</span> {manifest.version}</div>
             {manifest.notes && <div className="hint">{manifest.notes}</div>}
-            <button onClick={() => void apply()} disabled={applying}>
+            <button className="mini" onClick={() => void apply()} disabled={applying}>
               {applying ? "Downloading…" : "Download & apply"}
             </button>
           </div>

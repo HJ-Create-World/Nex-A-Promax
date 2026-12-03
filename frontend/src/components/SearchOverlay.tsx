@@ -52,7 +52,7 @@ export function SearchOverlay({ tabId, onClose, onJump }: {
           <input autoFocus placeholder={t("search.placeholder")} value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") void run(); }} />
-          <button disabled={busy} onClick={() => void run()}>{busy ? "..." : t("search.run")}</button>
+          <button className="mini" disabled={busy} onClick={() => void run()}>{busy ? "..." : t("search.run")}</button>
           <button className="ghostbtn" onClick={onClose}>{t("search.close")}</button>
         </div>
         {error && <p className="dim">{error}</p>}

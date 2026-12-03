@@ -451,8 +451,8 @@ const [showSearch, setShowSearch] = useState(false);
             <input placeholder={t("sub.namePh", "agent name")} value={subName} onChange={(e) => setSubName(e.target.value)} />
             <input placeholder={t("sub.taskPh", "task for the subagent")} value={subTask} onChange={(e) => setSubTask(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") void runSubagent(); }} />
-            <button onClick={() => void runSubagent()} disabled={subBusy}>{subBusy ? t("sub.running", "Running…") : t("sub.run", "Run")}</button>
-            <button onClick={() => setSubOpen(false)}>×</button>
+            <button className="mini" onClick={() => void runSubagent()} disabled={subBusy}>{subBusy ? t("sub.running", "Running…") : t("sub.run", "Run")}</button>
+            <button className="mini" onClick={() => setSubOpen(false)}>×</button>
           </div>
         )}
         <div className="composer">
