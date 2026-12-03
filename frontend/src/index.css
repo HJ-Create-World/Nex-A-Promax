@@ -1,36 +1,91 @@
+/* ===== Nex-A 设计 token（企业简洁风 · 浅色默认，dark 为可选覆盖）===== */
 :root {
-  --bg: #0f1115;
-  --bg2: #171a21;
-  --bg3: #1f232d;
-  --fg: #e8eaed;
-  --fg-dim: #9aa0a6;
-  --accent: #4c8dff;
-  --accent2: #7b61ff;
-  --ok: #34a853;
-  --warn: #f9ab00;
-  --err: #ea4335;
-  --radius: 10px;
+  /* 表面 */
+  --bg: #f8fafc;            /* 应用底 */
+  --bg2: #ffffff;           /* 卡片/面板 */
+  --bg3: #f1f5f9;           /* 次级填充（hover/输入框）*/
+  /* 文本 */
+  --fg: #0f172a;
+  --fg-dim: #64748b;
+  --fg-faint: #94a3b8;
+  /* 描边 */
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  /* 蓝：主蓝=品牌/选中，action=按钮/焦点 */
+  --accent: #1e40af;
+  --accent-hover: #1e3a8a;
+  --accent-soft: #eff6ff;   /* 选中项底色 */
+  --action: #3b82f6;
+  --action-hover: #2563eb;
+  --on-accent: #ffffff;
+  /* 语义色（前景 + 软底）*/
+  --ok: #16a34a;
+  --ok-bg: #dcfce7;
+  --ok-fg: #166534;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --warn-fg: #92400e;
+  --err: #dc2626;
+  --err-bg: #fee2e2;
+  --err-fg: #991b1b;
+  /* 圆角：卡 12 / 钮 8 */
+  --radius: 12px;
+  --radius-sm: 8px;
+  /* 阴影两级 */
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-2: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-pop: 0 12px 40px rgba(15, 23, 42, 0.16);
+  /* 代码块 */
+  --code-bg: #f1f5f9;
+  --code-fg: #334155;
 }
+
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --bg: #0f1115; --bg2: #171a21; --bg3: #1f232d;
+  --fg: #e8eaed; --fg-dim: #9aa0a6; --fg-faint: #6b7280;
+  --border: #2a2f3a; --border-strong: #2f3541;
+  --accent: #4c8dff; --accent-hover: #6ea0ff; --accent-soft: #1c2a44;
+  --ok-bg: #17301f; --ok-fg: #7ee2a8;
+  --warn-bg: #33290f; --warn-fg: #ffe3a0;
+  --err-bg: #341c1c; --err-fg: #ffb0b0;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 4px 12px rgba(0,0,0,.45);
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.55);
+  --code-bg: #1e1e28; --code-fg: #d6e2f0;
+} }
+
+/* 显式深色（theme.tsx data-theme="dark"）*/
+[data-theme="dark"] {
+  --bg: #0f1115; --bg2: #171a21; --bg3: #1f232d;
+  --fg: #e8eaed; --fg-dim: #9aa0a6; --fg-faint: #6b7280;
+  --border: #2a2f3a; --border-strong: #2f3541;
+  --accent: #4c8dff; --accent-hover: #6ea0ff; --accent-soft: #1c2a44;
+  --ok-bg: #17301f; --ok-fg: #7ee2a8;
+  --warn-bg: #33290f; --warn-fg: #ffe3a0;
+  --err-bg: #341c1c; --err-fg: #ffb0b0;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 4px 12px rgba(0,0,0,.45);
+  --shadow-pop: 0 12px 40px rgba(0,0,0,.55);
+  --code-bg: #1e1e28; --code-fg: #d6e2f0;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   font-size: 14px;
   overflow: hidden;
 }
 
-/* 主题：dark（默认）+ light（data-theme="light"） */
-[data-theme="light"] {
-  --bg: #f6f7f9;
-  --bg2: #ffffff;
-  --bg3: #eceff3;
-  --fg: #1a1d23;
-  --fg-dim: #5f6672;
-  --accent: #2b6cd9;
-  --accent2: #6b4fe0;
-  --ok: #1e8e3e;
-  --warn: #b06000;
-  --err: #d33b2c;
+/* 焦点环：action 蓝，2px 外扩 */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* 通用动效基线：≤200ms ease-out */
+button, .tabitem, .drawertab, .prov, .wschip {
+  transition: background .15s ease-out, border-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out, transform .15s ease-out;
 }

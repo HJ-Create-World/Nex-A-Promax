@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, useCallback } from "react";
 import type { ReactNode } from "react";
 
-// 主题（PRD P1 themes）：dark 默认 / light，跟随 localStorage 记忆
-type Theme = "dark" | "light";
+// 主题（企业简洁风）：light 默认 / dark 可选，跟随 localStorage 记忆
+type Theme = "light" | "dark";
 
 const Ctx = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({
-  theme: "dark",
+  theme: "light",
   setTheme: () => {},
 });
 
@@ -17,7 +17,7 @@ function apply(t: Theme) {
 
 export function ThemeProvider(props: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const v = localStorage.getItem(LS_KEY) === "light" ? "light" : "dark";
+    const v = localStorage.getItem(LS_KEY) === "dark" ? "dark" : "light";
     apply(v);
     return v;
   });
