@@ -21,6 +21,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/kb"
 	"github.com/hj/nex-a-promax/internal/ota"
 	"github.com/hj/nex-a-promax/internal/spread"
+	"github.com/hj/nex-a-promax/internal/telemetry"
 	"github.com/hj/nex-a-promax/internal/translate"
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
@@ -52,6 +53,7 @@ type App struct {
 	store       *store.Store
 	skills      *skills.Store
 	kb          *kb.Store
+	tele        *telemetry.Counter
 	aguiReg     *agui.Registry
 	cloudSrv    *http.Server
 	feishuSrv   *http.Server
@@ -233,6 +235,11 @@ func (a *App) startup(ctx context.Context) {
 			a.man.Catalog = st // F1.1: 关闭 Tab 归档到 catalog
 		}
 		a.kb = kb.NewStore(st.Catalog)
+		a.tele = telemetry.NewCounter(filepath.Join(a.dataDir, "telemetry.json"))
+		a.loop.Telemetry = a.tele
+		if os.Getenv("NEXA_TELEMETRY") == "1" {
+			_ = a.tele.SetEnabled(true)
+		}
 		a.loop.KB = a.kb
 		a.loop.TT = translate.NewTranslator(a.reg, a.keys)
 		a.loop.DeckOutDir = filepath.Join(a.dataDir, "decks")
@@ -943,4 +950,30 @@ func (a *App) ExportReportForTab(day string) (string, error) {
 		return "", err
 	}
 	return daily.ExportHTML(r, filepath.Join(a.dataDir, "reports"))
+}
+
+// ===== F5.3 遥测（纯本地，默认关） =====
+
+// TelemetryStatusForTab 当前统计快照
+func (a *App) TelemetryStatusForTab() telemetry.Summary {
+	if a.tele == nil {
+		return telemetry.Summary{ByName: map[string]int64{}, ByDay: map[string]int64{}}
+	}
+	return a.tele.Snapshot()
+}
+
+// TelemetrySetEnabledForTab 开关
+func (a *App) TelemetrySetEnabledForTab(on bool) error {
+	if a.tele == nil {
+		return errors.New("telemetry not initialized")
+	}
+	return a.tele.SetEnabled(on)
+}
+
+// TelemetryResetForTab 清空统计
+func (a *App) TelemetryResetForTab() error {
+	if a.tele == nil {
+		return errors.New("telemetry not initialized")
+	}
+	return a.tele.Reset()
 }

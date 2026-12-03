@@ -46,6 +46,8 @@ type Loop struct {
 	Approval *approval.Interceptor
 	// M3: PPT 输出目录（可选；空 = make_pptx 不可用）
 	DeckOutDir string
+	// Telemetry 本地用量计数（nil = 不统计）
+	Telemetry interface{ Count(name, tabID string) error }
 	// F3.1: 剪贴板图片输出目录（可选；空 = read_clipboard_image 不可用）
 	ClipboardDir string
 	// M1: 记忆召回（可选；nil = 不注入）
@@ -194,6 +196,9 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 			if l.events.OnTurnDone != nil {
 				l.events.OnTurnDone(tabID, provider.TokenUsage{}, err)
 			}
+			if l.Telemetry != nil {
+				_ = l.Telemetry.Count("error", tabID)
+			}
 			return err
 		}
 
@@ -221,6 +226,9 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 		if len(toolCalls) == 0 {
 			if l.events.OnTurnDone != nil {
 				l.events.OnTurnDone(tabID, u, nil)
+			}
+			if l.Telemetry != nil {
+				_ = l.Telemetry.Count("turn", tabID)
 			}
 			return nil
 		}
@@ -257,6 +265,9 @@ func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText
 	err = fmt.Errorf("tool call rounds exceeded 16")
 	if l.events.OnTurnDone != nil {
 		l.events.OnTurnDone(tabID, provider.TokenUsage{}, err)
+	}
+	if l.Telemetry != nil {
+		_ = l.Telemetry.Count("error", tabID)
 	}
 	return err
 }
@@ -368,6 +379,9 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 		return "[approval denied] tool=" + name + " reason=" + d.Reason, nil
 	case approval.VReplace:
 		input = d.Replacement
+	}
+	if l.Telemetry != nil {
+		_ = l.Telemetry.Count("tool."+name, tabID)
 	}
 	result, execErr := l.routeExecute(ctx, tabID, name, input)
 	if execErr != nil {

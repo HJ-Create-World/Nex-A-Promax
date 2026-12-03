@@ -254,6 +254,18 @@ export function SubmitRemoteTab(arg1, arg2) {
   return window['go']['main']['App']['SubmitRemoteTab'](arg1, arg2);
 }
 
+export function TelemetryResetForTab() {
+  return window['go']['main']['App']['TelemetryResetForTab']();
+}
+
+export function TelemetrySetEnabledForTab(arg1) {
+  return window['go']['main']['App']['TelemetrySetEnabledForTab'](arg1);
+}
+
+export function TelemetryStatusForTab() {
+  return window['go']['main']['App']['TelemetryStatusForTab']();
+}
+
 export function UpsertProviderForTab(arg1) {
   return window['go']['main']['App']['UpsertProviderForTab'](arg1);
 }

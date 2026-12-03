@@ -11,6 +11,7 @@ import {store} from '../models';
 import {mcpclient} from '../models';
 import {memory} from '../models';
 import {skills} from '../models';
+import {telemetry} from '../models';
 
 export function ActivateTabForTab(arg1:string):Promise<void>;
 
@@ -137,6 +138,12 @@ export function StartMCPServerForTab(arg1:mcpclient.Config):Promise<string>;
 export function StopMCPServerForTab(arg1:string):Promise<void>;
 
 export function SubmitRemoteTab(arg1:string,arg2:string):Promise<void>;
+
+export function TelemetryResetForTab():Promise<void>;
+
+export function TelemetrySetEnabledForTab(arg1:boolean):Promise<void>;
+
+export function TelemetryStatusForTab():Promise<telemetry.Summary>;
 
 export function UpsertProviderForTab(arg1:provider.ProviderConfig):Promise<void>;
 

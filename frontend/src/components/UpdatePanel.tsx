@@ -3,6 +3,8 @@ import * as App from "../../wailsjs/go/main/App";
 
 type Manifest = { version: string; url: string; sha256: string; notes: string };
 
+type TelemetrySummary = { enabled: boolean; total: number; byName: Record<string, number>; byDay: Record<string, number> };
+
 export function UpdatePanel() {
   const [checking, setChecking] = useState(false);
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -50,6 +52,54 @@ export function UpdatePanel() {
         )}
         {msg && <p className="hint">{msg}</p>}
       </div>
+    </div>
+  );
+}
+
+
+export function TelemetrySection() {
+  const [s, setS] = useState<TelemetrySummary | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setBusy(true);
+    try { setS((await App.TelemetryStatusForTab()) as TelemetrySummary); } catch (e) { console.error(e); }
+    setBusy(false);
+  }
+  if (s === null && !busy) load(); // 首次挂载拉取
+
+  async function toggle() {
+    if (!s) return;
+    setBusy(true);
+    try { await App.TelemetrySetEnabledForTab(!s.enabled); } catch (e) { console.error(e); }
+    await load();
+  }
+  async function reset() {
+    setBusy(true);
+    try { await App.TelemetryResetForTab(); } catch (e) { console.error(e); }
+    await load();
+  }
+
+  if (!s) return null;
+  return (
+    <div className="section">
+      <h3>Local telemetry</h3>
+      <p className="dim">Counts stay on this machine. Nothing is uploaded.</p>
+      <label>
+        <input type="checkbox" checked={s.enabled} onChange={toggle} disabled={busy} />
+        {" "}Enable local usage counters
+      </label>
+      {s.enabled && (
+        <div>
+          <p>Events: {s.total}</p>
+          <ul>
+            {Object.entries(s.byName).map(([k, v]) => (
+              <li key={k}>{k}: {v}</li>
+            ))}
+          </ul>
+          <button onClick={reset} disabled={busy}>Reset counters</button>
+        </div>
+      )}
     </div>
   );
 }

@@ -490,3 +490,26 @@ export namespace store {
 
 }
 
+export namespace telemetry {
+	
+	export class Summary {
+	    enabled: boolean;
+	    total: number;
+	    byName: Record<string, number>;
+	    byDay: Record<string, number>;
+	
+	    static createFrom(source: any = {}) {
+	        return new Summary(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.enabled = source["enabled"];
+	        this.total = source["total"];
+	        this.byName = source["byName"];
+	        this.byDay = source["byDay"];
+	    }
+	}
+
+}
+

@@ -9,7 +9,7 @@ import { KnowledgePanel } from "./KnowledgePanel";
 import { AboutPanel } from "./AboutPanel";
 import { DailyPanel } from "./DailyPanel";
 import { SpreadPanel } from "./SpreadPanel";
-import { UpdatePanel } from "./UpdatePanel";
+import { UpdatePanel, TelemetrySection } from "./UpdatePanel";
 import { provider } from "../../wailsjs/go/models";
 import { useI18n } from "../i18n";
 import { ArchivePanel } from "./ArchivePanel";
@@ -55,7 +55,12 @@ export function SettingsDrawer(props: {
       {tab === "Daily" && <DailyPanel />}
       {tab === "BOM" && <SpreadPanel />}
       {tab === "Archive" && <ArchivePanel />}
-      {tab === "About" && <UpdatePanel />}
+      {tab === "About" && (
+        <>
+          <UpdatePanel />
+          <TelemetrySection />
+        </>
+      )}
       {tab === "About" && <AboutPanel />}
     </div>
   );
