@@ -9,7 +9,7 @@
 - UI 重构 R1-R6 + 用户截图反馈两轮修复；Settings 空白根因修复（03f9971：同步抛错崩树两处 + 12 tab 渲染回归测试）
 - 风格收口批次：面板 inline style → 工具类（526ad16）、Settings 抽屉内部排版统一（de5481a）；CI 双绿（47098313331/47098644192）
 - mock E2E 全链路（scripts/e2e-turn.ps1 + mockapi + keytool）
-- 组件测试覆盖批次1-5（d42fdf9/69d1f07/cc4663c/56d9345/7519fdd）：19/24 组件 89 测试全绿（余量仅 PageBoundary/Icon/PageHeader 纯渲染小组件）
+- 组件测试覆盖完成（d42fdf9/69d1f07/cc4663c/56d9345/7519fdd + c6b9432）：22/24 文件 97 测试全绿，PageBoundary/Icon/PageHeader 已补齐；RTL 手动 cleanup 必须加（vitest 此配置无自动 cleanup）
 
 ## 进行中 / 短期（P0）
 
@@ -33,6 +33,6 @@
 ## 质量门（每轮迭代必过）
 
 - go test ./... 全绿（当前 22 包）
-- pnpm --dir frontend test 全绿（当前 89 tests / 19 files）
+- pnpm --dir frontend test 全绿（当前 97 tests / 22 files）
 - wails build 成功 + exe 可启动
 - 涉及新绑定的改动：wails build 后再 pnpm build，wailsjs 一并提交
