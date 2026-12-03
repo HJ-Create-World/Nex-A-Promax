@@ -31,3 +31,4 @@ jobs:
           path: docs-site
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
