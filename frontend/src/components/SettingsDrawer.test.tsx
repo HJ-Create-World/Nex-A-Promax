@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { I18nProvider } from "../i18n";
 import { ThemeProvider } from "../theme";
@@ -33,7 +33,7 @@ const TABS_ANCHORS: Array<[string, RegExp]> = [
 describe("SettingsDrawer renders every tab without blanking", () => {
   it("renders all 12 tabs with non-empty content", () => {
     render(drawer());
-    for (const [tab, anchor] of TABS_ANCHORS) {
+    for (const [tab] of TABS_ANCHORS) {
       const btn = screen.getAllByText(tab).find((el) => el.tagName === "BUTTON");
       expect(btn, `tab button ${tab} missing`).toBeTruthy();
       fireEvent.click(btn!);
