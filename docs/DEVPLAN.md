@@ -15,7 +15,7 @@
 
 1. 真 API 端到端验证（等用户 key 或指定渠道）：mockapi 换真渠道，跑通 Send→审批→工具→SSE 渲染全链路
 2. CI 绿守恒：每次 push 后确认 Actions success
-3. go 侧测试深化：loop 重试/超时路径、approval 组合规则、kb 召回阈值
+3. go 侧测试深化：已覆盖 approval 优先级/tool 边界/kb 召回/agui 死锁修复/provider wire/secure HMAC/memory Recall 七包（af8568a…3b8698b），后续按需继续
 4. 细节风格持续收口：新组件复用 token + 统一钮高（28 描边 / 30 主操作）
 
 ## 中期（P1）
