@@ -27,7 +27,7 @@ func TestExportMarkdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(raw)
-	for _, want := range []string{"# Nex-A-Promax 会话导出 · tab-x", "### user", "帮我查天气", "### assistant (e2e-mock)", "今天晴", "tool: run_command", "tokens: in=100 out=50"} {
+	for _, want := range []string{"# Nex-A-Promax 会话导出 · tab-x", "### user", "帮我查天气", "### assistant (e2e-mock)", "今天晴", "tool: run_command", "tokens: in=100 out=50", "消息: user=1 assistant=1", "工具: run_command×1", "时间: "} {
 		if !strings.Contains(s, want) {
 			t.Errorf("missing %q in export", want)
 		}

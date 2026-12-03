@@ -4,6 +4,7 @@ package export
 import (
 	"fmt"
 	"os"
+	"sort"
 	"path/filepath"
 	"strings"
 	"time"
@@ -57,7 +58,39 @@ func Export(dataDir, tabID string, msgs []agent.Message, model string) (string, 
 			turns++
 		}
 	}
-	fmt.Fprintf(&sb, "- 轮次: %d · tokens: in=%d out=%d\n\n---\n\n", turns, inTok, outTok)
+	fmt.Fprintf(&sb, "- 轮次: %d · tokens: in=%d out=%d\n", turns, inTok, outTok)
+	if len(msgs) > 0 {
+		first, last := msgs[0].CreatedAt, msgs[len(msgs)-1].CreatedAt
+		if !first.IsZero() && !last.IsZero() {
+			fmt.Fprintf(&sb, "- 时间: %s ~ %s\n", first.Format("2006-01-02 15:04"), last.Format("2006-01-02 15:04"))
+		}
+		byRole := map[agent.Role]int{}
+		toolCount := map[string]int{}
+		for _, m := range msgs {
+			byRole[m.Role]++
+			for _, tc := range m.ToolCalls {
+				toolCount[tc.Name]++
+			}
+		}
+		fmt.Fprintf(&sb, "- 消息: user=%d assistant=%d\n", byRole[agent.RoleUser], byRole[agent.RoleAssistant])
+		if len(toolCount) > 0 {
+			type tc struct {
+				name string
+				n    int
+			}
+			var tops []tc
+			for name, n := range toolCount {
+				tops = append(tops, tc{name, n})
+			}
+			sort.Slice(tops, func(i, j int) bool { return tops[i].n > tops[j].n })
+			parts := make([]string, 0, len(tops))
+			for _, x := range tops {
+				parts = append(parts, fmt.Sprintf("%s×%d", x.name, x.n))
+			}
+			fmt.Fprintf(&sb, "- 工具: %s\n", strings.Join(parts, ", "))
+		}
+	}
+	sb.WriteString("\n---\n\n")
 	for _, m := range msgs {
 		renderMsg(&sb, m)
 	}
