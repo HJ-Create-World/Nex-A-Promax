@@ -26,7 +26,7 @@
 
 7. 多窗口会话（原版 Nex-A Multi-Window 特性）
 8. 记忆跨项目迁移与冲突合并策略
-9. 遥测数据导出面板（本地 CSV）
+9. 遥测数据导出：已完成（3fba0cc——ExportCSV 后端 + About 面板 Export CSV 按钮）
 
 ## 质量门（每轮迭代必过）
 
