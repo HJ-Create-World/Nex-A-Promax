@@ -44,11 +44,15 @@ func NewClient(manifestURL, current string) *Client {
 
 // Check 拉清单比较版本；无更新返回 (nil, nil)
 func (c *Client) Check(ctx context.Context) (*Manifest, error) {
+	httpc := c.HTTP
+	if httpc == nil {
+		httpc = http.DefaultClient
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.ManifestURL, nil)
 	if err != nil {
 		return nil, err
 	}
-	resp, err := c.HTTP.Do(req)
+	resp, err := httpc.Do(req)
 	if err != nil {
 		return nil, err
 	}
