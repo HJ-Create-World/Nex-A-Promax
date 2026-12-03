@@ -64,6 +64,8 @@ type Loop struct {
 	Planners map[string]string
 	// F2.1: quality floor（tabID -> standard/delivery；空 = off）
 	Floors map[string]string
+	// F4.1: 知识引用溯源（tabID -> 编号N -> 命中）
+	citations map[string]map[int]kb.Hit
 }
 
 func NewLoop(reg *provider.Registry, keys provider.KeyStore, tools ToolExecutor, ev LoopEvents) *Loop {
@@ -318,12 +320,12 @@ func (l *Loop) providerModel() string {
 }
 
 // routeExecute 工具执行统一入口：mcp_ 前缀路由 MCP 服务器，其余走内置
-func (l *Loop) routeExecute(ctx context.Context, name, input string) (string, error) {
+func (l *Loop) routeExecute(ctx context.Context, tabID, name, input string) (string, error) {
 	if name == "load_skill" {
 		return l.loadSkill(input)
 	}
 	if name == "knowledge_search" {
-		return l.knowledgeSearch(input)
+		return l.knowledgeSearchCited(tabID, input)
 	}
 	if name == "translate_text" {
 		return l.translateText(input)
@@ -353,7 +355,7 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 	name := tc.Function.Name
 	input := tc.Function.Arguments
 	if l.Approval == nil {
-		return l.routeExecute(ctx, name, input)
+		return l.routeExecute(ctx, tabID, name, input)
 	}
 	d := l.Approval.Evaluate(approval.Request{
 		HookPoint: approval.HookToolBefore,
@@ -367,7 +369,7 @@ func (l *Loop) executeWithApproval(ctx context.Context, tabID string, tc provide
 	case approval.VReplace:
 		input = d.Replacement
 	}
-	result, execErr := l.routeExecute(ctx, name, input)
+	result, execErr := l.routeExecute(ctx, tabID, name, input)
 	if execErr != nil {
 		return result, execErr
 	}

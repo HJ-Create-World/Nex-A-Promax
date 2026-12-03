@@ -373,6 +373,11 @@ func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
 	return a.mem.Recall(keywords, limit)
 }
 
+// ListKbCitationsForTab 当前 tab 的【知识N】引用映射
+func (a *App) ListKbCitationsForTab(tabID string) map[int]kb.Hit {
+	return a.loop.CitationsFor(tabID)
+}
+
 // ListMemoryRevisionsForTab 记忆修订清单（status: "" 全部 / pending / approved / rejected）
 func (a *App) ListMemoryRevisionsForTab(status string) []memory.Revision {
 	return a.mem.ListRevisions(status)

@@ -47,7 +47,7 @@ func TestLoopTranslateTool(t *testing.T) {
 		t.Fatal("translate_text not in defs")
 	}
 
-	out, err := l.routeExecute(context.Background(), "translate_text", `{"text":"bonjour","target_lang":"English"}`)
+	out, err := l.routeExecute(context.Background(), "t", "translate_text", `{"text":"bonjour","target_lang":"English"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func TestLoopTranslateTool(t *testing.T) {
 
 	// nil TT
 	l2 := &Loop{tools: fakeExec{}}
-	out2, err := l2.routeExecute(context.Background(), "translate_text", `{"text":"x"}`)
+	out2, err := l2.routeExecute(context.Background(), "t", "translate_text", `{"text":"x"}`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestLoopTranslateTool(t *testing.T) {
 	}
 
 	// 空文本报错
-	if _, err := l.routeExecute(context.Background(), "translate_text", `{"text":""}`); err == nil {
+	if _, err := l.routeExecute(context.Background(), "t", "translate_text", `{"text":""}`); err == nil {
 		t.Fatal("want error for empty text")
 	}
 }

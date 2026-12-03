@@ -110,6 +110,10 @@ export function ListFoldedSessionsForTab() {
   return window['go']['main']['App']['ListFoldedSessionsForTab']();
 }
 
+export function ListKbCitationsForTab(arg1) {
+  return window['go']['main']['App']['ListKbCitationsForTab'](arg1);
+}
+
 export function ListMCPConfigsForTab() {
   return window['go']['main']['App']['ListMCPConfigsForTab']();
 }

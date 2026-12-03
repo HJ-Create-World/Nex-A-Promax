@@ -66,6 +66,8 @@ export function ListDailySourcesForTab():Promise<Array<daily.CustomSource>>;
 
 export function ListFoldedSessionsForTab():Promise<Array<store.CatalogSession>>;
 
+export function ListKbCitationsForTab(arg1:string):Promise<Record<number, kb.Hit>>;
+
 export function ListMCPConfigsForTab():Promise<Array<mcpclient.Config>>;
 
 export function ListMCPServersForTab():Promise<Array<Record<string, any>>>;

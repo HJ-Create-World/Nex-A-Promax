@@ -19,7 +19,7 @@ func TestLoopMakeDeck(t *testing.T) {
 	}
 	if !found { t.Fatal("make_pptx not in defs") }
 
-	outMsg, err := l.routeExecute(context.Background(), "make_pptx",
+	outMsg, err := l.routeExecute(context.Background(), "t", "make_pptx",
 		`{"title":"Q3 Review","bullets":["revenue up","risk: supply"],"filename":"q3 review"}`)
 	if err != nil { t.Fatal(err) }
 	if !strings.Contains(outMsg, "q3-review.pptx") { t.Fatalf("msg: %s", outMsg) }
@@ -29,15 +29,15 @@ func TestLoopMakeDeck(t *testing.T) {
 	}
 
 	// 参数校验
-	if _, err := l.routeExecute(context.Background(), "make_pptx", `{"title":"","bullets":["x"]}`); err == nil {
+	if _, err := l.routeExecute(context.Background(), "t", "make_pptx", `{"title":"","bullets":["x"]}`); err == nil {
 		t.Fatal("want title error")
 	}
-	if _, err := l.routeExecute(context.Background(), "make_pptx", `{"title":"t","bullets":[]}`); err == nil {
+	if _, err := l.routeExecute(context.Background(), "t", "make_pptx", `{"title":"t","bullets":[]}`); err == nil {
 		t.Fatal("want bullets error")
 	}
 	// nil DeckOutDir
 	l2 := &Loop{tools: fakeExec{}}
-	if _, err := l2.routeExecute(context.Background(), "make_pptx", `{"title":"t","bullets":["x"]}`); err == nil {
+	if _, err := l2.routeExecute(context.Background(), "t", "make_pptx", `{"title":"t","bullets":["x"]}`); err == nil {
 		t.Fatal("want not configured")
 	}
 	// defs 不含 make_pptx（未配置）
