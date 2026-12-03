@@ -229,13 +229,12 @@
 }
 
 .effortsel {
-  font-size: 11px;
-  background: var(--bg2);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 6px;
+  height: 28px; padding: 0 6px;
+  background: var(--bg2); color: var(--fg-dim);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 12.5px; cursor: pointer; flex: none;
 }
+.effortsel:hover { border-color: var(--action); color: var(--fg); }
 
 .recentws { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .wschip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg3); color: var(--fg); border: 1px solid var(--border); cursor: pointer; }
@@ -423,3 +422,24 @@
 .headspacer { flex: 1; }
 .chathead .modelbadge { flex: none; }
 .chathead .effortsel { flex: none; }
+
+/* chathead 动作按钮（统一小型描边钮） */
+.ghostbtn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 10px;
+  background: var(--bg2); color: var(--fg-dim);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 12.5px; cursor: pointer; flex: none;
+}
+.ghostbtn:hover { border-color: var(--action); color: var(--action); background: var(--accent-soft); }
+
+/* 面板主操作按钮（非 mini）：统一 action 蓝实底 */
+.ruleform > button, .spreadactions > button, .panel > button {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 14px;
+  background: var(--action); color: var(--on-accent);
+  border: 1px solid var(--action); border-radius: var(--radius-sm);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; flex: none;
+}
+.ruleform > button:hover, .spreadactions > button:hover, .panel > button:hover { background: var(--action-hover); }
+.ruleform > button:disabled, .spreadactions > button:disabled, .panel > button:disabled { opacity: .5; cursor: default; }
