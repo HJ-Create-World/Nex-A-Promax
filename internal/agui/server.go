@@ -43,7 +43,8 @@ func (h *Hub) Publish(frame string) {
 func (h *Hub) Subscribe() (<-chan string, func()) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	ch := make(chan string, 64)
+	// 播放缓冲需要 chan 有足够容量，否则补发会在持锁状态下阻塞（死锁）
+	ch := make(chan string, len(h.buffer)+64)
 	for _, f := range h.buffer {
 		ch <- f
 	}
