@@ -1,0 +1,35 @@
+# Nex-A-Promax 开发计划（活文档）
+
+> 2026-12-03 由 goal round 18 建立。已完成里程碑归档见 git log / AGENTS.md；本文件只维护「未完成」与「进行中」。
+
+## 已完成（截至 03f9971）
+
+- M0-M4 全部：Tab 会话核心 / 工具+审批+rewind+记忆 / MCP+skills+用量 / 扩展线（kb RAG、日报、BOM diff、翻译、pptx）/ 云宿主 AG-UI SSE+飞书 Bot+OTA
+- 打磨线：HMAC 会话签名 / DPAPI / minisign OTA 签名门 / 遥测 / sqlite-vec / 引用溯源 / 全局搜索 / Archive / i18n / 深色主题
+- UI 重构 R1-R6 + 用户截图反馈两轮修复；Settings 空白根因修复（03f9971：同步抛错崩树两处 + 12 tab 渲染回归测试）
+- mock E2E 全链路（scripts/e2e-turn.ps1 + mockapi + keytool）
+
+## 进行中 / 短期（P0）
+
+1. 真 API 端到端验证（等用户 key 或指定渠道）：mockapi 换真渠道，跑通 Send→审批→工具→SSE 渲染全链路
+2. CI 绿守恒：每次 push 后确认 Actions success
+3. 细节风格持续收口：新组件复用 token + 统一钮高（28 描边 / 30 主操作）
+
+## 中期（P1）
+
+4. 触发式增强：F4.5 ASR / 宣传片素材线（待用户触发）
+5. OTA 真发布流程：otatool 签名 - release manifest - NEXA_OTA_URL 灰度验证
+6. Pages 部署（待用户在 repo Settings 启用 GitHub Pages）
+
+## 长期 / 观察项（P2）
+
+7. 多窗口会话（原版 Nex-A Multi-Window 特性）
+8. 记忆跨项目迁移与冲突合并策略
+9. 遥测数据导出面板（本地 CSV）
+
+## 质量门（每轮迭代必过）
+
+- go test ./... 全绿（当前 22 包）
+- pnpm --dir frontend test 全绿（当前 8 测试）
+- wails build 成功 + exe 可启动
+- 涉及新绑定的改动：wails build 后再 pnpm build，wailsjs 一并提交
