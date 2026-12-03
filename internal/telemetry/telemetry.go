@@ -19,8 +19,8 @@ type Event struct {
 type counterData struct {
 	Enabled bool             `json:"enabled"`
 	Total   int64            `json:"total"`
-	ByName  map[string]int64 `json:"by_name"`
-	ByDay   map[string]int64 `json:"by_day"`
+	ByName  map[string]int64 `json:"byName"`
+	ByDay   map[string]int64 `json:"byDay"`
 	Recent  []Event          `json:"recent"`
 }
 
@@ -107,7 +107,9 @@ type Summary struct {
 	Total   int64            `json:"total"`
 	ByName  map[string]int64 `json:"byName"`
 	ByDay   map[string]int64 `json:"byDay"`
+	Recent  []Event          `json:"recent"`
 }
+
 
 func (c *Counter) Snapshot() Summary {
 	c.mu.Lock()
