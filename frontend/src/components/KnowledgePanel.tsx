@@ -79,15 +79,22 @@ export function KnowledgePanel() {
           onKeyDown={(e) => { if (e.key === "Enter") void doSearch(); }} />
         <button onClick={() => void doSearch()}>{t("kb.search")}</button>
       </div>
-      <ul className="memlist">
-        {hits.map((h, i) => (
-          <li key={i}>
-            <span className="tag">{h.score.toFixed(3)}</span>
-            <strong>{h.docName}#{h.seq}</strong>
-            <span className="dim"> {h.text.slice(0, 80)}…</span>
-          </li>
-        ))}
-      </ul>
+      {hits.length > 0 && (
+        <div className="kbfound">
+          <div className="kbfound-title">{hits.length} hits</div>
+          <div className="hitcards">
+            {hits.map((h, i) => (
+              <div key={i} className="hitcard">
+                <div className="hitcard-head">
+                  <span className="tag">{h.score.toFixed(3)}</span>
+                  <strong>{h.docName}#{h.seq}</strong>
+                </div>
+                <div className="hitcard-text">{h.text.slice(0, 160)}{h.text.length > 160 ? "…" : ""}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {msg && <p className="hint">{msg}</p>}
     </div>
   );

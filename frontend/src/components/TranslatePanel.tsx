@@ -34,18 +34,26 @@ export function TranslatePanel() {
   return (
     <div className="panel">
       <PageHeader icon="🌐" title={t("tr.title")} desc={t("tr.hint")} />
-      <textarea rows={4} placeholder={t("tr.textPh")} value={text} onChange={(e) => setText(e.target.value)} style={{ width: "100%" }} />
-      <div className="ruleform" style={{ marginTop: 6 }}>
+      <div className="trsplit">
+        <div className="trpane">
+          <textarea className="trsrc" rows={8} placeholder={t("tr.textPh")} value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="trmeta"><span className="ct-hint">{text.length} chars</span></div>
+        </div>
+        <div className="trpane">
+          <pre className="trdst">{out || <span className="dim">{t("tr.resultPh", "译文")}</span>}</pre>
+          <div className="trmeta">
+            {out && <button className="mini" onClick={() => { void navigator.clipboard.writeText(out); setMsg(t("app.copied")); }}>📋</button>}
+            <span className="ct-hint">{msg}</span>
+          </div>
+        </div>
+      </div>
+      <div className="ruleform" style={{ marginTop: 8 }}>
         <input placeholder={t("tr.langPh")} style={{ maxWidth: 110 }} value={lang} onChange={(e) => setLang(e.target.value)} />
         <input placeholder={t("tr.provPh")} value={providers} onChange={(e) => setProviders(e.target.value)} />
-      </div>
-      <textarea rows={2} placeholder={t("tr.glossPh")} value={glossary} onChange={(e) => setGlossary(e.target.value)} style={{ width: "100%", marginTop: 6 }} />
-      <div style={{ marginTop: 6 }}>
+        <input placeholder={t("tr.glossPh")} value={glossary} onChange={(e) => setGlossary(e.target.value)} />
         <button onClick={() => void run(false)}>{t("tr.translate")}</button>
-        <button style={{ marginLeft: 8 }} onClick={() => void run(true)}>{t("tr.parallel")}</button>
+        <button onClick={() => void run(true)}>{t("tr.parallel")}</button>
       </div>
-      {out && <pre className="reportpre">{out}</pre>}
-      {msg && <p className="hint">{msg}</p>}
     </div>
   );
 }

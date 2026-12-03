@@ -371,3 +371,44 @@
 
 /* 错误横幅 */
 .errbar { padding: 8px 16px; background: var(--err-bg); color: var(--err-fg); font-size: 13px; border-top: 1px solid var(--err); }
+
+/* R5 翻译双栏 */
+.trsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trpane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.trpane textarea {
+  width: 100%; resize: vertical; padding: 10px;
+  background: var(--bg2); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: inherit; font-size: 13px; line-height: 1.55; outline: none;
+}
+.trpane textarea:focus { border-color: var(--action); }
+.trdst {
+  flex: 1; min-height: 160px; margin: 0; padding: 10px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: var(--fg);
+}
+.trmeta { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+
+/* R5 BOM 工作面 */
+.spreadform { display: flex; flex-direction: column; gap: 8px; }
+.spreadform input.spkeys {
+  padding: 7px 10px; background: var(--bg2); color: var(--fg);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; outline: none;
+}
+.spreadform input.spkeys:focus { border-color: var(--action); }
+.spreadform textarea.trpane {
+  width: 100%; resize: vertical; padding: 10px;
+  background: var(--bg2); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.5; outline: none;
+}
+.spreadform textarea.trpane:focus { border-color: var(--action); }
+.spreadactions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* R5 知识库检索命中卡 */
+.kbfound { margin-top: 10px; }
+.kbfound-title { font-size: 12px; font-weight: 600; color: var(--fg-dim); margin-bottom: 6px; }
+.hitcards { display: flex; flex-direction: column; gap: 6px; }
+.hitcard { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+.hitcard:hover { box-shadow: var(--shadow-2); }
+.hitcard-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.hitcard-head strong { font-size: 13px; }
+.hitcard-text { font-size: 12.5px; color: var(--fg-dim); line-height: 1.5; }

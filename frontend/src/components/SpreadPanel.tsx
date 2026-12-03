@@ -50,14 +50,15 @@ export function SpreadPanel() {
   return (
     <div className="panel">
       <PageHeader icon="📊" title={t("spread.title")} desc={t("spread.hint")} />
-      <div className="ruleform" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
-        <input placeholder={t("spread.keysPh")} value={keys} onChange={(e) => setKeys(e.target.value)} />
-        <div style={{ display: "flex", gap: 6 }}>
-          <textarea placeholder={t("spread.oldPh")} rows={5} style={{ flex: 1 }} value={oldCSV} onChange={(e) => setOld(e.target.value)} />
-          <textarea placeholder={t("spread.newPh")} rows={5} style={{ flex: 1 }} value={newCSV} onChange={(e) => setNew(e.target.value)} />
+      <div className="spreadform">
+        <input className="spkeys" placeholder={t("spread.keysPh")} value={keys} onChange={(e) => setKeys(e.target.value)} />
+        <div className="trsplit">
+          <textarea className="trpane" placeholder={t("spread.oldPh")} rows={8} value={oldCSV} onChange={(e) => setOld(e.target.value)} />
+          <textarea className="trpane" placeholder={t("spread.newPh")} rows={8} value={newCSV} onChange={(e) => setNew(e.target.value)} />
         </div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div className="spreadactions">
           <button onClick={() => void diff()}>{t("spread.diff")}</button>
+          <span className="ct-flex" />
           <button className="mini" onClick={() => void importXlsx("old")}>⬆ xlsx → old</button>
           <button className="mini" onClick={() => void importXlsx("new")}>⬆ xlsx → new</button>
           <button className="mini" onClick={() => void exportXlsx("old")}>⬇ old → xlsx</button>
