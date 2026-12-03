@@ -243,6 +243,7 @@ func (a *App) startup(ctx context.Context) {
 			_ = a.tele.SetEnabled(true)
 		}
 		a.loop.KB = a.kb
+		a.loop.KBEmbedder = kb.NewWordEmbedder()
 		a.loop.TT = translate.NewTranslator(a.reg, a.keys)
 		a.loop.DeckOutDir = filepath.Join(a.dataDir, "decks")
 		_ = os.MkdirAll(a.loop.DeckOutDir, 0o755)
@@ -738,9 +739,8 @@ func (a *App) KbAddDocForTab(name, text string) error {
 	if a.kb == nil {
 		return fmt.Errorf("knowledge base not ready")
 	}
-	// 真实 embedding 通道：默认 provider 配置了 /embeddings 时启用；否则本地 hash
-	// M3 后续接 provider 配置；当前默认 hash embedding（离线可用）
-	return a.kb.AddDoc(context.Background(), name, text, nil)
+	// 本地语义嵌入（纯 Go，词序感知）；远程 /embeddings 通道后续按 provider 配置接入
+	return a.kb.AddDoc(context.Background(), name, text, kb.NewWordEmbedder())
 }
 
 // KbListDocsForTab 文档列表
@@ -764,7 +764,7 @@ func (a *App) KbSearchForTab(query string, topK int) ([]kb.Hit, error) {
 	if a.kb == nil {
 		return nil, fmt.Errorf("knowledge base not ready")
 	}
-	return a.kb.Search(kb.HashEmbed(query), topK)
+	return a.kb.Search(kb.WordHashEmbed(query), topK)
 }
 
 // ===== M3 日报 API（ForTab 族）=====

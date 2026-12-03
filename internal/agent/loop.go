@@ -58,6 +58,8 @@ type Loop struct {
 	Skills *skills.Store
 	// M3: 知识库（可选；nil = 无知识检索）
 	KB *kb.Store
+	// KB 嵌入器（可选；nil = HashEmbed 词面兜底；与入库侧必须同家族）
+	KBEmbedder kb.Embedder
 	// M3: 翻译器（可选；nil = 无翻译工具）
 	TT *translate.Translator
 	// F2.1: effort 五档（tabID -> minimal/low/medium/high/max；空 = 不发送）

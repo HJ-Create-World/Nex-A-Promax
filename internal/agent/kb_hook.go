@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -48,7 +49,14 @@ func (l *Loop) knowledgeSearchCited(tabID, input string) (string, error) {
 	if l.KB == nil {
 		return "knowledge base not configured", nil
 	}
-	hits, err := l.KB.Search(kb.HashEmbed(req.Query), req.TopK)
+	qvec := kb.HashEmbed(req.Query)
+	if l.KBEmbedder != nil {
+		vecs, err := l.KBEmbedder.Embed(context.Background(), []string{req.Query})
+		if err == nil && len(vecs) == 1 {
+			qvec = vecs[0]
+		}
+	}
+	hits, err := l.KB.Search(qvec, req.TopK)
 	if err != nil {
 		return "", err
 	}
