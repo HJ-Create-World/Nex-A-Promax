@@ -14,6 +14,8 @@ import {skills} from '../models';
 
 export function ActivateTabForTab(arg1:string):Promise<void>;
 
+export function AddDailySourceForTab(arg1:string,arg2:string):Promise<void>;
+
 export function AddMemoryForTab(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function ApplyUpdateForTab(arg1:ota.Manifest):Promise<string>;
@@ -60,6 +62,8 @@ export function KbSearchForTab(arg1:string,arg2:number):Promise<Array<kb.Hit>>;
 
 export function ListApprovalRulesForTab():Promise<Array<approval.Rule>>;
 
+export function ListDailySourcesForTab():Promise<Array<daily.CustomSource>>;
+
 export function ListFoldedSessionsForTab():Promise<Array<store.CatalogSession>>;
 
 export function ListMCPConfigsForTab():Promise<Array<mcpclient.Config>>;
@@ -89,6 +93,8 @@ export function QualityFloorForTab(arg1:string):Promise<string>;
 export function RecallMemoryForTab(arg1:Array<string>,arg2:number):Promise<Array<memory.Hit>>;
 
 export function ReloadApprovalRulesForTab():Promise<void>;
+
+export function RemoveDailySourceForTab(arg1:string):Promise<void>;
 
 export function RemoveMCPServerForTab(arg1:string):Promise<void>;
 

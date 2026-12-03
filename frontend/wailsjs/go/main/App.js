@@ -6,6 +6,10 @@ export function ActivateTabForTab(arg1) {
   return window['go']['main']['App']['ActivateTabForTab'](arg1);
 }
 
+export function AddDailySourceForTab(arg1, arg2) {
+  return window['go']['main']['App']['AddDailySourceForTab'](arg1, arg2);
+}
+
 export function AddMemoryForTab(arg1, arg2, arg3) {
   return window['go']['main']['App']['AddMemoryForTab'](arg1, arg2, arg3);
 }
@@ -98,6 +102,10 @@ export function ListApprovalRulesForTab() {
   return window['go']['main']['App']['ListApprovalRulesForTab']();
 }
 
+export function ListDailySourcesForTab() {
+  return window['go']['main']['App']['ListDailySourcesForTab']();
+}
+
 export function ListFoldedSessionsForTab() {
   return window['go']['main']['App']['ListFoldedSessionsForTab']();
 }
@@ -156,6 +164,10 @@ export function RecallMemoryForTab(arg1, arg2) {
 
 export function ReloadApprovalRulesForTab() {
   return window['go']['main']['App']['ReloadApprovalRulesForTab']();
+}
+
+export function RemoveDailySourceForTab(arg1) {
+  return window['go']['main']['App']['RemoveDailySourceForTab'](arg1);
 }
 
 export function RemoveMCPServerForTab(arg1) {

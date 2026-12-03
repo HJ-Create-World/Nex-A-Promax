@@ -6,12 +6,38 @@ export function DailyPanel() {
   const [reports, setReports] = useState<daily.Report[]>([]);
   const [current, setCurrent] = useState<daily.Report | null>(null);
   const [msg, setMsg] = useState("");
+  const [sources, setSources] = useState<daily.CustomSource[]>([]);
+  const [srcName, setSrcName] = useState("");
+  const [srcUrl, setSrcUrl] = useState("");
+
+  const loadSources = useCallback(async () => {
+    try { setSources(await App.ListDailySourcesForTab()); }
+    catch (e) { setMsg(String(e)); }
+  }, []);
 
   const load = useCallback(async () => {
     try { setReports(await App.DailyReportsForTab(30)); }
     catch (e) { setMsg(String(e)); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); void loadSources(); }, [load, loadSources]);
+
+  async function addSource() {
+    if (!srcName.trim() || !srcUrl.trim()) { setMsg("name and url are required"); return; }
+    try {
+      await App.AddDailySourceForTab(srcName.trim(), srcUrl.trim());
+      setMsg("source added: " + srcName.trim());
+      setSrcName(""); setSrcUrl("");
+      await loadSources();
+    } catch (e) { setMsg(String(e)); }
+  }
+
+  async function removeSource(n: string) {
+    try {
+      await App.RemoveDailySourceForTab(n);
+      setMsg("source removed: " + n);
+      await loadSources();
+    } catch (e) { setMsg(String(e)); }
+  }
 
   async function view(day: string) {
     try { setCurrent(await App.DailyReportForTab(day)); }
@@ -38,6 +64,23 @@ export function DailyPanel() {
       <h3>Daily Reports</h3>
       <p className="hint">Sources are fetched on heartbeat (hourly) and aggregated per day. GitHub trending (go) is enabled.</p>
       <button onClick={() => void generate()}>Generate now</button>
+      <div className="revbox" style={{ marginTop: 8 }}>
+        <h4>Custom RSS sources ({sources.length})</h4>
+        <ul className="memlist">
+          {sources.map((s) => (
+            <li key={s.name}>
+              <span className="tag">{s.name}</span> {s.url}
+              <button className="mini" onClick={() => void removeSource(s.name)}>remove</button>
+            </li>
+          ))}
+          {sources.length === 0 && <li className="dim">No custom sources — only built-in GitHub trending.</li>}
+        </ul>
+        <div className="ruleform">
+          <input placeholder="name" style={{ maxWidth: 110 }} value={srcName} onChange={(e) => setSrcName(e.target.value)} />
+          <input placeholder="https://…/rss.xml" value={srcUrl} onChange={(e) => setSrcUrl(e.target.value)} />
+          <button onClick={() => void addSource()}>Add</button>
+        </div>
+      </div>
       <ul className="memlist" style={{ marginTop: 8 }}>
         {reports.map((r) => (
           <li key={r.day}>

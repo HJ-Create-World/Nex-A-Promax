@@ -52,6 +52,17 @@ func NewEngine(sources ...Source) *Engine {
 	return e
 }
 
+// AddSource 动态注册源（自学习源管理）
+func (e *Engine) AddSource(s Source) {
+	e.sources = append(e.sources, s)
+	if e.weights == nil {
+		e.weights = map[string]float64{}
+	}
+	if _, ok := e.weights[s.Name()]; !ok {
+		e.weights[s.Name()] = 1.0
+	}
+}
+
 // Learn 反馈自学习
 func (e *Engine) Learn(src string, fb Feedback) {
 	w, ok := e.weights[src]

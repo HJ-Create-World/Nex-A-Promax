@@ -55,6 +55,8 @@ type App struct {
 	cloudSrv    *http.Server
 	feishuSrv   *http.Server
 	daily       *daily.ReportStore
+	dailySrc    *daily.SourceFile
+	dailyEng    *daily.Engine
 	heartbeat   *heartbeat.Scheduler
 	aguiBridge  *agent.AGUIBridge
 	aguiBridges map[string]*agent.AGUIBridge
@@ -247,6 +249,14 @@ func (a *App) startup(ctx context.Context) {
 	engine := daily.NewEngine(
 		&daily.GitHubTrendingSource{Language: "go"},
 	)
+	a.dailySrc = daily.NewSourceFile(a.dataDir)
+	for _, cs := range a.dailySrc.Load() {
+		if cs.Disabled {
+			continue
+		}
+		engine.AddSource(&daily.RSSSource{SrcName: cs.Name, URL: cs.URL})
+	}
+	a.dailyEng = engine
 	job := &daily.DailyJob{Engine: engine, Store: a.daily}
 	a.heartbeat = heartbeat.NewScheduler()
 	a.heartbeat.Register(job)
@@ -749,8 +759,50 @@ func (a *App) DailyGenerateForTab() error {
 	if a.heartbeat == nil || a.daily == nil {
 		return fmt.Errorf("daily not configured")
 	}
-	job := &daily.DailyJob{Engine: daily.NewEngine(&daily.GitHubTrendingSource{Language: "go"}), Store: a.daily}
+	job := &daily.DailyJob{Engine: a.dailyEng, Store: a.daily}
 	return job.Run(context.Background())
+}
+
+// ListDailySourcesForTab 自定义源清单
+func (a *App) ListDailySourcesForTab() []daily.CustomSource {
+	if a.dailySrc == nil {
+		return []daily.CustomSource{}
+	}
+	return a.dailySrc.Load()
+}
+
+// AddDailySourceForTab 新增/更新自定义 RSS 源（立即挂进引擎，disabled 除外）
+func (a *App) AddDailySourceForTab(name, u string) error {
+	if a.dailySrc == nil {
+		return fmt.Errorf("daily not configured")
+	}
+	if err := a.dailySrc.Add(name, u, false); err != nil {
+		return err
+	}
+	if a.dailyEng != nil {
+		a.dailyEng.AddSource(&daily.RSSSource{SrcName: name, URL: u})
+	}
+	return nil
+}
+
+// RemoveDailySourceForTab 删除自定义源（引擎侧下轮自然消失——Engine 无移除接口，重建引擎）
+func (a *App) RemoveDailySourceForTab(name string) error {
+	if a.dailySrc == nil {
+		return fmt.Errorf("daily not configured")
+	}
+	if err := a.dailySrc.Remove(name); err != nil {
+		return err
+	}
+	// 重建引擎（保留静态源 + 剩余自定义源）
+	engine := daily.NewEngine(&daily.GitHubTrendingSource{Language: "go"})
+	for _, cs := range a.dailySrc.Load() {
+		if cs.Disabled {
+			continue
+		}
+		engine.AddSource(&daily.RSSSource{SrcName: cs.Name, URL: cs.URL})
+	}
+	a.dailyEng = engine
+	return nil
 }
 
 // HeartbeatStatusForTab 调度状态

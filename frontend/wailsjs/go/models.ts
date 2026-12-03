@@ -176,6 +176,22 @@ export namespace approval {
 
 export namespace daily {
 	
+	export class CustomSource {
+	    name: string;
+	    url: string;
+	    disabled?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new CustomSource(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.url = source["url"];
+	        this.disabled = source["disabled"];
+	    }
+	}
 	export class Report {
 	    day: string;
 	    content: string;
