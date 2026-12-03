@@ -45,6 +45,8 @@ export function DeleteProviderForTab(arg1:string):Promise<void>;
 
 export function ExportReportForTab(arg1:string):Promise<string>;
 
+export function ExportSessionForTab(arg1:string):Promise<string>;
+
 export function GetMessagesForTab(arg1:string):Promise<Array<agent.Message>>;
 
 export function GetWorkDirForTab():Promise<string>;

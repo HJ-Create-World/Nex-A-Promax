@@ -66,6 +66,10 @@ export function ExportReportForTab(arg1) {
   return window['go']['main']['App']['ExportReportForTab'](arg1);
 }
 
+export function ExportSessionForTab(arg1) {
+  return window['go']['main']['App']['ExportSessionForTab'](arg1);
+}
+
 export function GetMessagesForTab(arg1) {
   return window['go']['main']['App']['GetMessagesForTab'](arg1);
 }

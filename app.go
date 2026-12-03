@@ -13,6 +13,7 @@ import (
 
 	"github.com/hj/nex-a-promax/internal/agui"
 	"github.com/hj/nex-a-promax/internal/agent"
+	"github.com/hj/nex-a-promax/internal/export"
 	"github.com/hj/nex-a-promax/internal/daily"
 	"github.com/hj/nex-a-promax/internal/feishubot"
 	"github.com/hj/nex-a-promax/internal/heartbeat"
@@ -381,6 +382,18 @@ func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
 	return a.mem.Recall(keywords, limit)
 }
 
+// ExportSessionForTab 把 tab 会话导出为 markdown（dataDir/exports/），返回绝对路径
+func (a *App) ExportSessionForTab(tabID string) (string, error) {
+	sess, err := agent.OpenSession(a.dataDir, tabID)
+	if err != nil {
+		return "", err
+	}
+	model := ""
+	if pc, err := a.reg.Default(); err == nil {
+		model = pc.Model
+	}
+	return export.Export(a.dataDir, tabID, sess.Messages(), model)
+}
 // ListKbCitationsForTab 当前 tab 的【知识N】引用映射
 func (a *App) ListKbCitationsForTab(tabID string) map[int]kb.Hit {
 	return a.loop.CitationsFor(tabID)

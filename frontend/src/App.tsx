@@ -10,6 +10,7 @@ import { useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import { CitationChips } from "./components/CitationChips";
 import { Markdown } from "./components/Markdown";
+import { ExportSessionForTab } from "../wailsjs/go/main/App";
 
 type View = { messages: agent.Message[]; streaming: string };
 
@@ -64,6 +65,14 @@ export default function AppRoot() {
     if (!activeId) return;
     try {
       await (App.SetEffortForTab as unknown as (id: string, eff: string) => Promise<void>)(activeId, e);
+    } catch (err) { setErr(String(err)); }
+  };
+
+  const exportSession = async () => {
+    if (!activeId) return;
+    try {
+      const p = await (ExportSessionForTab as unknown as (id: string) => Promise<string>)(activeId);
+      setErr("Exported: " + p);
     } catch (err) { setErr(String(err)); }
   };
 
@@ -305,6 +314,7 @@ export default function AppRoot() {
               {u.in >= 1000 ? (u.in / 1000).toFixed(1) + "k" : u.in} / {u.out >= 1000 ? (u.out / 1000).toFixed(1) + "k" : u.out}
             </span>
           ) : null; })()}
+          <button className="ghostbtn" title="Export this conversation as markdown" onClick={() => void exportSession()}>Export</button>
         </header>
         <div className="msgs">
           {messages.length === 0 && !activeView?.streaming && (
