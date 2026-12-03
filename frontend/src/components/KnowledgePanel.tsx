@@ -52,7 +52,7 @@ export function KnowledgePanel() {
 
   return (
     <div className="panel">
-      <PageHeader icon="📚" title={t("kb.title")} desc={t("kb.hint")} />
+      <PageHeader icon="book" title={t("kb.title")} desc={t("kb.hint")} />
       <ul className="memlist">
         {docs.map((d) => (
           <li key={d.name}>

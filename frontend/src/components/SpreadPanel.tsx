@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import { PageHeader } from "./PageHeader";
+import { Icon } from "./Icon";
 import * as App from "../../wailsjs/go/main/App";
 
 export function SpreadPanel() {
@@ -49,7 +50,7 @@ export function SpreadPanel() {
 
   return (
     <div className="panel">
-      <PageHeader icon="📊" title={t("spread.title")} desc={t("spread.hint")} />
+      <PageHeader icon="table" title={t("spread.title")} desc={t("spread.hint")} />
       <div className="spreadform">
         <input className="spkeys" placeholder={t("spread.keysPh")} value={keys} onChange={(e) => setKeys(e.target.value)} />
         <div className="trsplit">
@@ -59,10 +60,10 @@ export function SpreadPanel() {
         <div className="spreadactions">
           <button onClick={() => void diff()}>{t("spread.diff")}</button>
           <span className="ct-flex" />
-          <button className="mini" onClick={() => void importXlsx("old")}>⬆ xlsx → old</button>
-          <button className="mini" onClick={() => void importXlsx("new")}>⬆ xlsx → new</button>
-          <button className="mini" onClick={() => void exportXlsx("old")}>⬇ old → xlsx</button>
-          <button className="mini" onClick={() => void exportXlsx("new")}>⬇ new → xlsx</button>
+          <button className="mini" onClick={() => void importXlsx("old")}><Icon name="up" size={12} /> xlsx → old</button>
+          <button className="mini" onClick={() => void importXlsx("new")}><Icon name="up" size={12} /> xlsx → new</button>
+          <button className="mini" onClick={() => void exportXlsx("old")}><Icon name="down" size={12} /> old → xlsx</button>
+          <button className="mini" onClick={() => void exportXlsx("new")}><Icon name="down" size={12} /> new → xlsx</button>
           <input ref={setFileRef} type="file" accept=".xlsx" style={{ display: "none" }} />
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import { PageHeader } from "./PageHeader";
+import { Icon } from "./Icon";
 import * as App from "../../wailsjs/go/main/App";
 
 export function TranslatePanel() {
@@ -33,7 +34,7 @@ export function TranslatePanel() {
 
   return (
     <div className="panel">
-      <PageHeader icon="🌐" title={t("tr.title")} desc={t("tr.hint")} />
+      <PageHeader icon="lang" title={t("tr.title")} desc={t("tr.hint")} />
       <div className="trsplit">
         <div className="trpane">
           <textarea className="trsrc" rows={8} placeholder={t("tr.textPh")} value={text} onChange={(e) => setText(e.target.value)} />
@@ -42,7 +43,7 @@ export function TranslatePanel() {
         <div className="trpane">
           <pre className="trdst">{out || <span className="dim">{t("tr.resultPh", "译文")}</span>}</pre>
           <div className="trmeta">
-            {out && <button className="mini" onClick={() => { void navigator.clipboard.writeText(out); setMsg(t("app.copied")); }}>📋</button>}
+            {out && <button className="mini" onClick={() => { void navigator.clipboard.writeText(out); setMsg(t("app.copied")); }}><Icon name="copy" size={12} /></button>}
             <span className="ct-hint">{msg}</span>
           </div>
         </div>

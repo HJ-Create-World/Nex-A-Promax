@@ -16,16 +16,21 @@ import { SpreadPanel } from "./components/SpreadPanel";
 import { TranslatePanel } from "./components/TranslatePanel";
 import { KnowledgePanel } from "./components/KnowledgePanel";
 import { DailyPanel } from "./components/DailyPanel";
+import { Icon } from "./components/Icon";
+import type { IconName } from "./components/Icon";
+import { PageBoundary } from "./components/PageBoundary";
 
 type View = { messages: agent.Message[]; streaming: string };
 type Page = "coding" | "logs" | "bom" | "translate" | "ppt" | "kb" | "meeting" | "daily";
 
-function PlaceholderPage(props: { icon: string; title: string; desc: string }) {
+function PlaceholderPage(props: { icon: string; title: string; desc: string; onBack: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="page-empty">
-      <div className="page-empty-icon">{props.icon}</div>
+      <div className="page-empty-icon"><Icon name={props.icon as IconName} size={28} /></div>
       <h2>{props.title}</h2>
       <p>{props.desc}</p>
+      <button className="mini" onClick={props.onBack}><Icon name="back" /> {t("page.back")}</button>
     </div>
   );
 }
@@ -71,7 +76,7 @@ const [showSearch, setShowSearch] = useState(false);
       const reply = await (App.RunSubagentForTab as unknown as (p: string, n: string, pr: string, t: string) => Promise<string>)(activeId, subName.trim(), "", subTask.trim());
       setViews((vs) => {
         const view = vs[activeId]; if (!view) return vs;
-        return { ...vs, [activeId]: { ...view, streaming: (view.streaming ? view.streaming + "\n" : "") + "🤖 [" + subName.trim() + "] " + reply } };
+        return { ...vs, [activeId]: { ...view, streaming: (view.streaming ? view.streaming + "\n" : "") + "[subagent:" + subName.trim() + "] " + reply } };
       });
       setSubOpen(false); setSubName(""); setSubTask("");
     } catch (e) { setErr(String(e)); }
@@ -198,7 +203,7 @@ const [showSearch, setShowSearch] = useState(false);
         setViews((vs) => {
           const view = vs[e.tabId]; if (!view) return vs;
           const tag = e.phase === "start"
-            ? `🔧 ${e.name} ${e.arguments ?? ""}\n`
+            ? `[tool] ${e.name} ${e.arguments ?? ""}\n`
             : `↳ done\n`;
           return { ...vs, [e.tabId]: { ...view, streaming: view.streaming + tag } };
         });
@@ -291,28 +296,28 @@ const [showSearch, setShowSearch] = useState(false);
         <nav className="navgroups">
           <div className="navgroup">
             <div className="navgrouptitle"><span className="navdot" />{t("nav.dev", "智能研发")}</div>
-            <button className={"navitem" + (page === "coding" ? " on" : "")} onClick={() => setPage("coding")}>⌨ {t("nav.coding", "Coding 助手")}</button>
-            <button className={"navitem" + (page === "logs" ? " on" : "")} onClick={() => setPage("logs")}>🩺 {t("nav.logs", "实时日志诊断")}</button>
+            <button className={"navitem" + (page === "coding" ? " on" : "")} onClick={() => setPage("coding")}><Icon name="terminal" /> {t("nav.coding")}</button>
+            <button className={"navitem" + (page === "logs" ? " on" : "")} onClick={() => setPage("logs")}><Icon name="pulse" /> {t("nav.logs")}</button>
           </div>
           <div className="navgroup">
             <div className="navgrouptitle"><span className="navdot" />{t("nav.tools", "效率工具")}</div>
-            <button className={"navitem" + (page === "bom" ? " on" : "")} onClick={() => setPage("bom")}>📊 {t("nav.bom", "BOM 转换核查")}</button>
-            <button className={"navitem" + (page === "translate" ? " on" : "")} onClick={() => setPage("translate")}>🌐 {t("nav.translate", "AI 翻译")}</button>
-            <button className={"navitem" + (page === "ppt" ? " on" : "")} onClick={() => setPage("ppt")}>📽 {t("nav.ppt", "PPT 助手")}</button>
+            <button className={"navitem" + (page === "bom" ? " on" : "")} onClick={() => setPage("bom")}><Icon name="table" /> {t("nav.bom")}</button>
+            <button className={"navitem" + (page === "translate" ? " on" : "")} onClick={() => setPage("translate")}><Icon name="lang" /> {t("nav.translate")}</button>
+            <button className={"navitem" + (page === "ppt" ? " on" : "")} onClick={() => setPage("ppt")}><Icon name="slides" /> {t("nav.ppt")}</button>
           </div>
           <div className="navgroup">
             <div className="navgrouptitle"><span className="navdot" />{t("nav.office", "智慧办公")}</div>
-            <button className={"navitem" + (page === "kb" ? " on" : "")} onClick={() => setPage("kb")}>📚 {t("nav.kb", "个人知识库")}</button>
-            <button className={"navitem" + (page === "meeting" ? " on" : "")} onClick={() => setPage("meeting")}>📝 {t("nav.meeting", "会议纪要")}</button>
+            <button className={"navitem" + (page === "kb" ? " on" : "")} onClick={() => setPage("kb")}><Icon name="book" /> {t("nav.kb")}</button>
+            <button className={"navitem" + (page === "meeting" ? " on" : "")} onClick={() => setPage("meeting")}><Icon name="note" /> {t("nav.meeting")}</button>
           </div>
           <div className="navgroup">
             <div className="navgrouptitle"><span className="navdot" />{t("nav.insight", "行业洞察")}</div>
-            <button className={"navitem" + (page === "daily" ? " on" : "")} onClick={() => setPage("daily")}>📰 {t("nav.daily", "技术日报")}</button>
+            <button className={"navitem" + (page === "daily" ? " on" : "")} onClick={() => setPage("daily")}><Icon name="news" /> {t("nav.daily")}</button>
           </div>
         </nav>
         <div className="sidebarfoot">
-          <button className="navfoot" title="Ctrl+," onClick={() => setShowSettings((s) => !s)}>⚙ {t("app.settings")}</button>
-          <button className="navfoot" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "🌙" : "☀️"}</button>
+          <button className="navfoot" title="Ctrl+," onClick={() => setShowSettings((s) => !s)}><Icon name="gear" /> {t("app.settings")}</button>
+          <button className="navfoot" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>
           <button className="navfoot" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中" : "EN"}</button>
         </div>
       </aside>
@@ -399,14 +404,14 @@ const [showSearch, setShowSearch] = useState(false);
                     className="rewind-btn"
                     title={t("app.copyTip")}
                     onClick={() => { void navigator.clipboard.writeText(m.content); setErr(t("app.copied")); }}
-                  >📋</button>
+                  ><Icon name="copy" size={12} /></button>
                 )}
                 {m.role === "user" && !busy && (
                   <button
                     className="rewind-btn"
                     title={t("app.rewindTip")}
                     onClick={() => void rewindTo(activeId, i)}
-                  >⏪</button>
+                  ><Icon name="back" size={12} /></button>
                 )}
               </div>
             </div>
@@ -420,7 +425,7 @@ const [showSearch, setShowSearch] = useState(false);
           <div className="approvalbar">
             {approvals.map((q) => (
               <div key={q.id} className="approvalcard">
-                <div className="approvaltitle">🔐 {t("app.approvalRequired")}: <b>{q.toolName}</b></div>
+                <div className="approvaltitle"><Icon name="lock" size={13} /> {t("app.approvalRequired")}: <b>{q.toolName}</b></div>
                 <div className="approvalinput">{q.toolInput.slice(0, 200)}</div>
                 <div className="approvalrow">
                   <button className="btn-allow" onClick={() => void decideApproval(q.id, true)}>{t("app.allow")}</button>
@@ -430,7 +435,7 @@ const [showSearch, setShowSearch] = useState(false);
             ))}
           </div>
         )}
-        {err && <div className="errbar">⚠ {err}</div>}
+        {err && <div className="errbar"><Icon name="warn" size={13} /> {err}</div>}
         {subOpen && (
           <div className="subpanel">
             <input placeholder="agent name" value={subName} onChange={(e) => setSubName(e.target.value)} />
@@ -450,7 +455,7 @@ const [showSearch, setShowSearch] = useState(false);
               disabled={busy}
             />
             <div className="composertools">
-              <button className={"toolchip" + (subOpen ? " on" : "")} title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}>🤖 {t("app.subagent", "Subagent")}</button>
+              <button className={"toolchip" + (subOpen ? " on" : "")} title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}><Icon name="bot" size={13} /> {t("app.subagent", "Subagent")}</button>
               <span className="ct-flex" />
               <span className="ct-hint">{input.length > 0 ? input.length + " chars" : ""}</span>
               {busy
@@ -459,13 +464,13 @@ const [showSearch, setShowSearch] = useState(false);
             </div>
           </div>
         </div></div>)}
-        {page === "logs" && <PlaceholderPage icon="🩺" title={t("nav.logs", "实时日志诊断")} desc={t("page.logsDesc", "运行日志与诊断面板开发中")} />}
-        {page === "bom" && <SpreadPanel />}
-        {page === "translate" && <TranslatePanel />}
-        {page === "ppt" && <PlaceholderPage icon="📽" title={t("nav.ppt", "PPT 助手")} desc={t("page.pptDesc", "输入主题，agent 调用 make_pptx 生成演示文稿。请在 Coding 助手中直接发起。")} />}
-        {page === "kb" && <KnowledgePanel />}
-        {page === "meeting" && <PlaceholderPage icon="📝" title={t("nav.meeting", "会议纪要")} desc={t("page.meetingDesc", "会议纪要整理开发中")} />}
-        {page === "daily" && <DailyPanel />}
+        {page === "logs" && <PlaceholderPage icon="pulse" title={t("nav.logs")} desc={t("page.logsDesc")} onBack={() => setPage("coding")} />}
+        {page === "bom" && <PageBoundary><SpreadPanel /></PageBoundary>}
+        {page === "translate" && <PageBoundary><TranslatePanel /></PageBoundary>}
+        {page === "ppt" && <PlaceholderPage icon="slides" title={t("nav.ppt")} desc={t("page.pptDesc")} onBack={() => setPage("coding")} />}
+        {page === "kb" && <PageBoundary><KnowledgePanel /></PageBoundary>}
+        {page === "meeting" && <PlaceholderPage icon="note" title={t("nav.meeting")} desc={t("page.meetingDesc")} onBack={() => setPage("coding")} />}
+        {page === "daily" && <PageBoundary><DailyPanel /></PageBoundary>}
       </main>
       {showSettings && (
         <SettingsDrawer

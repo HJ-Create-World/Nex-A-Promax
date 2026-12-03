@@ -91,7 +91,7 @@ export function DailyPanel() {
 
   return (
     <div className="panel">
-      <PageHeader icon="📰" title={t("daily.title")} desc={t("daily.hint")} />
+      <PageHeader icon="news" title={t("daily.title")} desc={t("daily.hint")} />
       <div className="revbox" style={{ marginTop: 8 }}>
         <h4>{t("daily.tplTitle")}</h4>
         <p className="hint">{t("daily.tplHint")}</p>
