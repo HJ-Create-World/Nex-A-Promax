@@ -25,7 +25,7 @@
 ## 长期 / 观察项（P2）
 
 7. 多窗口会话（原版 Nex-A Multi-Window 特性）
-8. 记忆跨项目迁移与冲突合并策略
+8. 记忆跨项目迁移：已完成（97bc40f——ExportAll/ImportAll JSON bundle，section+text 去重合并，MemoryPanel 导出/导入按钮）
 9. 遥测数据导出：已完成（3fba0cc——ExportCSV 后端 + About 面板 Export CSV 按钮）
 
 ## 质量门（每轮迭代必过）
