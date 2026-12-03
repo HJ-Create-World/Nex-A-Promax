@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { store } from "../../wailsjs/go/models";
 
@@ -11,6 +12,7 @@ function daysAgo(n: number): string {
 }
 
 export function UsagePanel() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<store.UsageDay[]>([]);
   const [msg, setMsg] = useState("");
 
@@ -32,14 +34,14 @@ export function UsagePanel() {
 
   return (
     <div className="panel">
-      <h3>Usage (last 30 days)</h3>
-      <p className="hint">Aggregated locally per day and model; recorded offline-safe on every completed turn.</p>
+      <h3>{t("usage.title")}</h3>
+      <p className="hint">{t("usage.hint")}</p>
       <div className="usetotal">
         <span className="tag">input {total.in.toLocaleString()}</span>
         <span className="tag">output {total.out.toLocaleString()}</span>
         <span className="tag">reasoning {total.reasoning.toLocaleString()}</span>
       </div>
-      {rows.length === 0 && <p className="dim">No usage recorded yet.</p>}
+      {rows.length === 0 && <p className="dim">{t("usage.empty")}</p>}
       <ul className="uselist">
         {rows.map((r) => {
           const tok = Number(r.inputTokens) + Number(r.outputTokens) + Number(r.reasoningTokens);

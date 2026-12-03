@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { ota } from "../../wailsjs/go/models";
 
 export function AboutPanel() {
+  const { t } = useI18n();
   const [checking, setChecking] = useState(false);
   const [update, setUpdate] = useState<ota.Manifest | null>(null);
   const [msg, setMsg] = useState("");
@@ -37,15 +39,15 @@ export function AboutPanel() {
 
   return (
     <div className="panel">
-      <h3>About & Update</h3>
-      <p className="hint">Nex-A-Promax — local-first AI agent workbench. OTA needs NEXA_OTA_URL.</p>
+      <h3>{t("about.title")}</h3>
+      <p className="hint">{t("about.hint")}</p>
       <button className="mini" disabled={checking} onClick={() => void check()}>
         {checking ? "Checking…" : "Check for updates"}
       </button>
       {update && (
         <div className="usetotal" style={{ marginTop: 8 }}>
           <span className="tag ok">{update.version}</span>
-          <button className="mini" onClick={() => void apply()}>Download & install</button>
+          <button className="mini" onClick={() => void apply()}>{t("about.download")}</button>
         </div>
       )}
       {update?.notes && <p className="dim">{update.notes}</p>}

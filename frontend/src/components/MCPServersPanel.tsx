@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 
 export function MCPServersPanel() {
+  const { t } = useI18n();
   const [servers, setServers] = useState<Record<string, any>[]>([]);
   const [name, setName] = useState("");
   const [command, setCommand] = useState("");
@@ -42,22 +44,22 @@ export function MCPServersPanel() {
 
   return (
     <div className="panel">
-      <h3>MCP Servers</h3>
-      <p className="hint">stdio servers; tools surface as mcp_&lt;server&gt;_&lt;tool&gt; and are announced to the model automatically.</p>
+      <h3>{t("mcp.title")}</h3>
+      <p className="hint">{t("mcp.hint")}</p>
       <ul className="memlist">
         {servers.map((s, i) => (
           <li key={i}>
             <span className="tag">{s.name}</span> {Array.isArray(s.tools) ? s.tools.length : 0} tools
-            <button className="mini" onClick={() => void stop(s.name)}>stop</button>
-            <button className="mini" onClick={() => void remove(s.name)}>remove</button>
+            <button className="mini" onClick={() => void stop(s.name)}>{t("mcp.stop")}</button>
+            <button className="mini" onClick={() => void remove(s.name)}>{t("mcp.remove")}</button>
           </li>
         ))}
-        {servers.length === 0 && <li className="dim">No MCP servers connected.</li>}
+        {servers.length === 0 && <li className="dim">{t("mcp.empty")}</li>}
       </ul>
       <div className="ruleform">
-        <input placeholder="name" style={{ maxWidth: 110 }} value={name} onChange={(e) => setName(e.target.value)} />
-        <input placeholder="command (e.g. node)" style={{ maxWidth: 130 }} value={command} onChange={(e) => setCommand(e.target.value)} />
-        <input placeholder="args…" value={args} onChange={(e) => setArgs(e.target.value)} />
+        <input placeholder={t("mcp.namePh")} style={{ maxWidth: 110 }} value={name} onChange={(e) => setName(e.target.value)} />
+        <input placeholder={t("mcp.cmdPh")} style={{ maxWidth: 130 }} value={command} onChange={(e) => setCommand(e.target.value)} />
+        <input placeholder={t("mcp.argsPh")} value={args} onChange={(e) => setArgs(e.target.value)} />
         <button onClick={() => void start()}>Start</button>
       </div>
       {msg && <p className="hint">{msg}</p>}

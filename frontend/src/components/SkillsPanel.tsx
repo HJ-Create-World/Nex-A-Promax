@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { skills } from "../../wailsjs/go/models";
 
 export function SkillsPanel() {
+  const { t } = useI18n();
   const [list, setList] = useState<skills.Skill[]>([]);
   const [msg, setMsg] = useState("");
 
@@ -21,8 +23,8 @@ export function SkillsPanel() {
 
   return (
     <div className="panel">
-      <h3>Skills (&lt;workdir&gt;/.nex-a/skills/*.md)</h3>
-      <p className="hint">Enabled skills are listed in the system prompt; the model loads the full text via the load_skill tool.</p>
+      <h3>{t("skills.title")}</h3>
+      <p className="hint">{t("skills.hint")}</p>
       <ul className="memlist">
         {list.map((s) => (
           <li key={s.name}>
@@ -32,7 +34,7 @@ export function SkillsPanel() {
             <button className="mini" onClick={() => void toggle(s)}>{s.enabled ? "disable" : "enable"}</button>
           </li>
         ))}
-        {list.length === 0 && <li className="dim">No skills found. Drop .md files into .nex-a/skills/.</li>}
+        {list.length === 0 && <li className="dim">{t("skills.empty")}</li>}
       </ul>
       {msg && <p className="hint">{msg}</p>}
     </div>

@@ -51,6 +51,47 @@ const DICT: Record<string, Record<Lang, string>> = {
   "search.hits": { "en": " hit(s)", "zh-CN": " 条命中" },
   "search.none": { "en": "No matches.", "zh-CN": "没有匹配。" },
   "search.jumpTip": { "en": "Switch to this tab", "zh-CN": "切换到该会话" },
+  // update/telemetry panel
+  "upd.title": { "en": "About / Update", "zh-CN": "关于 / 更新" },
+  "upd.hint": { "en": "Version 0.1.0. OTA manifest via NEXA_OTA_URL (version + SHA256 verified, atomic replace).", "zh-CN": "版本 0.1.0。OTA manifest 经 NEXA_OTA_URL 获取（校验版本 + SHA256，原子替换）。" },
+  "upd.new": { "en": "new", "zh-CN": "新版本" },
+  "upd.teleTitle": { "en": "Local telemetry", "zh-CN": "本地遥测" },
+  "upd.teleHint": { "en": "Counts stay on this machine. Nothing is uploaded.", "zh-CN": "计数只保存在本机，不会上传。" },
+  "upd.reset": { "en": "Reset counters", "zh-CN": "重置计数" },
+  // skills panel
+  "skills.title": { "en": "Skills (<workdir>/.nex-a/skills/*.md)", "zh-CN": "技能（<workdir>/.nex-a/skills/*.md）" },
+  "skills.hint": { "en": "Enabled skills are listed in the system prompt; the model loads the full text via the load_skill tool.", "zh-CN": "启用的技能会列进系统提示词；模型通过 load_skill 工具加载全文。" },
+  "skills.empty": { "en": "No skills found. Drop .md files into .nex-a/skills/.", "zh-CN": "没有找到技能。把 .md 文件放进 .nex-a/skills/。" },
+  // usage panel
+  "usage.title": { "en": "Usage (last 30 days)", "zh-CN": "用量（近 30 天）" },
+  "usage.hint": { "en": "Aggregated locally per day and model; recorded offline-safe on every completed turn.", "zh-CN": "按日按模型在本地聚合；每轮完成即离线安全落库。" },
+  "usage.empty": { "en": "No usage recorded yet.", "zh-CN": "还没有用量记录。" },
+  // about panel
+  "about.title": { "en": "About & Update", "zh-CN": "关于与更新" },
+  "about.hint": { "en": "Nex-A-Promax — local-first AI agent workbench. OTA needs NEXA_OTA_URL.", "zh-CN": "Nex-A-Promax —— 本地优先的 AI agent 工作台。OTA 需要 NEXA_OTA_URL。" },
+  "about.download": { "en": "Download & install", "zh-CN": "下载并安装" },
+  // spread panel
+  "spread.title": { "en": "BOM / Spreadsheet Diff", "zh-CN": "BOM / 表格 Diff" },
+  "spread.hint": { "en": "Paste two CSV versions. Optional key columns (comma separated, e.g. PartNo) align rows.", "zh-CN": "粘贴两个版本的 CSV。可选主键列（逗号分隔，如 PartNo）用于对齐行。" },
+  "spread.keysPh": { "en": "key headers (optional)", "zh-CN": "主键表头（可选）" },
+  "spread.oldPh": { "en": "old version CSV…", "zh-CN": "旧版本 CSV…" },
+  "spread.newPh": { "en": "new version CSV…", "zh-CN": "新版本 CSV…" },
+  "spread.diff": { "en": "Diff", "zh-CN": "对比" },
+  // mcp panel
+  "mcp.title": { "en": "MCP Servers", "zh-CN": "MCP 服务器" },
+  "mcp.hint": { "en": "stdio servers; tools surface as mcp_<server>_<tool> and are announced to the model.", "zh-CN": "stdio 服务器；工具以 mcp_<server>_<tool> 形式暴露并宣告给模型。" },
+  "mcp.stop": { "en": "stop", "zh-CN": "停止" },
+  "mcp.remove": { "en": "remove", "zh-CN": "移除" },
+  "mcp.empty": { "en": "No MCP servers connected.", "zh-CN": "还没有连接 MCP 服务器。" },
+  "mcp.namePh": { "en": "name", "zh-CN": "名称" },
+  "mcp.cmdPh": { "en": "command (e.g. node)", "zh-CN": "命令（如 node）" },
+  "mcp.argsPh": { "en": "args…", "zh-CN": "参数…" },
+  // archive panel
+  "arch.title": { "en": "Folded topics", "zh-CN": "已折叠话题" },
+  "arch.hint": { "en": "Closed tabs are archived here. Restore reopens the tab with full history.", "zh-CN": "关闭的 Tab 会归档在这里。恢复会带着完整历史重新打开。" },
+  "arch.loading": { "en": "Loading…", "zh-CN": "加载中…" },
+  "arch.empty": { "en": "Nothing archived yet.", "zh-CN": "还没有归档。" },
+  "arch.restore": { "en": "Restore", "zh-CN": "恢复" },
   // daily panel
   "daily.title": { "en": "Daily Reports", "zh-CN": "每日日报" },
   "daily.hint": { "en": "Sources are fetched on heartbeat (hourly) and aggregated per day. GitHub trending (go) is enabled.", "zh-CN": "源按心跳（每小时）抓取并按日聚合。GitHub trending（go）已启用。" },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 
 type Manifest = { version: string; url: string; sha256: string; notes: string };
@@ -6,6 +7,7 @@ type Manifest = { version: string; url: string; sha256: string; notes: string };
 type TelemetrySummary = { enabled: boolean; total: number; byName: Record<string, number>; byDay: Record<string, number> };
 
 export function UpdatePanel() {
+  const { t } = useI18n();
   const [checking, setChecking] = useState(false);
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [msg, setMsg] = useState("");
@@ -35,15 +37,15 @@ export function UpdatePanel() {
 
   return (
     <div className="panel">
-      <h3>About / Update</h3>
-      <p className="hint">Version 0.1.0. OTA manifest via NEXA_OTA_URL (version + SHA256 verified, atomic exe swap).</p>
+      <h3>{t("upd.title")}</h3>
+      <p className="hint">{t("upd.hint")}</p>
       <div className="ruleform" style={{ gap: 8 }}>
         <button onClick={() => void check()} disabled={checking}>
           {checking ? "Checking…" : "Check for updates"}
         </button>
         {manifest && (
           <div className="memlist">
-            <div><span className="tag">new</span> {manifest.version}</div>
+            <div><span className="tag">{t("upd.new")}</span> {manifest.version}</div>
             {manifest.notes && <div className="hint">{manifest.notes}</div>}
             <button onClick={() => void apply()} disabled={applying}>
               {applying ? "Downloading…" : "Download & apply"}
@@ -58,6 +60,7 @@ export function UpdatePanel() {
 
 
 export function TelemetrySection() {
+  const { t } = useI18n();
   const [s, setS] = useState<TelemetrySummary | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -83,8 +86,8 @@ export function TelemetrySection() {
   if (!s) return null;
   return (
     <div className="section">
-      <h3>Local telemetry</h3>
-      <p className="dim">Counts stay on this machine. Nothing is uploaded.</p>
+      <h3>{t("upd.teleTitle")}</h3>
+      <p className="dim">{t("upd.teleHint")}</p>
       <label>
         <input type="checkbox" checked={s.enabled} onChange={toggle} disabled={busy} />
         {" "}Enable local usage counters
@@ -97,7 +100,7 @@ export function TelemetrySection() {
               <li key={k}>{k}: {v}</li>
             ))}
           </ul>
-          <button onClick={reset} disabled={busy}>Reset counters</button>
+          <button onClick={reset} disabled={busy}>{t("upd.reset")}</button>
         </div>
       )}
     </div>
