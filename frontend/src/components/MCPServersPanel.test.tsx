@@ -41,8 +41,8 @@ describe("MCPServersPanel", () => {
 
   it("start validates name and command", async () => {
     render(<MCPServersPanel />);
-    await waitFor(() => expect(screen.getByText("Start")).toBeTruthy());
-    fireEvent.click(screen.getByText("Start"));
+    await waitFor(() => expect(screen.getByText("mcp.start")).toBeTruthy());
+    fireEvent.click(screen.getByText("mcp.start"));
     expect(screen.getByText("name and command are required")).toBeTruthy();
     expect(mocks.startMCPServerForTab).not.toHaveBeenCalled();
   });
@@ -54,7 +54,7 @@ describe("MCPServersPanel", () => {
     fireEvent.change(screen.getByPlaceholderText("mcp.namePh"), { target: { value: "git" } });
     fireEvent.change(screen.getByPlaceholderText("mcp.cmdPh"), { target: { value: "mcp-git" } });
     fireEvent.change(screen.getByPlaceholderText("mcp.argsPh"), { target: { value: "--verbose   serve" } });
-    fireEvent.click(screen.getByText("Start"));
+    fireEvent.click(screen.getByText("mcp.start"));
     await waitFor(() => expect(mocks.startMCPServerForTab).toHaveBeenCalledWith(
       { name: "git", command: "mcp-git", args: ["--verbose", "serve"], env: {} }));
   });

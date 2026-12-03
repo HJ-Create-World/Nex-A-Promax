@@ -113,7 +113,7 @@ export function TelemetrySection() {
               <li key={k}>{k}: {v}</li>
             ))}
           </ul>
-          <button className="mini" onClick={() => void exportCsv()} disabled={busy}>Export CSV</button>
+          <button className="mini" onClick={() => void exportCsv()} disabled={busy}>{t("tele.exportCsv", "Export CSV")}</button>
           <button className="mini" onClick={() => void reset()} disabled={busy}>{t("upd.reset")}</button>
         </div>
       )}

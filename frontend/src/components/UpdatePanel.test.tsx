@@ -75,7 +75,7 @@ describe("TelemetrySection", () => {
     render(<TelemetrySection />);
     await waitFor(() => expect(screen.getByText(/Events: 5/)).toBeTruthy());
     expect(screen.getByText(/tool.shell: 5/)).toBeTruthy();
-    fireEvent.click(screen.getByText("Export CSV"));
+    fireEvent.click(screen.getByText("tele.exportCsv"));
     await waitFor(() => expect(screen.getByText(/exported: C:\/tmp\/exp.csv \(5 rows\)/)).toBeTruthy());
   });
 

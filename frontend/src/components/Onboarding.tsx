@@ -51,7 +51,7 @@ export function Onboarding(props: {
             </select>
             <div className="onboardrow">
               <button className="btn-allow" disabled={!sel} onClick={() => setStep(2)}>{t("ob.next")}</button>
-              <button onClick={finish}>Skip</button>
+              <button onClick={finish}>{t("ob.skip", "Skip")}</button>
             </div>
           </>
         )}
@@ -62,7 +62,7 @@ export function Onboarding(props: {
             {msg && <p className="hint">{msg}</p>}
             <div className="onboardrow">
               <button className="btn-allow" disabled={!key.trim()} onClick={() => void saveKey()}>{t("ob.saveFinish")}</button>
-              <button onClick={finish}>Skip</button>
+              <button onClick={finish}>{t("ob.skip", "Skip")}</button>
             </div>
           </>
         )}

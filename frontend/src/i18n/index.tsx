@@ -240,6 +240,8 @@ const DICT: Record<string, Record<Lang, string>> = {
   "app.tipPlanner": { "en": "Planner model", "zh-CN": "规划模型" },
   "app.tipEffort": { "en": "Reasoning effort", "zh-CN": "推理力度" },
   "app.tipSubagent": { "en": "Run a subagent", "zh-CN": "运行子智能体" },
+  "mcp.start": { "en": "Start", "zh-CN": "启动" },
+  "tele.exportCsv": { "en": "Export CSV", "zh-CN": "导出 CSV" },
   // common
   "c.close": { "en": "×", "zh-CN": "×" },
 };
