@@ -46,6 +46,12 @@ export function AboutPanel() {
     <div className="panel">
       <h3>{t("about.title")}{version ? <span className="dim"> — v{version}</span> : null}</h3>
       <p className="hint">{t("about.hint")}</p>
+      <div className="shortcuts dim">
+        <div>Ctrl+, — {t("app.settings", "Settings")}</div>
+        <div>Ctrl+K — {t("search.title", "Search")}</div>
+        <div>Ctrl+T — {t("app.newSession", "+ New Session")}</div>
+        <div>Esc — {t("search.close", "Close search")}</div>
+      </div>
       <button className="mini" disabled={checking} onClick={() => void check()}>
         {checking ? "Checking…" : "Check for updates"}
       </button>

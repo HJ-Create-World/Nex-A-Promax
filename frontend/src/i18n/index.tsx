@@ -248,6 +248,7 @@ const DICT: Record<string, Record<Lang, string>> = {
   "sub.running": { "en": "Running…", "zh-CN": "运行中…" },
   "app.compactSoon": { "en": "compact soon", "zh-CN": "即将压缩" },
   "app.compactSoonTip": { "en": "Older messages will be summarized automatically at 200 messages", "zh-CN": "达到 200 条消息时旧消息将自动折叠为摘要" },
+  "search.title": { "en": "Search", "zh-CN": "搜索" },
   // common
   "c.close": { "en": "×", "zh-CN": "×" },
 };
