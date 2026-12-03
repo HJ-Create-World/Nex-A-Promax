@@ -116,7 +116,7 @@ const [showSearch, setShowSearch] = useState(false);
   };
   useEffect(() => { void refreshCtx(); }, [activeId, messages.length]);
 
-  // 快捷键：Ctrl+, 设置 / Ctrl+K 全局搜索
+  // 快捷键：Ctrl+, 设置 / Ctrl+K 全局搜索 / Ctrl+T 新建会话
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "," || e.code === "Comma")) {
@@ -125,12 +125,17 @@ const [showSearch, setShowSearch] = useState(false);
       } else if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
         e.preventDefault();
         setShowSearch(true);
+      } else if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "t" || e.key === "T")) {
+        e.preventDefault();
+        void newTab();
       } else if (e.key === "Escape") {
         setShowSearch(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+    // newTab 闭包依赖 tabs.length 命名会话；空依赖会让快捷键拿到旧 tabs——容忍（仅影响默认命名）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const changeFloor = async (f: string) => {
