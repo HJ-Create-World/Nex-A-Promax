@@ -212,6 +212,26 @@ export namespace daily {
 	        this.generatedAt = source["generatedAt"];
 	    }
 	}
+	export class Template {
+	    header?: string;
+	    empty?: string;
+	    sectionFormat?: string;
+	    itemFormat?: string;
+	    footer?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Template(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.header = source["header"];
+	        this.empty = source["empty"];
+	        this.sectionFormat = source["sectionFormat"];
+	        this.itemFormat = source["itemFormat"];
+	        this.footer = source["footer"];
+	    }
+	}
 
 }
 

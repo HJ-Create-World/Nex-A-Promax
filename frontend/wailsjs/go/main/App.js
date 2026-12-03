@@ -50,6 +50,14 @@ export function DailyReportsForTab(arg1) {
   return window['go']['main']['App']['DailyReportsForTab'](arg1);
 }
 
+export function DailyTemplateGetForTab() {
+  return window['go']['main']['App']['DailyTemplateGetForTab']();
+}
+
+export function DailyTemplateSaveForTab(arg1) {
+  return window['go']['main']['App']['DailyTemplateSaveForTab'](arg1);
+}
+
 export function DefaultProviderForTab() {
   return window['go']['main']['App']['DefaultProviderForTab']();
 }

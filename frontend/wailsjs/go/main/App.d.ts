@@ -38,6 +38,10 @@ export function DailyReportForTab(arg1:string):Promise<daily.Report>;
 
 export function DailyReportsForTab(arg1:number):Promise<Array<daily.Report>>;
 
+export function DailyTemplateGetForTab():Promise<daily.Template>;
+
+export function DailyTemplateSaveForTab(arg1:daily.Template):Promise<void>;
+
 export function DefaultProviderForTab():Promise<provider.ProviderConfig>;
 
 export function DeleteMemoryForTab(arg1:string,arg2:string):Promise<void>;
