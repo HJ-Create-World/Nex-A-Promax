@@ -460,3 +460,7 @@
 .drawerhead .tabclose { height: 26px; width: 26px; padding: 0; background: none; border: none; color: var(--fg-dim); font-size: 16px; cursor: pointer; border-radius: var(--radius-sm); }
 .drawerhead .tabclose:hover { background: var(--accent-soft); color: var(--fg); }
 .themerow { display: flex; align-items: center; gap: 6px; padding: 0; margin: 0 0 10px; }
+
+/* PageBoundary 错误卡（复用 page-empty 体系） */
+.page-empty-icon.err { background: var(--err-bg); color: var(--err); }
+.page-empty-text { max-width: 480px; text-align: center; }

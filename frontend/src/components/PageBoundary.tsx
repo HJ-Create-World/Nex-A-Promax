@@ -17,9 +17,9 @@ export class PageBoundary extends Component<Props, State> {
     if (this.state.error) {
       return (
         <div className="page-empty">
-          <div className="page-empty-icon" style={{ background: "var(--err-bg)", color: "var(--err)" }}><Icon name="warn" size={28} /></div>
+          <div className="page-empty-icon err"><Icon name="warn" size={28} /></div>
           <h2>页面渲染出错</h2>
-          <p className="dim" style={{ maxWidth: 480, textAlign: "center" }}>{String(this.state.error?.message || this.state.error)}</p>
+          <p className="dim page-empty-text">{String(this.state.error?.message || this.state.error)}</p>
           <button className="mini" onClick={() => this.setState({ error: null })}>重试</button>
         </div>
       );
