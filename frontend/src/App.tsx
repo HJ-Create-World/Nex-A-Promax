@@ -74,7 +74,7 @@ const [showSearch, setShowSearch] = useState(false);
     if (!activeId) return;
     try {
       const p = await (ExportSessionForTab as unknown as (id: string) => Promise<string>)(activeId);
-      setErr("Exported: " + p);
+      setErr(t("app.exported") + p);
     } catch (err) { setErr(String(err)); }
   };
 
@@ -333,8 +333,8 @@ const [showSearch, setShowSearch] = useState(false);
               {u.in >= 1000 ? (u.in / 1000).toFixed(1) + "k" : u.in} / {u.out >= 1000 ? (u.out / 1000).toFixed(1) + "k" : u.out}
             </span>
           ) : null; })()}
-          <button className="ghostbtn" title="Export this conversation as markdown" onClick={() => void exportSession()}>Export</button>
-          <button className="ghostbtn" title="Search across all conversations" onClick={() => setShowSearch(true)}>Search</button>
+          <button className="ghostbtn" title={t("app.exportTip")} onClick={() => void exportSession()}>{t("app.export")}</button>
+          <button className="ghostbtn" title={t("app.searchTip")} onClick={() => setShowSearch(true)}>{t("app.search")}</button>
         </header>
         <div className="msgs">
           {messages.length === 0 && !activeView?.streaming && (
@@ -356,14 +356,14 @@ const [showSearch, setShowSearch] = useState(false);
                 {m.role === "assistant" && m.content && !busy && (
                   <button
                     className="rewind-btn"
-                    title="Copy message"
-                    onClick={() => { void navigator.clipboard.writeText(m.content); setErr("Copied."); }}
+                    title={t("app.copyTip")}
+                    onClick={() => { void navigator.clipboard.writeText(m.content); setErr(t("app.copied")); }}
                   >📋</button>
                 )}
                 {m.role === "user" && !busy && (
                   <button
                     className="rewind-btn"
-                    title="Rewind to here (drop later messages)"
+                    title={t("app.rewindTip")}
                     onClick={() => void rewindTo(activeId, i)}
                   >⏪</button>
                 )}

@@ -36,6 +36,21 @@ const DICT: Record<string, Record<Lang, string>> = {
   "prov.add": { "en": "Add", "zh-CN": "添加" },
   "app.modelReady": { "en": "Model ready:", "zh-CN": "模型就绪：" },
   "app.noKeyYet": { "en": "No API key yet — set one in ⚙ Settings → Providers to start.", "zh-CN": "还没有 API Key——先到 ⚙ 设置 → 模型渠道 里配置。" },
+  // toolbar & search & export
+  "app.export": { "en": "Export", "zh-CN": "导出" },
+  "app.exportTip": { "en": "Export this conversation as markdown", "zh-CN": "把当前会话导出为 Markdown" },
+  "app.search": { "en": "Search", "zh-CN": "搜索" },
+  "app.searchTip": { "en": "Search across all conversations (Ctrl+K)", "zh-CN": "跨会话全局搜索（Ctrl+K）" },
+  "app.exported": { "en": "Exported: ", "zh-CN": "已导出：" },
+  "app.copied": { "en": "Copied.", "zh-CN": "已复制。" },
+  "app.copyTip": { "en": "Copy message", "zh-CN": "复制这条消息" },
+  "app.rewindTip": { "en": "Rewind to here (drop later messages)", "zh-CN": "回退到此处（丢弃之后的消息）" },
+  "search.placeholder": { "en": "Search all conversations...", "zh-CN": "搜索所有会话…" },
+  "search.run": { "en": "Search", "zh-CN": "搜索" },
+  "search.close": { "en": "Close", "zh-CN": "关闭" },
+  "search.hits": { "en": " hit(s)", "zh-CN": " 条命中" },
+  "search.none": { "en": "No matches.", "zh-CN": "没有匹配。" },
+  "search.jumpTip": { "en": "Switch to this tab", "zh-CN": "切换到该会话" },
   // common
   "c.close": { "en": "×", "zh-CN": "×" },
 };
