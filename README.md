@@ -27,7 +27,7 @@ Nex-A-Promax 是对 Nex-A（BOE AI Agent 桌面工作台）的开源复刻与增
 | **M2** | MCP 客户端管理 + skills 系统 + hooks 全 4 点接线 + 用量落库与面板 + AG-UI 事件流 |
 | **M3** | 知识库 RAG（分块/嵌入/余弦检索 + knowledge_search 工具）+ 日报引擎（RSS/GitHub Trending + 心跳跑批）+ BOM 表格 diff + translate_text 翻译工具 |
 | **M4** | OTA 自更新（minisign 签名校验可选强制）+ AG-UI SSE 云宿主 + 飞书 Bot 接入 |
-| **增强** | effort 五档（reasoning_effort 透传）+ planner 双模型 + 子智能体 + 折叠归档/恢复 + 托盘 + OTA 签名门 + 本地遥测（opt-in 纯本地计数）+【知识N】kb 引用溯源 + 自定义 provider 增删 + 剪贴板图片工具 |
+| **增强** | effort 五档（reasoning_effort 透传）+ planner 双模型 + 子智能体 + 折叠归档/恢复 + 托盘 + OTA 签名门 + 本地遥测（opt-in 纯本地计数）+【知识N】kb 引用溯源 + 自定义 provider 增删 + 剪贴板图片工具 + 零依赖 Markdown 气泡渲染（XSS 安全）+ 前端 vitest 测试 + otatool 签名 CLI + tag 触发签名 Release 工作流 |
 
 ## 快速开始
 

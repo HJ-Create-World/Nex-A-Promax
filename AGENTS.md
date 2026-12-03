@@ -17,16 +17,18 @@ internal/
   approval/        # 审批拦截器（hook 点 x 作用域 x 裁决，hooks.json）
   mcpclient/       # MCP stdio 客户端（mark3labs/mcp-go）
   memory/          # MEMORY.md 分层记忆 + 召回
-  skills/ kb/      # 技能清单(.nex-a/skills) / 向量 RAG（分块+哈希嵌入+余弦）
+  skills/ kb/      # 技能清单(.nex-a/skills) / 向量 RAG（分块+sqlite-vec KNN+余弦 fallback+【知识N】引用）
   daily/ heartbeat/ # 日报引擎（RSS/GitHub Trending）+ 心跳跑批
   spread/ translate/ deck/  # CSV/TSV BOM diff / translate_text / 纯 Go .pptx 生成（make_pptx）
   agui/            # AG-UI 17 事件编码 + SSE 云宿主（Hub/Registry）
   feishubot/       # 飞书 Bot（事件回调 + tenant_token 缓存 + 回复）
   secure/          # DPAPI + 文件 HMAC 签名 + 派生 key
   store/           # 4 库 SQLite + migrations（usage/task/history/catalog）
-  tray/  ota/      # 托盘（systray 纯代码 ICO）/ OTA 自更新
-frontend/          # React+Vite+TS（11 tab 设置抽屉：Providers/Approvals/Memory/Skills/MCP/Usage/Knowledge/Daily/BOM/Archive/About）
-docs/adr/          # 决策记录（0001-0005）
+  tray/  ota/      # 托盘（systray 纯代码 ICO）/ OTA 自更新（minisign 签名门 + verifyGate）
+telemetry/       # 本地遥测计数（opt-in，NEXA_TELEMETRY=1，纯本地）
+frontend/          # React+Vite+TS（11 tab 设置抽屉 + Markdown 气泡渲染 + CitationChips + vitest）
+docs/adr/          # 决策记录（0001-0006）
+cmd/              # 辅助 CLI：otatool（minisign keygen/sign/verify）/ mockapi（SSE mock）/ keytool（keyring）
 ```
 
 ## 关键设计约定（照抄原版验证过的做法）
@@ -36,7 +38,7 @@ docs/adr/          # 决策记录（0001-0005）
 3. **事件溯源**：task_events append-only（project_key+task_id+sequence+event_type），indexed_offset 增量索引。
 4. **用量先落本地**：usage_rollups 按日按模型本地聚合，断网可用。
 5. **纯 Go 无 CGO**：modernc.org/sqlite，交叉编译单 exe。
-6. **外围能力环境开关**：NEXA_CLOUD_ADDR（AG-UI SSE）/NEXA_FEISHU_APP_ID+SECRET+ADDR（Bot）/NEXA_OTA_URL（OTA），不设变量零开销。
+6. **外围能力环境开关**：NEXA_CLOUD_ADDR（AG-UI SSE）/NEXA_FEISHU_APP_ID+SECRET+ADDR（Bot）/NEXA_OTA_URL（OTA，NEXA_OTA_PUBKEY+REQUIRE_SIG 签名门）/NEXA_TELEMETRY（本地遥测），不设变量零开销。
 7. **会话防篡改**：session .jsonl 每行 HMAC 签名（master.key DPAPI 保护），replay 跳过坏行；legacy 行直通一次迁移语义。
 8. **子智能体复用主 loop**：RunSubagent 开 sub-<name> 独立会话，同一 provider/工具/审批；RunSubagentForTab 暴露前端。
 9. **扩展工具统一形态**：knowledge_search/translate_text/make_pptx 都是 Loop 可选依赖（nil/空 = 工具不注册），routeExecute 分发，hook 文件独立（kb_hook/translate_hook/deck_hook）。
