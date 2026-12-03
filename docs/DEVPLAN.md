@@ -24,7 +24,7 @@
 
 ## 长期 / 观察项（P2）
 
-7. 多窗口会话（原版 Nex-A Multi-Window 特性）
+7. 多窗口会话（原版 Nex-A Multi-Window 特性）：Wails v2 无多窗口 API（多窗口是 v3 的 application.Window.NewWithOptions，见 wails.io/features/windows/multiple/）；v2.17.1 下做不了，搁置待 v3 迁移评估
 8. 记忆跨项目迁移：已完成（97bc40f——ExportAll/ImportAll JSON bundle，section+text 去重合并，MemoryPanel 导出/导入按钮）
 9. 遥测数据导出：已完成（3fba0cc——ExportCSV 后端 + About 面板 Export CSV 按钮）
 
