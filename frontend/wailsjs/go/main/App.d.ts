@@ -98,6 +98,8 @@ export function ListTabsForTab():Promise<Array<agent.Tab>>;
 
 export function ListWorkspaceDirsForTab(arg1:string):Promise<Array<string>>;
 
+export function ParallelTranslateForTab(arg1:string,arg2:string,arg3:Array<string>,arg4:Record<string, string>):Promise<string>;
+
 export function PlannerForTab(arg1:string):Promise<string>;
 
 export function QualityFloorForTab(arg1:string):Promise<string>;
@@ -153,6 +155,8 @@ export function TelemetryResetForTab():Promise<void>;
 export function TelemetrySetEnabledForTab(arg1:boolean):Promise<void>;
 
 export function TelemetryStatusForTab():Promise<telemetry.Summary>;
+
+export function TranslateTextForTab(arg1:string,arg2:string):Promise<string>;
 
 export function UpsertProviderForTab(arg1:provider.ProviderConfig):Promise<void>;
 

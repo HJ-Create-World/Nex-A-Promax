@@ -347,6 +347,9 @@ func (l *Loop) routeExecute(ctx context.Context, tabID, name, input string) (str
 	if name == "translate_text" {
 		return l.translateText(input)
 	}
+	if name == "translate_parallel" {
+		return l.translateParallel(input)
+	}
 	if name == "make_pptx" {
 		return l.makeDeck(ctx, input)
 	}
@@ -438,6 +441,22 @@ func (l *Loop) mergedToolDefs() []provider.ToolDef {
 				"required": []string{"text"},
 			},
 		})
+	if l.TT != nil {
+		defs = append(defs, provider.ToolDef{
+			Name:        "translate_parallel",
+			Description: "Translate text with MULTIPLE BYOK providers in parallel; returns per-provider results and a recommended translation. Optional glossary enforces terminology.",
+			Parameters: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"text":        map[string]interface{}{"type": "string", "description": "Text to translate"},
+					"target_lang": map[string]interface{}{"type": "string", "description": "Target language, e.g. Chinese"},
+					"providers":   map[string]interface{}{"type": "array", "items": map[string]interface{}{"type": "string"}, "description": "Optional provider IDs; empty = all configured"},
+					"glossary":    map[string]interface{}{"type": "object", "description": "Optional term map source->translation"},
+				},
+				"required": []interface{}{"text", "target_lang"},
+			},
+		})
+	}
 	}
 	if l.Memory != nil {
 		defs = append(defs, provider.ToolDef{

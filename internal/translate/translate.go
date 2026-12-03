@@ -41,12 +41,22 @@ func (t *Translator) Translate(ctx context.Context, text, targetLang string) (st
 	if err != nil {
 		return "", err
 	}
+	return t.translateWith(ctx, pc, text, targetLang, nil)
+}
+
+// translateWith 指定渠道翻译（并行/单渠道共用）。glossary 非 nil 时注入约束。
+func (t *Translator) translateWith(ctx context.Context, pc provider.ProviderConfig, text, targetLang string, g Glossary) (string, error) {
 	key, err := t.Keys.Get(pc.ID)
 	if err != nil {
 		return "", fmt.Errorf("no key for %s: %w", pc.ID, err)
 	}
 	client := provider.NewOpenAICompatClient(pc.BaseURL, key)
 	sys := "You are a translation engine. Translate the user text into " + targetLang + ". Output ONLY the translation, no explanations, keep formatting."
+	if g != nil && len(g) > 0 {
+		sys += glossaryPrompt(g)
+	} else if gv, ok := ctx.Value(glossaryKey).(Glossary); ok && len(gv) > 0 {
+		sys += glossaryPrompt(gv)
+	}
 	var out strings.Builder
 	_, err = client.StreamChat(ctx, provider.ChatRequest{
 		Model: pc.Model,

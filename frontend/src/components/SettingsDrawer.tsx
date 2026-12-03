@@ -9,13 +9,14 @@ import { KnowledgePanel } from "./KnowledgePanel";
 import { AboutPanel } from "./AboutPanel";
 import { DailyPanel } from "./DailyPanel";
 import { SpreadPanel } from "./SpreadPanel";
+import { TranslatePanel } from "./TranslatePanel";
 import { UpdatePanel, TelemetrySection } from "./UpdatePanel";
 import { provider } from "../../wailsjs/go/models";
 import { useI18n } from "../i18n";
 import { useTheme } from "../theme";
 import { ArchivePanel } from "./ArchivePanel";
 
-const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Archive", "About"] as const;
+const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Translate", "Archive", "About"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsDrawer(props: {
@@ -61,6 +62,7 @@ export function SettingsDrawer(props: {
       {tab === "Knowledge" && <KnowledgePanel />}
       {tab === "Daily" && <DailyPanel />}
       {tab === "BOM" && <SpreadPanel />}
+      {tab === "Translate" && <TranslatePanel />}
       {tab === "Archive" && <ArchivePanel />}
       {tab === "About" && (
         <>

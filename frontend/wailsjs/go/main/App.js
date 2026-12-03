@@ -170,6 +170,10 @@ export function ListWorkspaceDirsForTab(arg1) {
   return window['go']['main']['App']['ListWorkspaceDirsForTab'](arg1);
 }
 
+export function ParallelTranslateForTab(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['ParallelTranslateForTab'](arg1, arg2, arg3, arg4);
+}
+
 export function PlannerForTab(arg1) {
   return window['go']['main']['App']['PlannerForTab'](arg1);
 }
@@ -280,6 +284,10 @@ export function TelemetrySetEnabledForTab(arg1) {
 
 export function TelemetryStatusForTab() {
   return window['go']['main']['App']['TelemetryStatusForTab']();
+}
+
+export function TranslateTextForTab(arg1, arg2) {
+  return window['go']['main']['App']['TranslateTextForTab'](arg1, arg2);
 }
 
 export function UpsertProviderForTab(arg1) {

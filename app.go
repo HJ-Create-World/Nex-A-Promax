@@ -1031,3 +1031,40 @@ func allowChats() []string {
 	}
 	return out
 }
+
+// TranslateTextForTab 单模型翻译（默认渠道）
+func (a *App) TranslateTextForTab(text, targetLang string) (string, error) {
+	if a.loop == nil || a.loop.TT == nil {
+		return "", fmt.Errorf("translator not configured")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
+	defer cancel()
+	return a.loop.TT.Translate(ctx, text, targetLang)
+}
+
+// ParallelTranslateForTab F4.6 多模型并译（前端面板用）：providers 空 = 全部有 key 渠道
+func (a *App) ParallelTranslateForTab(text, targetLang string, providers []string, glossary map[string]string) string {
+	if a.loop == nil || a.loop.TT == nil {
+		return "translator not configured"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 180*time.Second)
+	defer cancel()
+	var g translate.Glossary
+	if len(glossary) > 0 {
+		g = translate.Glossary(glossary)
+	}
+	rs := a.loop.TT.TranslateParallel(ctx, text, targetLang, providers, g)
+	var b strings.Builder
+	b.WriteString("Parallel translation results:\n")
+	for _, r := range rs {
+		if r.Err != "" {
+			b.WriteString("- " + r.ProviderID + ": FAILED (" + r.Err + ")\n")
+		} else {
+			b.WriteString("- " + r.ProviderID + ": " + r.Text + "\n")
+		}
+	}
+	if out, err := translate.FirstSuccess(rs); err == nil {
+		b.WriteString("\nRecommended:\n" + out)
+	}
+	return b.String()
+}
