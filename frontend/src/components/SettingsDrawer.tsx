@@ -15,6 +15,7 @@ import { provider } from "../../wailsjs/go/models";
 import { useI18n } from "../i18n";
 import { useTheme } from "../theme";
 import { ArchivePanel } from "./ArchivePanel";
+import { PageBoundary } from "./PageBoundary";
 
 const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Translate", "Archive", "About"] as const;
 type Tab = (typeof TABS)[number];
@@ -31,6 +32,7 @@ export function SettingsDrawer(props: {
   const [tab, setTab] = useState<Tab>("Providers");
 
   return (
+    <PageBoundary>
     <div className="drawer">
       <div className="drawerhead">
         <h2>{t("settings.title")}</h2>
@@ -54,23 +56,24 @@ export function SettingsDrawer(props: {
           onKeySaved={() => props.onChanged()}
         />
       )}
-      {tab === "Approvals" && <ApprovalRulesPanel />}
-      {tab === "Memory" && <MemoryPanel />}
-      {tab === "Skills" && <SkillsPanel />}
-      {tab === "MCP" && <MCPServersPanel />}
-      {tab === "Usage" && <UsagePanel />}
-      {tab === "Knowledge" && <KnowledgePanel />}
-      {tab === "Daily" && <DailyPanel />}
-      {tab === "BOM" && <SpreadPanel />}
-      {tab === "Translate" && <TranslatePanel />}
-      {tab === "Archive" && <ArchivePanel />}
+      {tab === "Approvals" && <PageBoundary><ApprovalRulesPanel /></PageBoundary>}
+      {tab === "Memory" && <PageBoundary><MemoryPanel /></PageBoundary>}
+      {tab === "Skills" && <PageBoundary><SkillsPanel /></PageBoundary>}
+      {tab === "MCP" && <PageBoundary><MCPServersPanel /></PageBoundary>}
+      {tab === "Usage" && <PageBoundary><UsagePanel /></PageBoundary>}
+      {tab === "Knowledge" && <PageBoundary><KnowledgePanel /></PageBoundary>}
+      {tab === "Daily" && <PageBoundary><DailyPanel /></PageBoundary>}
+      {tab === "BOM" && <PageBoundary><SpreadPanel /></PageBoundary>}
+      {tab === "Translate" && <PageBoundary><TranslatePanel /></PageBoundary>}
+      {tab === "Archive" && <PageBoundary><ArchivePanel /></PageBoundary>}
       {tab === "About" && (
-        <>
+        <PageBoundary>
           <UpdatePanel />
           <TelemetrySection />
-        </>
+        </PageBoundary>
       )}
-      {tab === "About" && <AboutPanel />}
+      {tab === "About" && <PageBoundary><AboutPanel /></PageBoundary>}
     </div>
+    </PageBoundary>
   );
 }

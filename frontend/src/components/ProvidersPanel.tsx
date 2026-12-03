@@ -25,8 +25,11 @@ export function ProvidersPanel(props: {
   }
 
   useEffect(() => {
-    (App.GetWorkDirForTab as unknown as () => Promise<string>)().then(setWorkDir).catch(() => {});
-    (App.ListRecentWorkspacesForTab as unknown as () => Promise<string[]>)().then(setRecent).catch(() => {});
+    // 同步守卫：绑定不存在时 wailsjs 占位函数会同步抛错（.catch 拦不住），异常逃出 effect 会清空整树
+    try {
+      (App.GetWorkDirForTab as unknown as () => Promise<string>)().then(setWorkDir).catch(() => {});
+      (App.ListRecentWorkspacesForTab as unknown as () => Promise<string[]>)().then(setRecent).catch(() => {});
+    } catch { /* bindings unavailable */ }
   }, []);
 
   async function saveWorkDir() {

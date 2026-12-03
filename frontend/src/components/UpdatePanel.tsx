@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 
@@ -69,7 +69,10 @@ export function TelemetrySection() {
     try { setS((await App.TelemetryStatusForTab()) as TelemetrySummary); } catch (e) { console.error(e); }
     setBusy(false);
   }
-  if (s === null && !busy) load(); // 首次挂载拉取
+  useEffect(() => {
+    // 渲染期不得调用绑定：同步抛错会炸掉整树（About tab 空白根因）
+    try { void load(); } catch { /* bindings unavailable */ }
+  }, []);
 
   async function toggle() {
     if (!s) return;
