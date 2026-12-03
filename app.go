@@ -390,6 +390,27 @@ func (a *App) RecallMemoryForTab(keywords []string, limit int) []memory.Hit {
 	return a.mem.Recall(keywords, limit)
 }
 
+// MemoryExportResult 导出结果（Wails 多返回值只留最后一个非 error，改用结构体）
+type MemoryExportResult struct {
+	Count int    `json:"count"`
+	Path  string `json:"path"`
+}
+
+// MemoryExportForTab 把两层记忆导出为 JSON bundle
+func (a *App) MemoryExportForTab() (*MemoryExportResult, error) {
+	path := filepath.Join(a.dataDir, "memory-bundle.json")
+	n, err := a.mem.ExportAll(path)
+	if err != nil {
+		return nil, err
+	}
+	return &MemoryExportResult{Count: n, Path: path}, nil
+}
+
+// MemoryImportForTab 从 JSON bundle 合并导入记忆（merge=true 去重合并，false 替换）
+func (a *App) MemoryImportForTab(path string, merge bool) (int, error) {
+	return a.mem.ImportAll(path, merge)
+}
+
 // GlobalSearchForTab 跨会话全局搜索（每个 tab 最多 10 条命中，最多扫 50 个 tab）
 func (a *App) GlobalSearchForTab(tabID string, query string) (*search.Result, error) {
 	return search.Search(a.dataDir, query, 10, 50)

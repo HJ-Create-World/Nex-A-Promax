@@ -166,6 +166,11 @@ const DICT: Record<string, Record<Lang, string>> = {
   "mem.saved": { "en": "saved", "zh-CN": "已保存" },
   "mem.approved": { "en": "approved ", "zh-CN": "已批准 " },
   "mem.rejected": { "en": "rejected ", "zh-CN": "已拒绝 " },
+  "mem.export": { "en": "Export bundle", "zh-CN": "导出记忆包" },
+  "mem.import": { "en": "Import", "zh-CN": "导入" },
+  "mem.importPathPh": { "en": "bundle json path…", "zh-CN": "记忆包 json 路径…" },
+  "mem.imported": { "en": "Imported {n} entries", "zh-CN": "导入 {n} 条" },
+  "mem.exported": { "en": "Exported {n} entries", "zh-CN": "已导出 {n} 条" },
   // knowledge panel
   "kb.title": { "en": "Knowledge Base", "zh-CN": "知识库" },
   "kb.hint": { "en": "Documents are chunked and embedded locally; the model retrieves via the knowledge_search tool.", "zh-CN": "文档在本地分块并向量化；模型通过 knowledge_search 工具检索。" },

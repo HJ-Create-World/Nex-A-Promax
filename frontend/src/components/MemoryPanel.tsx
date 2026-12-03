@@ -10,6 +10,7 @@ export function MemoryPanel() {
   const [section, setSection] = useState("");
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
+  const [importPath, setImportPath] = useState("");
   const [revs, setRevs] = useState<memory.Revision[]>([]);
 
   const loadRevs = useCallback(async () => {
@@ -43,6 +44,25 @@ export function MemoryPanel() {
   async function del(h: memory.Hit) {
     try {
       await App.DeleteMemoryForTab(h.layer, h.text);
+      await load(layer);
+    } catch (e) { setMsg(String(e)); }
+  }
+
+  async function exportAll() {
+    try {
+      const res = await App.MemoryExportForTab();
+      const n = res?.count ?? 0;
+      const path = res?.path ?? "";
+      setMsg(t("mem.exported").replace("{n}", String(n)) + " — " + path);
+    } catch (e) { setMsg(String(e)); }
+  }
+
+  async function importAll() {
+    const p = importPath.trim();
+    if (!p) return;
+    try {
+      const n = await App.MemoryImportForTab(p, true);
+      setMsg(t("mem.imported").replace("{n}", String(n)));
       await load(layer);
     } catch (e) { setMsg(String(e)); }
   }
@@ -86,6 +106,11 @@ export function MemoryPanel() {
         <input placeholder={t("mem.sectionPh")} className="mw120" value={section} onChange={(e) => setSection(e.target.value)} />
         <input placeholder={t("mem.rememberPh")} value={text} onChange={(e) => setText(e.target.value)} />
         <button onClick={() => void add()}>{t("mem.add")}</button>
+      </div>
+      <div className="ruleform">
+        <button className="mini" onClick={() => void exportAll()}>{t("mem.export")}</button>
+        <input placeholder={t("mem.importPathPh")} className="mw120" value={importPath} onChange={(e) => setImportPath(e.target.value)} />
+        <button className="mini" onClick={() => void importAll()}>{t("mem.import")}</button>
       </div>
       {msg && <p className="hint">{msg}</p>}
     </div>

@@ -12,6 +12,7 @@ import {store} from '../models';
 import {mcpclient} from '../models';
 import {memory} from '../models';
 import {skills} from '../models';
+import {main} from '../models';
 import {telemetry} from '../models';
 
 export function ActivateTabForTab(arg1:string):Promise<void>;
@@ -99,6 +100,10 @@ export function ListSkillsForTab():Promise<Array<skills.Skill>>;
 export function ListTabsForTab():Promise<Array<agent.Tab>>;
 
 export function ListWorkspaceDirsForTab(arg1:string):Promise<Array<string>>;
+
+export function MemoryExportForTab():Promise<main.MemoryExportResult>;
+
+export function MemoryImportForTab(arg1:string,arg2:boolean):Promise<number>;
 
 export function ParallelTranslateForTab(arg1:string,arg2:string,arg3:Array<string>,arg4:Record<string, string>):Promise<string>;
 

@@ -322,6 +322,25 @@ export namespace kb {
 
 }
 
+export namespace main {
+	
+	export class MemoryExportResult {
+	    count: number;
+	    path: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new MemoryExportResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.count = source["count"];
+	        this.path = source["path"];
+	    }
+	}
+
+}
+
 export namespace mcpclient {
 	
 	export class Config {
