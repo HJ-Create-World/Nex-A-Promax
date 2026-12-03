@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: true
+
+      - name: Build exe
+        run: go build -trimpath -ldflags '-s -w' -o nex-a-promax.exe .
+
+      - name: Hash
+        id: hash
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash nex-a-promax.exe -Algorithm SHA256).Hash.ToLower()
+          "sha=$h" >> $env:GITHUB_OUTPUT
+
+      - name: Sign manifest
+        shell: pwsh
+        env:
+          OTA_SK: `${{ secrets.OTA_SIGNING_KEY }}
+        run: |
+          $ver = '${{ github.ref_name }}'.TrimStart('v')
+          $repo = '${{ github.repository }}'.Replace('\','/')
+          $url = "https://github.com/$repo/releases/download/${{ github.ref_name }}/nex-a-promax.exe"
+          $m = @{ version = $ver; url = $url; sha256 = '${{ steps.hash.outputs.sha }}'; notes = "Nex-A-Promax ${{ github.ref_name }}" } | ConvertTo-Json
+          $m | Out-File -Encoding ascii manifest.json
+          $sk = Join-Path $env:RUNNER_TEMP release.sk
+          $sk | Out-File -Encoding ascii $sk
+          go run ./cmd/otatool sign $sk manifest.json
+
+      - name: Upload release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: `${{ github.token }}
+        run: |
+          gh release create '${{ github.ref_name }}' --title '${{ github.ref_name }}' --notes 'Nex-A-Promax ${{ github.ref_name }}' --verify-tag
+          gh release upload '${{ github.ref_name }}' nex-a-promax.exe manifest.json manifest.json.minisig --clobber
