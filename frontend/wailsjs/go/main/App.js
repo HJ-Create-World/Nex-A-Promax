@@ -262,6 +262,14 @@ export function SpreadDiffForTab(arg1, arg2, arg3) {
   return window['go']['main']['App']['SpreadDiffForTab'](arg1, arg2, arg3);
 }
 
+export function SpreadXlsxReadForTab(arg1) {
+  return window['go']['main']['App']['SpreadXlsxReadForTab'](arg1);
+}
+
+export function SpreadXlsxWriteForTab(arg1, arg2) {
+  return window['go']['main']['App']['SpreadXlsxWriteForTab'](arg1, arg2);
+}
+
 export function StartMCPServerForTab(arg1) {
   return window['go']['main']['App']['StartMCPServerForTab'](arg1);
 }

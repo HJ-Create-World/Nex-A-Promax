@@ -885,6 +885,31 @@ func (a *App) SpreadDiffForTab(oldCSV, newCSV, keyHeaders string) (string, error
 	return spread.RenderDiff(changes), nil
 }
 
+// SpreadXlsxReadForTab F4.3：读 xlsx 文件（第一个工作表）为 CSV 文本（前端展示/diff 复用 CSV 路径）
+func (a *App) SpreadXlsxReadForTab(path string) (string, error) {
+	t, err := spread.ReadXLSX(path)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	b.WriteString(strings.Join(t.Headers, ","))
+	b.WriteString("\n")
+	for _, row := range t.Rows {
+		b.WriteString(strings.Join(row, ","))
+		b.WriteString("\n")
+	}
+	return b.String(), nil
+}
+
+// SpreadXlsxWriteForTab F4.3：CSV 文本写为 xlsx 文件（返回落盘路径）
+func (a *App) SpreadXlsxWriteForTab(csvText, path string) error {
+	t, err := spread.ParseCSV(csvText)
+	if err != nil {
+		return err
+	}
+	return spread.WriteXLSX(t, path)
+}
+
 // ===== M4 OTA API =====
 
 // CurrentAppVersion 当前版本（发版时更新）

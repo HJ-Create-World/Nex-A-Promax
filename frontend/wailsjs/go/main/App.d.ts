@@ -144,6 +144,10 @@ export function SetWorkDirForTab(arg1:string):Promise<void>;
 
 export function SpreadDiffForTab(arg1:string,arg2:string,arg3:string):Promise<string>;
 
+export function SpreadXlsxReadForTab(arg1:string):Promise<string>;
+
+export function SpreadXlsxWriteForTab(arg1:string,arg2:string):Promise<void>;
+
 export function StartMCPServerForTab(arg1:mcpclient.Config):Promise<string>;
 
 export function StopMCPServerForTab(arg1:string):Promise<void>;
