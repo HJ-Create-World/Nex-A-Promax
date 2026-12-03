@@ -250,6 +250,8 @@ const DICT: Record<string, Record<Lang, string>> = {
   "app.compactSoonTip": { "en": "Older messages will be summarized automatically at 200 messages", "zh-CN": "达到 200 条消息时旧消息将自动折叠为摘要" },
   "search.title": { "en": "Search", "zh-CN": "搜索" },
   // common
+  "pb.errTitle": { "en": "Something went wrong", "zh-CN": "页面渲染出错" },
+  "pb.retry": { "en": "Retry", "zh-CN": "重试" },
   "c.close": { "en": "×", "zh-CN": "×" },
 };
 
