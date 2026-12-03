@@ -37,3 +37,6 @@ Thumbs.db
 # DSH/gh local artifacts
 .local/
 internal/agent/master.key
+
+# OTA 演练产物（含演练私钥，不入库）
+build/ota-drill/
