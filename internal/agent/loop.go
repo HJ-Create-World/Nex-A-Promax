@@ -98,6 +98,10 @@ func (l *Loop) EffortForTab(tabID string) string {
 // RunTurnForTab 跑一轮对话（含 0..N 次工具调用）。
 // 语义对齐原版 StartTurnForTab：追加 user 消息 -> 循环 { stream assistant -> tool_use? -> tool_result }
 func (l *Loop) RunTurnForTab(ctx context.Context, sess *Session, tabID, userText string) error {
+	// 会话增长治理：超阈值时先压缩（摘要+保留尾部，备份原文件）
+	if _, err := sess.MaybeCompact(); err != nil {
+		return fmt.Errorf("session compact failed: %w", err)
+	}
 	// M2: session.append 与 provider.request 拦截点（先于一切；deny → 拒绝本轮）
 	if l.Approval != nil {
 		d := l.Approval.Evaluate(approval.Request{
