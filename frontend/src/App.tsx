@@ -95,6 +95,23 @@ const [showSearch, setShowSearch] = useState(false);
   };
   useEffect(() => { void refreshCtx(); }, [activeId, messages.length]);
 
+  // 快捷键：Ctrl+, 设置 / Ctrl+K 全局搜索
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "," || e.code === "Comma")) {
+        e.preventDefault();
+        setShowSettings((v) => !v);
+      } else if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        setShowSearch(true);
+      } else if (e.key === "Escape") {
+        setShowSearch(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const changeFloor = async (f: string) => {
     setFloor(f);
     if (!activeId) return;
@@ -281,7 +298,7 @@ const [showSearch, setShowSearch] = useState(false);
         </div>
         <button className="settings-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "🌙" : "☀️"}</button>
         <button className="settings-btn" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中文" : "EN"}</button>
-        <button className="settings-btn" onClick={() => setShowSettings((s) => !s)}>{t("app.settings")}</button>
+        <button className="settings-btn" title="Ctrl+," onClick={() => setShowSettings((s) => !s)}>{t("app.settings")}</button>
       </aside>
       <main className="chat">
         <header className="chathead">

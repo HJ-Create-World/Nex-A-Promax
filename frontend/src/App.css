@@ -283,3 +283,5 @@
 .searchhit { margin: 2px 0; font-size: 0.9em; color: #c9d4e3; }
 .searchhit .role-user { color: #7ee787; margin-right: 6px; }
 .searchhit .role-assistant { color: #79b8ff; margin-right: 6px; }
+
+.searchhit mark { background: #f5d76e; color: #1e2128; border-radius: 3px; padding: 0 2px; }

@@ -1,4 +1,22 @@
 import { useState } from "react";
+
+// Highlight 大小写不敏感关键词高亮（纯元素切分，无 innerHTML）
+function Highlight({ text, q }: { text: string; q: string }) {
+  const needle = q.trim();
+  if (!needle) return <>{text}</>;
+  const lower = text.toLowerCase();
+  const nl = needle.toLowerCase();
+  const parts: React.ReactNode[] = [];
+  let i = 0, k = 0;
+  while (true) {
+    const hit = lower.indexOf(nl, i);
+    if (hit < 0) { parts.push(text.slice(i)); break; }
+    if (hit > i) parts.push(text.slice(i, hit));
+    parts.push(<mark key={k++}>{text.slice(hit, hit + needle.length)}</mark>);
+    i = hit + needle.length;
+  }
+  return <>{parts}</>;
+}
 import { GlobalSearchForTab } from "../../wailsjs/go/main/App";
 import { search } from "../../wailsjs/go/models";
 
@@ -44,7 +62,7 @@ export function SearchOverlay({ tabId, onClose, onJump }: {
                 <h4 onClick={() => { onJump(tab); onClose(); }} title="Switch to this tab">{tab} ({hits.length})</h4>
                 {hits.map((h: search.Hit, i: number) => (
                   <p key={i} className="searchhit">
-                    <span className={"role-" + h.role}>{h.role}</span> {h.snippet}
+                    <span className={"role-" + h.role}>{h.role}</span> <Highlight text={h.snippet || ""} q={q} />
                   </p>
                 ))}
               </div>
