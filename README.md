@@ -27,7 +27,7 @@ Nex-A-Promax 是对 Nex-A（BOE AI Agent 桌面工作台）的开源复刻与增
 | **M2** | MCP 客户端管理 + skills 系统 + hooks 全 4 点接线 + 用量落库与面板 + AG-UI 事件流 |
 | **M3** | 知识库 RAG（分块/嵌入/余弦检索 + knowledge_search 工具）+ 日报引擎（RSS/GitHub Trending + 心跳跑批）+ BOM 表格 diff + translate_text 翻译工具 |
 | **M4** | OTA 自更新（minisign 签名校验可选强制）+ AG-UI SSE 云宿主 + 飞书 Bot 接入 |
-| **增强** | effort 五档（reasoning_effort 透传）+ planner 双模型 + 子智能体 + 折叠归档/恢复 + 托盘 + OTA 签名门 + 本地遥测（opt-in 纯本地计数）+【知识N】kb 引用溯源 + 自定义 provider 增删 + 剪贴板图片工具 + 零依赖 Markdown 气泡渲染（XSS 安全）+ 前端 vitest 测试 + otatool 签名 CLI + tag 触发签名 Release 工作流 |
+| **增强** | effort 五档（reasoning_effort 透传）+ planner 双模型 + 子智能体 + 折叠归档/恢复 + 托盘 + OTA 签名门 + 本地遥测（opt-in 纯本地计数）+【知识N】kb 引用溯源 + 自定义 provider 增删 + 剪贴板图片工具 + 零依赖 Markdown 气泡渲染（XSS 安全）+ 前端 vitest 测试 + otatool 签名 CLI + tag 触发签名 Release 工作流 + 本地语义嵌入 WordHashEmbed（词序感知，入库/查询同家族）+ sqlite-vec KNN 向量检索（余弦 fallback）+ 会话自动压缩（200 折叠/100 保留，HMAC 照签）+ 日报内置 10 源（HN top/best JSON API + 8 RSS）+ 飞书会话白名单（fail-closed，NEXA_FEISHU_ALLOW）+ 文档站（docs-site，Pages fail-soft） |
 
 ## 快速开始
 
@@ -51,7 +51,9 @@ go test ./...    # 后端测试
 |---|---|
 | `NEXA_CLOUD_ADDR=:8090` | 启动 AG-UI SSE 云宿主（GET /api/events、POST /api/turn、GET /api/health） |
 | `NEXA_FEISHU_APP_ID` / `NEXA_FEISHU_SECRET` / `NEXA_FEISHU_ADDR=:8091` | 启动飞书 Bot 事件回调（/callback），消息转发 agent loop |
-| `NEXA_OTA_URL` | OTA 更新清单地址（版本比较 + SHA256 校验 + 原子替换） |
+| `NEXA_OTA_URL` | OTA 更新清单地址（版本比较 + SHA256 校验 + minisign 签名门 NEXA_OTA_PUBKEY/REQUIRE_SIG） |
+| `NEXA_FEISHU_ALLOW` | 飞书会话白名单（逗号分隔 chat_id；空=全部拒绝，`*`=放行） |
+| `NEXA_TELEMETRY=1` | 本地遥测计数（telemetry.json，纯本地不上报） |
 
 ## 架构文档
 
