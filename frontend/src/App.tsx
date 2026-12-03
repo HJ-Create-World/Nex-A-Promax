@@ -9,6 +9,7 @@ import { Onboarding } from "./components/Onboarding";
 import { useI18n } from "./i18n";
 import { useTheme } from "./theme";
 import { CitationChips } from "./components/CitationChips";
+import { Markdown } from "./components/Markdown";
 
 type View = { messages: agent.Message[]; streaming: string };
 
@@ -318,7 +319,9 @@ export default function AppRoot() {
           {messages.map((m, i) => (
             <div key={m.id + "-" + i} className={"msg " + m.role}>
               <div className="bubble">
-                {m.content || (m.toolCalls && m.toolCalls.length ? "(tool use)" : "")}
+                {m.role === "assistant" && m.content
+                  ? <Markdown text={m.content} />
+                  : (m.content || (m.toolCalls && m.toolCalls.length ? "(tool use)" : ""))}
                 {m.role === "assistant" && m.content && <CitationChips tabId={activeId} text={m.content} />}
                 {m.role === "user" && !busy && (
                   <button
