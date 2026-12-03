@@ -14,6 +14,7 @@ export function DailyPanel() {
   const [srcUrl, setSrcUrl] = useState("");
   const [tpl, setTpl] = useState("");
   const [tplLoaded, setTplLoaded] = useState(false);
+  const [hb, setHb] = useState<{ name: string; interval: string; lastRun: string; lastError: string }[] | null>(null);
 
   const loadSources = useCallback(async () => {
     try { setSources(await App.ListDailySourcesForTab()); }
@@ -23,6 +24,10 @@ export function DailyPanel() {
   const load = useCallback(async () => {
     try { setReports(await App.DailyReportsForTab(30)); }
     catch (e) { setMsg(String(e)); }
+    try {
+      const s = await (App.HeartbeatStatusForTab as unknown as () => Promise<{ name: string; interval: string; lastRun: string; lastError: string }[] | null>)();
+      setHb((s || []).map((j) => ({ name: j.name, interval: j.interval, lastRun: j.lastRun ? new Date(j.lastRun).toLocaleString() : "-", lastError: j.lastError })));
+    } catch { setHb(null); }
   }, []);
   const loadTpl = useCallback(async () => {
     try {
@@ -140,6 +145,18 @@ export function DailyPanel() {
       {current && (
         <pre className="reportpre">{current.content}</pre>
       )}
+      <h4 className="mt8">{t("daily.heartbeat", "Heartbeat jobs")}</h4>
+      <ul className="memlist">
+        {(hb || []).map((j) => (
+          <li key={j.name}>
+            <span className="tag">{j.name}</span>
+            <span className="dim">every {j.interval} · last {j.lastRun}</span>
+            {j.lastError && <span className="tag err">{j.lastError}</span>}
+          </li>
+        ))}
+        {hb !== null && hb.length === 0 && <li className="dim">{t("daily.noHeartbeat", "No heartbeat jobs")}</li>}
+        {hb === null && <li className="dim">{t("daily.heartbeatNA", "Heartbeat unavailable")}</li>}
+      </ul>
       {msg && <p className="hint">{msg}</p>}
     </div>
   );
