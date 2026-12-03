@@ -39,7 +39,7 @@ export function UpdatePanel() {
     <div className="panel">
       <h3>{t("upd.title")}</h3>
       <p className="hint">{t("upd.hint")}</p>
-      <div className="ruleform" style={{ gap: 8 }}>
+      <div className="ruleform gap8">
         <button onClick={() => void check()} disabled={checking}>
           {checking ? "Checking…" : "Check for updates"}
         </button>

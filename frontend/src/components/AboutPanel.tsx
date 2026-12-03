@@ -45,7 +45,7 @@ export function AboutPanel() {
         {checking ? "Checking…" : "Check for updates"}
       </button>
       {update && (
-        <div className="usetotal" style={{ marginTop: 8 }}>
+        <div className="usetotal mt8">
           <span className="tag ok">{update.version}</span>
           <button className="mini" onClick={() => void apply()}>{t("about.download")}</button>
         </div>

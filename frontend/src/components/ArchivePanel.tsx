@@ -33,8 +33,8 @@ export function ArchivePanel() {
       {!items && <p className="dim">{t("arch.loading")}</p>}
       {items && items.length === 0 && <p className="dim">{t("arch.empty")}</p>}
       {items && items.map((s) => (
-        <div key={s.SessionID} className="row" style={{ display: "flex", gap: 8, alignItems: "center", margin: "6px 0" }}>
-          <span style={{ flex: 1 }}>{s.Title || s.SessionID}</span>
+        <div key={s.SessionID} className="row archrow">
+          <span className="flex1">{s.Title || s.SessionID}</span>
           <span className="dim">{new Date(s.UpdatedAt).toLocaleString()}</span>
           <button disabled={busy === s.SessionID} onClick={() => restore(s)}>{t("arch.restore")}</button>
         </div>

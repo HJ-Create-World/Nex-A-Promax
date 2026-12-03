@@ -57,8 +57,8 @@ export function MCPServersPanel() {
         {servers.length === 0 && <li className="dim">{t("mcp.empty")}</li>}
       </ul>
       <div className="ruleform">
-        <input placeholder={t("mcp.namePh")} style={{ maxWidth: 110 }} value={name} onChange={(e) => setName(e.target.value)} />
-        <input placeholder={t("mcp.cmdPh")} style={{ maxWidth: 130 }} value={command} onChange={(e) => setCommand(e.target.value)} />
+        <input placeholder={t("mcp.namePh")} className="mw110" value={name} onChange={(e) => setName(e.target.value)} />
+        <input placeholder={t("mcp.cmdPh")} className="mw130" value={command} onChange={(e) => setCommand(e.target.value)} />
         <input placeholder={t("mcp.argsPh")} value={args} onChange={(e) => setArgs(e.target.value)} />
         <button onClick={() => void start()}>Start</button>
       </div>

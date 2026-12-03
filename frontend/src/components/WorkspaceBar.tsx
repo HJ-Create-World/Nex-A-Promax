@@ -40,7 +40,7 @@ export function WorkspaceBar() {
       {open && (
         <div className="wsbar-pop">
           <div className="wstree">
-            <div className="dim" style={{ marginBottom: 4 }}>{dir}</div>
+            <div className="dim mb4">{dir}</div>
             {entries.map((e, i) => (
               <div key={i} className={"wsent" + (e.endsWith("/") ? " dir" : "")}>{e}</div>
             ))}

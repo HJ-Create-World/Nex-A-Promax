@@ -64,17 +64,17 @@ export function KnowledgePanel() {
         ))}
         {docs.length === 0 && <li className="dim">{t("kb.empty")}</li>}
       </ul>
-      <div className="ruleform" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+      <div className="ruleform col-stretch">
         <input placeholder={t("kb.namePh")} value={name} onChange={(e) => setName(e.target.value)} />
         <textarea placeholder={t("kb.pastePh")} rows={4} value={text} onChange={(e) => setText(e.target.value)} />
-        <div style={{ display: "flex", gap: 6 }}>
+        <div className="flexrow">
           <button onClick={() => void add()}>{t("kb.add")}</button>
           <button onClick={() => fileRef.current?.click()}>{t("kb.import")}</button>
           <input ref={fileRef} type="file" accept=".md,.txt" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void addFile(f); e.target.value = ""; }} />
         </div>
       </div>
-      <div className="ruleform" style={{ marginTop: 8 }}>
+      <div className="ruleform mt8">
         <input placeholder={t("kb.searchPh")} value={search} onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") void doSearch(); }} />
         <button onClick={() => void doSearch()}>{t("kb.search")}</button>

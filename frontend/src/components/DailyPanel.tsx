@@ -92,7 +92,7 @@ export function DailyPanel() {
   return (
     <div className="panel">
       <PageHeader icon="news" title={t("daily.title")} desc={t("daily.hint")} />
-      <div className="revbox" style={{ marginTop: 8 }}>
+      <div className="revbox mt8">
         <h4>{t("daily.tplTitle")}</h4>
         <p className="hint">{t("daily.tplHint")}</p>
         <textarea
@@ -100,13 +100,13 @@ export function DailyPanel() {
           placeholder='{"header": "# 我的一天 {{date}}", "itemFormat": "* {{title}} <{{url}}>"}'
           value={tplLoaded ? tpl : ""}
           onChange={(e) => setTpl(e.target.value)}
-          style={{ width: "100%" }}
+          className="wfull"
         />
-        <button style={{ marginTop: 4 }} onClick={() => void saveTpl()}>{t("daily.tplSave")}</button>
-        <button className="mini" style={{ marginLeft: 8 }} onClick={() => void resetTpl()}>{t("daily.tplReset")}</button>
+        <button className="mt4" onClick={() => void saveTpl()}>{t("daily.tplSave")}</button>
+        <button className="mini ml8" onClick={() => void resetTpl()}>{t("daily.tplReset")}</button>
       </div>
       <button onClick={() => void generate()}>{t("daily.generate")}</button>
-      <div className="revbox" style={{ marginTop: 8 }}>
+      <div className="revbox mt8">
         <h4>Custom RSS sources ({sources.length})</h4>
         <ul className="memlist">
           {sources.map((s) => (
@@ -118,12 +118,12 @@ export function DailyPanel() {
           {sources.length === 0 && <li className="dim">{t("daily.noSources")}</li>}
         </ul>
         <div className="ruleform">
-          <input placeholder={t("daily.namePh")} style={{ maxWidth: 110 }} value={srcName} onChange={(e) => setSrcName(e.target.value)} />
+          <input placeholder={t("daily.namePh")} className="mw110" value={srcName} onChange={(e) => setSrcName(e.target.value)} />
           <input placeholder={t("daily.urlPh")} value={srcUrl} onChange={(e) => setSrcUrl(e.target.value)} />
           <button onClick={() => void addSource()}>{t("daily.add")}</button>
         </div>
       </div>
-      <ul className="memlist" style={{ marginTop: 8 }}>
+      <ul className="memlist mt8">
         {reports.map((r) => (
           <li key={r.day}>
             <span className="tag">{r.itemCount} items</span>

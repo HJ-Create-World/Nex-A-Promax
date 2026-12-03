@@ -443,3 +443,13 @@
 }
 .ruleform > button:hover, .spreadactions > button:hover, .panel > button:hover { background: var(--action-hover); }
 .ruleform > button:disabled, .spreadactions > button:disabled, .panel > button:disabled { opacity: .5; cursor: default; }
+
+/* 布局工具类（替代零散 inline style，风格统一） */
+.mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .ml8 { margin-left: 8px; }
+.wfull { width: 100%; } .mw110 { max-width: 110px; }
+
+.mw130 { max-width: 130px; } .mw120 { max-width: 120px; } .mb4 { margin-bottom: 4px; }
+.gap8 { gap: 8px; } .flex1 { flex: 1; } .hidden { display: none; }
+.col-stretch { flex-direction: column; align-items: stretch; gap: 6px; }
+.flexrow { display: flex; gap: 6px; }
+.archrow { display: flex; gap: 8px; align-items: center; margin: 6px 0; }

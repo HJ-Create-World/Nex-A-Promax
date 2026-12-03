@@ -64,7 +64,7 @@ export function SpreadPanel() {
           <button className="mini" onClick={() => void importXlsx("new")}><Icon name="up" size={12} /> xlsx → new</button>
           <button className="mini" onClick={() => void exportXlsx("old")}><Icon name="down" size={12} /> old → xlsx</button>
           <button className="mini" onClick={() => void exportXlsx("new")}><Icon name="down" size={12} /> new → xlsx</button>
-          <input ref={setFileRef} type="file" accept=".xlsx" style={{ display: "none" }} />
+          <input ref={setFileRef} type="file" accept=".xlsx" className="hidden" />
         </div>
       </div>
       {result && <pre className="reportpre">{result}</pre>}
