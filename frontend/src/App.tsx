@@ -353,6 +353,13 @@ const [showSearch, setShowSearch] = useState(false);
                   ? <Markdown text={m.content} />
                   : (m.content || (m.toolCalls && m.toolCalls.length ? "(tool use)" : ""))}
                 {m.role === "assistant" && m.content && <CitationChips tabId={activeId} text={m.content} />}
+                {m.role === "assistant" && m.content && !busy && (
+                  <button
+                    className="rewind-btn"
+                    title="Copy message"
+                    onClick={() => { void navigator.clipboard.writeText(m.content); setErr("Copied."); }}
+                  >📋</button>
+                )}
                 {m.role === "user" && !busy && (
                   <button
                     className="rewind-btn"
