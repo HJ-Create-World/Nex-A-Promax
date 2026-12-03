@@ -19,7 +19,7 @@
 ## 中期（P1）
 
 4. 触发式增强：F4.5 ASR / 宣传片素材线（待用户触发）
-5. OTA 真发布流程：otatool 签名 - release manifest - NEXA_OTA_URL 灰度验证
+5. OTA 真发布流程：演练闭环已完成（a6c7922：keygen→sign→verify OK→客户端 check 0.1.0→0.1.1 验签通过 + Check nil-HTTP 兜底）；剩真实服务器发布（GitHub Releases 托管 manifest + 公钥指纹进 README）
 6. Pages 部署（待用户在 repo Settings 启用 GitHub Pages）
 
 ## 长期 / 观察项（P2）
