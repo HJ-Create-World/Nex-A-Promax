@@ -355,6 +355,11 @@ const [showSearch, setShowSearch] = useState(false);
               ctx ~{(ctx.approxTokens / 1000).toFixed(1)}k
             </span>
           )}
+          {ctx && ctx.messages >= 150 && ctx.messages < 200 && (
+            <span className="modelbadge" title={t("app.compactSoonTip", "Older messages will be summarized automatically at 200 messages")}>
+              {t("app.compactSoon", "compact soon")}
+            </span>
+          )}
           <span className="headspacer" />
           <select className="effortsel" value={floor} onChange={(e) => void changeFloor(e.target.value)} title={t("app.tipQualityFloor", "Quality floor")}>
             <option value="">floor: off</option>

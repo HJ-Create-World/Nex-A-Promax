@@ -246,6 +246,8 @@ const DICT: Record<string, Record<Lang, string>> = {
   "sub.taskPh": { "en": "task for the subagent", "zh-CN": "子智能体任务" },
   "sub.run": { "en": "Run", "zh-CN": "运行" },
   "sub.running": { "en": "Running…", "zh-CN": "运行中…" },
+  "app.compactSoon": { "en": "compact soon", "zh-CN": "即将压缩" },
+  "app.compactSoonTip": { "en": "Older messages will be summarized automatically at 200 messages", "zh-CN": "达到 200 条消息时旧消息将自动折叠为摘要" },
   // common
   "c.close": { "en": "×", "zh-CN": "×" },
 };
