@@ -12,8 +12,23 @@ import { CitationChips } from "./components/CitationChips";
 import { Markdown } from "./components/Markdown";
 import { SearchOverlay } from "./components/SearchOverlay";
 import { ExportSessionForTab } from "../wailsjs/go/main/App";
+import { SpreadPanel } from "./components/SpreadPanel";
+import { TranslatePanel } from "./components/TranslatePanel";
+import { KnowledgePanel } from "./components/KnowledgePanel";
+import { DailyPanel } from "./components/DailyPanel";
 
 type View = { messages: agent.Message[]; streaming: string };
+type Page = "coding" | "logs" | "bom" | "translate" | "ppt" | "kb" | "meeting" | "daily";
+
+function PlaceholderPage(props: { icon: string; title: string; desc: string }) {
+  return (
+    <div className="page-empty">
+      <div className="page-empty-icon">{props.icon}</div>
+      <h2>{props.title}</h2>
+      <p>{props.desc}</p>
+    </div>
+  );
+}
 
 export default function AppRoot() {
   const { t, lang, setLang } = useI18n();
@@ -47,6 +62,7 @@ export default function AppRoot() {
   const [renamingId, setRenamingId] = useState<string>("");
   const [renameDraft, setRenameDraft] = useState("");
 const [showSearch, setShowSearch] = useState(false);
+  const [page, setPage] = useState<Page>("coding");
 
   const runSubagent = async () => {
     if (!subName.trim() || !subTask.trim() || subBusy) return;
@@ -272,36 +288,60 @@ const [showSearch, setShowSearch] = useState(false);
     <div className="app">
       <aside className="sidebar">
         <div className="brand">Nex-A-Promax</div>
-        <WorkspaceBar />
-        <button className="btn-new" onClick={() => void newTab()}>{t("app.newSession")}</button>
-        <div className="tablist">
-          {tabs.map((t) => (
-            <div key={t.id} className={"tabitem" + (t.id === activeId ? " on" : "")}
-              onClick={() => { void App.ActivateTabForTab(t.id).then(() => setActiveId(t.id)); }}
-              onDoubleClick={(e) => { e.stopPropagation(); setRenamingId(t.id); setRenameDraft(t.title); }}>
-              {renamingId === t.id ? (
-                <input
-                  className="rename-input"
-                  autoFocus
-                  value={renameDraft}
-                  onChange={(e) => setRenameDraft(e.target.value)}
-                  onBlur={() => void commitRename(t.id)}
-                  onKeyDown={(e) => { if (e.key === "Enter") void commitRename(t.id); if (e.key === "Escape") setRenamingId(""); }}
-                  onClick={(e) => e.stopPropagation()}
-                />
-              ) : (
-              <span className="tabtitle">{t.title}</span>
-              )}
-              <button className="tabclose" onClick={(e) => { e.stopPropagation(); void closeTab(t.id); }}>×</button>
-            </div>
-          ))}
+        <nav className="navgroups">
+          <div className="navgroup">
+            <div className="navgrouptitle"><span className="navdot" />{t("nav.dev", "智能研发")}</div>
+            <button className={"navitem" + (page === "coding" ? " on" : "")} onClick={() => setPage("coding")}>⌨ {t("nav.coding", "Coding 助手")}</button>
+            <button className={"navitem" + (page === "logs" ? " on" : "")} onClick={() => setPage("logs")}>🩺 {t("nav.logs", "实时日志诊断")}</button>
+          </div>
+          <div className="navgroup">
+            <div className="navgrouptitle"><span className="navdot" />{t("nav.tools", "效率工具")}</div>
+            <button className={"navitem" + (page === "bom" ? " on" : "")} onClick={() => setPage("bom")}>📊 {t("nav.bom", "BOM 转换核查")}</button>
+            <button className={"navitem" + (page === "translate" ? " on" : "")} onClick={() => setPage("translate")}>🌐 {t("nav.translate", "AI 翻译")}</button>
+            <button className={"navitem" + (page === "ppt" ? " on" : "")} onClick={() => setPage("ppt")}>📽 {t("nav.ppt", "PPT 助手")}</button>
+          </div>
+          <div className="navgroup">
+            <div className="navgrouptitle"><span className="navdot" />{t("nav.office", "智慧办公")}</div>
+            <button className={"navitem" + (page === "kb" ? " on" : "")} onClick={() => setPage("kb")}>📚 {t("nav.kb", "个人知识库")}</button>
+            <button className={"navitem" + (page === "meeting" ? " on" : "")} onClick={() => setPage("meeting")}>📝 {t("nav.meeting", "会议纪要")}</button>
+          </div>
+          <div className="navgroup">
+            <div className="navgrouptitle"><span className="navdot" />{t("nav.insight", "行业洞察")}</div>
+            <button className={"navitem" + (page === "daily" ? " on" : "")} onClick={() => setPage("daily")}>📰 {t("nav.daily", "技术日报")}</button>
+          </div>
+        </nav>
+        <div className="sidebarfoot">
+          <button className="navfoot" title="Ctrl+," onClick={() => setShowSettings((s) => !s)}>⚙ {t("app.settings")}</button>
+          <button className="navfoot" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "🌙" : "☀️"}</button>
+          <button className="navfoot" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中" : "EN"}</button>
         </div>
-        <button className="settings-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? "🌙" : "☀️"}</button>
-        <button className="settings-btn" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中文" : "EN"}</button>
-        <button className="settings-btn" title="Ctrl+," onClick={() => setShowSettings((s) => !s)}>{t("app.settings")}</button>
       </aside>
-      <main className="chat">
-        <header className="chathead">
+      <main className="main">
+        {page === "coding" && (<div className="chat">
+          <WorkspaceBar />
+          <div className="tabstrip">
+            {tabs.map((t) => (
+              <div key={t.id} className={"tabitem" + (t.id === activeId ? " on" : "")}
+                onClick={() => { void App.ActivateTabForTab(t.id).then(() => setActiveId(t.id)); }}
+                onDoubleClick={(e) => { e.stopPropagation(); setRenamingId(t.id); setRenameDraft(t.title); }}>
+                {renamingId === t.id ? (
+                  <input
+                    className="rename-input"
+                    autoFocus
+                    value={renameDraft}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={() => void commitRename(t.id)}
+                    onKeyDown={(e) => { if (e.key === "Enter") void commitRename(t.id); if (e.key === "Escape") setRenamingId(""); }}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                ) : (
+                <span className="tabtitle">{t.title}</span>
+                )}
+                <button className="tabclose" onClick={(e) => { e.stopPropagation(); void closeTab(t.id); }}>×</button>
+              </div>
+            ))}
+          </div>
+          <header className="chathead">
           <span>{tabs.find((t) => t.id === activeId)?.title ?? ""}</span>
           <span className="modelbadge">
             {(() => { const p = providers.find((p) => p.id === defaultId); return p ? p.model : "no model"; })()}
@@ -334,6 +374,7 @@ const [showSearch, setShowSearch] = useState(false);
             </span>
           ) : null; })()}
           <button className="ghostbtn" title={t("app.exportTip")} onClick={() => void exportSession()}>{t("app.export")}</button>
+          <button className="ghostbtn" onClick={() => void newTab()}>+ {t("app.newSession")}</button>
           <button className="ghostbtn" title={t("app.searchTip")} onClick={() => setShowSearch(true)}>{t("app.search")}</button>
         </header>
         <div className="msgs">
@@ -411,7 +452,14 @@ const [showSearch, setShowSearch] = useState(false);
           {busy
             ? <button className="btn-send stop" onClick={() => void App.CancelJobForTab(activeId)}>{t("app.stop")}</button>
             : <button className="btn-send" onClick={() => void submit()} disabled={!input.trim()}>{t("app.send")}</button>}
-        </div>
+        </div></div>)}
+        {page === "logs" && <PlaceholderPage icon="🩺" title={t("nav.logs", "实时日志诊断")} desc={t("page.logsDesc", "运行日志与诊断面板开发中")} />}
+        {page === "bom" && <SpreadPanel />}
+        {page === "translate" && <TranslatePanel />}
+        {page === "ppt" && <PlaceholderPage icon="📽" title={t("nav.ppt", "PPT 助手")} desc={t("page.pptDesc", "输入主题，agent 调用 make_pptx 生成演示文稿。请在 Coding 助手中直接发起。")} />}
+        {page === "kb" && <KnowledgePanel />}
+        {page === "meeting" && <PlaceholderPage icon="📝" title={t("nav.meeting", "会议纪要")} desc={t("page.meetingDesc", "会议纪要整理开发中")} />}
+        {page === "daily" && <DailyPanel />}
       </main>
       {showSettings && (
         <SettingsDrawer
