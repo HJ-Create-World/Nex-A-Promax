@@ -20,6 +20,8 @@ export function AddDailySourceForTab(arg1:string,arg2:string):Promise<void>;
 
 export function AddMemoryForTab(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function AppVersionForTab():Promise<string>;
+
 export function ApplyUpdateForTab(arg1:ota.Manifest):Promise<string>;
 
 export function CancelJobForTab(arg1:string):Promise<void>;

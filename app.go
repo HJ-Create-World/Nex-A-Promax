@@ -947,6 +947,11 @@ func (a *App) otaClient() (*ota.Client, error) {
 }
 
 // CheckUpdateForTab 检查更新；返回 nil 表示已是最新
+// AppVersionForTab 当前应用版本（About 面板显示 + OTA 对账）
+func (a *App) AppVersionForTab() string {
+	return CurrentAppVersion
+}
+
 func (a *App) CheckUpdateForTab() (*ota.Manifest, error) {
 	c, err := a.otaClient()
 	if err != nil {

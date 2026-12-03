@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { ota } from "../../wailsjs/go/models";
@@ -8,6 +8,11 @@ export function AboutPanel() {
   const [checking, setChecking] = useState(false);
   const [update, setUpdate] = useState<ota.Manifest | null>(null);
   const [msg, setMsg] = useState("");
+  const [version, setVersion] = useState("");
+
+  useEffect(() => {
+    try { void App.AppVersionForTab().then(setVersion).catch(() => {}); } catch { /* bindings unavailable */ }
+  }, []);
 
   const check = useCallback(async () => {
     setChecking(true);
@@ -39,7 +44,7 @@ export function AboutPanel() {
 
   return (
     <div className="panel">
-      <h3>{t("about.title")}</h3>
+      <h3>{t("about.title")}{version ? <span className="dim"> — v{version}</span> : null}</h3>
       <p className="hint">{t("about.hint")}</p>
       <button className="mini" disabled={checking} onClick={() => void check()}>
         {checking ? "Checking…" : "Check for updates"}

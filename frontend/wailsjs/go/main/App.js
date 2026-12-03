@@ -14,6 +14,10 @@ export function AddMemoryForTab(arg1, arg2, arg3) {
   return window['go']['main']['App']['AddMemoryForTab'](arg1, arg2, arg3);
 }
 
+export function AppVersionForTab() {
+  return window['go']['main']['App']['AppVersionForTab']();
+}
+
 export function ApplyUpdateForTab(arg1) {
   return window['go']['main']['App']['ApplyUpdateForTab'](arg1);
 }
