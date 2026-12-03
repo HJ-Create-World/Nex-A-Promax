@@ -78,6 +78,11 @@ var catalogMigrations = []migration{
 			"dim INTEGER NOT NULL)",
 		"CREATE INDEX idx_kb_chunks_doc ON kb_chunks(doc_id)",
 	}},
+	{
+		version: 3, name: "kb_vec", stmts: []string{
+			"CREATE VIRTUAL TABLE kb_vec USING vec0(embedding float[256])",
+		},
+	},
 }
 
 // task：事件溯源（append-only task_events + indexed_offset 增量源）

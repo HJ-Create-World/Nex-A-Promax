@@ -10,6 +10,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/provider"
 
 	_ "modernc.org/sqlite"
+	_ "modernc.org/sqlite/vec"
 )
 
 func TestLoopKnowledgeSearch(t *testing.T) {
@@ -21,6 +22,7 @@ func TestLoopKnowledgeSearch(t *testing.T) {
 	for _, s := range []string{
 		"CREATE TABLE kb_docs (doc_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'manual', chunk_count INTEGER NOT NULL DEFAULT 0, dim INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))",
 		"CREATE TABLE kb_chunks (chunk_id INTEGER PRIMARY KEY AUTOINCREMENT, doc_id INTEGER NOT NULL REFERENCES kb_docs(doc_id) ON DELETE CASCADE, seq INTEGER NOT NULL, text TEXT NOT NULL, vector TEXT NOT NULL, dim INTEGER NOT NULL)",
+		"CREATE VIRTUAL TABLE kb_vec USING vec0(embedding float[256])",
 	} {
 		if _, err := db.Exec(s); err != nil {
 			t.Fatal(err)
@@ -79,6 +81,7 @@ func TestLoopKnowledgeSearch(t *testing.T) {
 	for _, s := range []string{
 		"CREATE TABLE kb_docs (doc_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'manual', chunk_count INTEGER NOT NULL DEFAULT 0, dim INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))",
 		"CREATE TABLE kb_chunks (chunk_id INTEGER PRIMARY KEY AUTOINCREMENT, doc_id INTEGER NOT NULL REFERENCES kb_docs(doc_id) ON DELETE CASCADE, seq INTEGER NOT NULL, text TEXT NOT NULL, vector TEXT NOT NULL, dim INTEGER NOT NULL)",
+		"CREATE VIRTUAL TABLE kb_vec USING vec0(embedding float[256])",
 	} {
 		if _, err := emptyDB.Exec(s); err != nil {
 			t.Fatal(err)
@@ -104,6 +107,7 @@ func TestKnowledgeSearchCitations(t *testing.T) {
 	for _, s := range []string{
 		"CREATE TABLE kb_docs (doc_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'manual', chunk_count INTEGER NOT NULL DEFAULT 0, dim INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))",
 		"CREATE TABLE kb_chunks (chunk_id INTEGER PRIMARY KEY AUTOINCREMENT, doc_id INTEGER NOT NULL REFERENCES kb_docs(doc_id) ON DELETE CASCADE, seq INTEGER NOT NULL, text TEXT NOT NULL, vector TEXT NOT NULL, dim INTEGER NOT NULL)",
+		"CREATE VIRTUAL TABLE kb_vec USING vec0(embedding float[256])",
 	} {
 		if _, err := db.Exec(s); err != nil {
 			t.Fatal(err)

@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+
+	_ "modernc.org/sqlite/vec" // vec0 虚拟表（进程级 auto_extension 注册）
 )
 
 // Store 知识库存储（复用 catalog 库）
@@ -69,7 +71,10 @@ func (s *Store) AddDoc(ctx context.Context, name, text string, emb Embedder) err
 	}
 	defer tx.Rollback()
 
-	// 同名替换
+	// 同名替换（同步清 kb_vec 镜像：级联删 chunks 前按旧 chunk_id 删向量）
+	if _, err := tx.ExecContext(ctx, "DELETE FROM kb_vec WHERE rowid IN (SELECT chunk_id FROM kb_chunks WHERE doc_id IN (SELECT doc_id FROM kb_docs WHERE name = ?))", name); err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx, "DELETE FROM kb_chunks WHERE doc_id IN (SELECT doc_id FROM kb_docs WHERE name = ?)", name); err != nil {
 		return err
 	}
@@ -87,10 +92,22 @@ func (s *Store) AddDoc(ctx context.Context, name, text string, emb Embedder) err
 	}
 	for i, ch := range chunks {
 		vecJSON, _ := json.Marshal(vectors[i])
-		if _, err := tx.ExecContext(ctx,
+		cr, err := tx.ExecContext(ctx,
 			"INSERT INTO kb_chunks(doc_id, seq, text, vector, dim) VALUES(?,?,?,?,?)",
-			docID, i, ch, string(vecJSON), dim); err != nil {
+			docID, i, ch, string(vecJSON), dim)
+		if err != nil {
 			return err
+		}
+		cid, err := cr.LastInsertId()
+		if err != nil {
+			return err
+		}
+		// vec 镜像（dim 固定 256——HashEmbed 输出；其他维度走全表扫路径）
+		if dim == 256 {
+			if _, err := tx.ExecContext(ctx,
+				"INSERT INTO kb_vec(rowid, embedding) VALUES(?, ?)", cid, vecJSONText(vectors[i])); err != nil {
+				return err
+			}
 		}
 	}
 	return tx.Commit()
@@ -98,6 +115,9 @@ func (s *Store) AddDoc(ctx context.Context, name, text string, emb Embedder) err
 
 // RemoveDoc 删除文档（级联删块）
 func (s *Store) RemoveDoc(name string) error {
+	if _, err := s.db.Exec("DELETE FROM kb_vec WHERE rowid IN (SELECT c.chunk_id FROM kb_chunks c JOIN kb_docs d ON d.doc_id = c.doc_id WHERE d.name = ?)", name); err != nil {
+		return err
+	}
 	res, err := s.db.Exec("DELETE FROM kb_docs WHERE name = ?", name)
 	if err != nil {
 		return err
@@ -128,11 +148,52 @@ func (s *Store) ListDocs() ([]Doc, error) {
 }
 
 // Search 向量检索 topK；queryVec 由调用方产生（同一 embedder）
+// Search 向量检索：dim=256 时优先 vec0 KNN（精确距离），失败/空表/其他维度 fallback 全表扫余弦。
 func (s *Store) Search(queryVec []float32, topK int) ([]Hit, error) {
 	if topK <= 0 {
 		topK = 5
 	}
-	rows, err := s.db.Query("SELECT c.text, c.vector, d.name, c.seq FROM kb_chunks c JOIN kb_docs d ON d.doc_id = c.doc_id WHERE c.dim = ?", len(queryVec))
+	if len(queryVec) == 256 {
+		if hits, err := s.searchVec(queryVec, topK); err == nil && hits != nil {
+			return hits, nil
+		}
+		// vec 路径失败（空表/表不存在）→ fallback
+	}
+	return s.searchScan(queryVec, topK)
+}
+
+// searchVec vec0 KNN 路径（distance 越小越近；命中转 1/(1+d) 分数语义）
+func (s *Store) searchVec(queryVec []float32, topK int) ([]Hit, error) {
+	q := `SELECT c.text, d.name, c.seq, v.distance
+		FROM kb_vec v
+		JOIN kb_chunks c ON c.chunk_id = v.rowid
+		JOIN kb_docs d ON d.doc_id = c.doc_id
+		WHERE v.embedding MATCH ? AND k = ?
+		ORDER BY v.distance`
+	rows, err := s.db.Query(q, vecJSONText(queryVec), topK)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var hits []Hit
+	for rows.Next() {
+		var h Hit
+		var dist float64
+		if err := rows.Scan(&h.Text, &h.DocName, &h.Seq, &dist); err != nil {
+			return nil, err
+		}
+		h.Score = float32(1 / (1 + dist))
+		hits = append(hits, h)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return hits, nil
+}
+
+// searchScan 旧全表扫余弦路径（任意维度可用）
+func (s *Store) searchScan(queryVec []float32, topK int) ([]Hit, error) {
+	rows, err := s.db.Query(`SELECT c.text, c.vector, d.name, c.seq FROM kb_chunks c JOIN kb_docs d ON d.doc_id = c.doc_id WHERE c.dim = ?`, len(queryVec))
 	if err != nil {
 		return nil, err
 	}
@@ -176,4 +237,18 @@ func (s *Store) CountChunks() (int, error) {
 		return 0, err
 	}
 	return n, nil
+}
+
+// vecJSONText float32 向量 → vec0 JSON 文本格式
+func vecJSONText(v []float32) string {
+	var b strings.Builder
+	b.WriteByte('[')
+	for i, f := range v {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		fmt.Fprintf(&b, "%g", f)
+	}
+	b.WriteByte(']')
+	return b.String()
 }

@@ -3,9 +3,11 @@ package kb
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"testing"
 
 	_ "modernc.org/sqlite"
+	_ "modernc.org/sqlite/vec"
 )
 
 func testDB(t *testing.T) *sql.DB {
@@ -20,6 +22,7 @@ func testDB(t *testing.T) *sql.DB {
 		"CREATE TABLE kb_docs (doc_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, source TEXT NOT NULL DEFAULT 'manual', chunk_count INTEGER NOT NULL DEFAULT 0, dim INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))",
 		"CREATE TABLE kb_chunks (chunk_id INTEGER PRIMARY KEY AUTOINCREMENT, doc_id INTEGER NOT NULL REFERENCES kb_docs(doc_id) ON DELETE CASCADE, seq INTEGER NOT NULL, text TEXT NOT NULL, vector TEXT NOT NULL, dim INTEGER NOT NULL)",
 		"CREATE INDEX idx_kb_chunks_doc ON kb_chunks(doc_id)",
+		"CREATE VIRTUAL TABLE kb_vec USING vec0(embedding float[256])",
 	}
 	for _, s := range stmts {
 		if _, err := db.Exec(s); err != nil {
@@ -157,5 +160,43 @@ func TestHTTPEmbedderError(t *testing.T) {
 	_, err := e.Embed(context.Background(), []string{"x"})
 	if err == nil {
 		t.Fatal("want error")
+	}
+}
+
+// TestVecSearch KNN 路径真走通（dim=256 HashEmbed + kb_vec 镜像 + MATCH 查询）
+func TestVecSearch(t *testing.T) {
+	db := testDB(t)
+	s := NewStore(db)
+	long := strings.Repeat("alpha beta gamma delta paragraph.\n\n", 120)
+	if err := s.AddDoc(context.Background(), "vec-doc", long, nil); err != nil {
+		t.Fatal(err)
+	}
+	// 直接走 vec 路径
+	q := HashEmbed("alpha beta gamma delta")
+	hits, err := s.searchVec(q, 3)
+	if err != nil {
+		t.Fatal("searchVec:", err)
+	}
+	if len(hits) == 0 {
+		t.Fatal("vec search returned no hits")
+	}
+	for _, h := range hits {
+		if h.DocName != "vec-doc" {
+			t.Errorf("doc name = %q want vec-doc", h.DocName)
+		}
+		if h.Score <= 0 || h.Score > 1 {
+			t.Errorf("score out of range: %v", h.Score)
+		}
+	}
+	// Search 主入口也应命中 vec 路径（结果一致）
+	hits2, err := s.Search(q, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(hits2) == 0 {
+		t.Fatal("Search returned no hits")
+	}
+	if hits2[0].DocName != hits[0].DocName {
+		t.Errorf("top doc mismatch: %q vs %q", hits2[0].DocName, hits[0].DocName)
 	}
 }

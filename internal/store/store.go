@@ -9,7 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
-	_ "modernc.org/sqlite" // 纯 Go SQLite，免 CGO
+	_ "modernc.org/sqlite"     // 纯 Go SQLite，免 CGO
+	_ "modernc.org/sqlite/vec"  // vec0 虚拟表（kb 向量检索，catalog v3）
 )
 
 // DBNames 按 v1-v5 命名的库
