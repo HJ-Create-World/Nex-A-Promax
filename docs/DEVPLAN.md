@@ -19,7 +19,7 @@
 ## 中期（P1）
 
 4. 触发式增强：F4.5 ASR / 宣传片素材线（待用户触发）
-5. OTA 真发布流程：演练闭环已完成（a6c7922：keygen→sign→verify OK→客户端 check 0.1.0→0.1.1 验签通过 + Check nil-HTTP 兜底）；剩真实服务器发布（GitHub Releases 托管 manifest + 公钥指纹进 README）
+5. OTA 发布：演练闭环（a6c7922）+ 一键发布脚本 scripts/release.ps1（1ef95db，dry-run 全流程验证）+ About 面板版本徽章（3097735）；真实发布只差一条命令（脚本去掉 -DryRun）+ 公钥指纹进 README
 6. Pages 部署（待用户在 repo Settings 启用 GitHub Pages）
 
 ## 长期 / 观察项（P2）
