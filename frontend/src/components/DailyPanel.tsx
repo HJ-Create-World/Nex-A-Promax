@@ -102,8 +102,10 @@ export function DailyPanel() {
           onChange={(e) => setTpl(e.target.value)}
           className="wfull"
         />
-        <button className="mt4" onClick={() => void saveTpl()}>{t("daily.tplSave")}</button>
-        <button className="mini ml8" onClick={() => void resetTpl()}>{t("daily.tplReset")}</button>
+        <div className="flexrow">
+          <button onClick={() => void saveTpl()}>{t("daily.tplSave")}</button>
+          <button className="mini" onClick={() => void resetTpl()}>{t("daily.tplReset")}</button>
+        </div>
       </div>
       <button onClick={() => void generate()}>{t("daily.generate")}</button>
       <div className="revbox mt8">
