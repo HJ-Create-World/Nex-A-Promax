@@ -194,10 +194,7 @@ func (a *App) startup(ctx context.Context) {
 
 	// M4: 飞书 Bot（可选；NEXA_FEISHU_APP_ID/SECRET + NEXA_FEISHU_ADDR=:8091 启用）
 	if appID := os.Getenv("NEXA_FEISHU_APP_ID"); appID != "" && os.Getenv("NEXA_FEISHU_SECRET") != "" && os.Getenv("NEXA_FEISHU_ADDR") != "" {
-		bot := feishubot.NewBot(feishubot.Config{
-			AppID:     appID,
-			AppSecret: os.Getenv("NEXA_FEISHU_SECRET"),
-		}, func(rctx context.Context, chatID, text string) (string, error) {
+		runner := func(rctx context.Context, chatID, text string) (string, error) {
 			sess, err := agent.OpenSession(a.dataDir, "feishu-"+chatID)
 			if err != nil {
 				return "", err
@@ -213,7 +210,12 @@ func (a *App) startup(ctx context.Context) {
 				}
 			}
 			return "", fmt.Errorf("no assistant reply")
-		})
+		}
+		bot := feishubot.NewBot(feishubot.Config{
+			AppID:      appID,
+			AppSecret:  os.Getenv("NEXA_FEISHU_SECRET"),
+			AllowChats: allowChats(),
+		}, runner)
 		mux := http.NewServeMux()
 		mux.Handle("/callback", bot)
 		a.feishuSrv = &http.Server{Addr: os.Getenv("NEXA_FEISHU_ADDR"), Handler: mux}
@@ -992,4 +994,21 @@ func (a *App) TelemetryResetForTab() error {
 		return errors.New("telemetry not initialized")
 	}
 	return a.tele.Reset()
+}
+
+// allowChats NEXA_FEISHU_ALLOW 环境变量（逗号分隔 chat_id；"*" 全放行；空 = 拒绝所有）
+func allowChats() []string {
+	v := strings.TrimSpace(os.Getenv("NEXA_FEISHU_ALLOW"))
+	if v == "" {
+		return nil
+	}
+	parts := strings.Split(v, ",")
+	var out []string
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }

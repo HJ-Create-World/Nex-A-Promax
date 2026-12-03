@@ -20,6 +20,9 @@ type Config struct {
 	AppSecret string
 	// Domain 默认 https://open.feishu.cn（可指 mock 服务器测试）
 	Domain string
+	// AllowChats 会话白名单（安全：仅这些 chat_id 触发 runner）。
+	// 空 = 拒绝所有消息（fail-closed）； "*" = 全放行（显式信任全部会话）。
+	AllowChats []string
 }
 
 // Runner 消息处理器（如 agent loop）
@@ -30,6 +33,8 @@ type Bot struct {
 	cfg    Config
 	runner Runner
 	http   *http.Client
+
+	allowSet map[string]bool
 
 	mu      sync.Mutex
 	token   string
@@ -42,7 +47,11 @@ func NewBot(cfg Config, runner Runner) *Bot {
 		cfg.Domain = "https://open.feishu.cn"
 	}
 	cfg.Domain = strings.TrimRight(cfg.Domain, "/")
-	return &Bot{cfg: cfg, runner: runner, http: &http.Client{Timeout: 60 * time.Second}}
+	allow := map[string]bool{}
+	for _, id := range cfg.AllowChats {
+		allow[id] = true
+	}
+	return &Bot{cfg: cfg, runner: runner, http: &http.Client{Timeout: 60 * time.Second}, allowSet: allow}
 }
 
 // ---- 事件回调 ----
@@ -62,6 +71,14 @@ type eventEnvelope struct {
 			Content  string `json:"content"`
 		} `json:"message"`
 	} `json:"event"`
+}
+
+// allowed 白名单判定：空表 fail-closed 拒绝；"*" 全放行。
+func (b *Bot) allowed(chatID string) bool {
+	if len(b.allowSet) == 0 {
+		return false
+	}
+	return b.allowSet[chatID] || b.allowSet["*"]
 }
 
 // ServeHTTP 实现 http.Handler：/callback 挂这个即可。
@@ -89,6 +106,11 @@ func (b *Bot) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 	chatID := env.Event.Message.ChatID
 	text := extractText(env.Event.Message.Content)
+	// 安全红线：会话白名单（空 = 拒绝；fail-closed）
+	if !b.allowed(chatID) {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
 	// 立即 200（飞书要求快速 ACK），处理异步
 	w.WriteHeader(http.StatusOK)
 	if chatID == "" || text == "" || b.runner == nil {

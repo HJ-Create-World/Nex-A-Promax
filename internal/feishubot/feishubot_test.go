@@ -49,7 +49,7 @@ func TestMessageToReply(t *testing.T) {
 	defer api.Close()
 
 	runned := make(chan struct{})
-	b := NewBot(Config{AppID: "a", AppSecret: "s", Domain: api.URL}, func(ctx context.Context, chatID, text string) (string, error) {
+	b := NewBot(Config{AppID: "a", AppSecret: "s", Domain: api.URL, AllowChats: []string{"*"}}, func(ctx context.Context, chatID, text string) (string, error) {
 		defer close(runned)
 		return "reply:" + text, nil
 	})
@@ -88,7 +88,7 @@ func TestTokenCacheAndError(t *testing.T) {
 		_, _ = w.Write([]byte(`{"code":0,"tenant_access_token":"tok-x","expire":7200}`))
 	}))
 	defer api.Close()
-	b := NewBot(Config{AppID: "a", AppSecret: "s", Domain: api.URL}, nil)
+	b := NewBot(Config{AppID: "a", AppSecret: "s", Domain: api.URL, AllowChats: []string{"*"}}, nil)
 	ctx := context.Background()
 	tok1, err := b.tenantToken(ctx)
 	if err != nil { t.Fatal(err) }
