@@ -418,3 +418,8 @@
 .main > .panel { display: flex; flex-direction: column; gap: 4px; }
 .main > .panel > * { flex: none; }
 .main > .panel > pre, .main > .panel > .reportpre { flex: 1 1 auto; }
+
+/* chathead 分组：左徽章 / 右动作 */
+.headspacer { flex: 1; }
+.chathead .modelbadge { flex: none; }
+.chathead .effortsel { flex: none; }

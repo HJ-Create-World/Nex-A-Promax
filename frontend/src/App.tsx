@@ -316,7 +316,7 @@ const [showSearch, setShowSearch] = useState(false);
           </div>
         </nav>
         <div className="sidebarfoot">
-          <button className="navfoot" title="Ctrl+," onClick={() => setShowSettings((s) => !s)}><Icon name="gear" /> {t("app.settings")}</button>
+          <button className="navfoot" title="Ctrl+," aria-label="settings" onClick={() => setShowSettings((s) => !s)}><Icon name="gear" /></button>
           <button className="navfoot" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>
           <button className="navfoot" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中" : "EN"}</button>
         </div>
@@ -347,7 +347,6 @@ const [showSearch, setShowSearch] = useState(false);
             ))}
           </div>
           <header className="chathead">
-          <span>{tabs.find((t) => t.id === activeId)?.title ?? ""}</span>
           <span className="modelbadge">
             {(() => { const p = providers.find((p) => p.id === defaultId); return p ? p.model : "no model"; })()}
           </span>
@@ -356,6 +355,7 @@ const [showSearch, setShowSearch] = useState(false);
               ctx ~{(ctx.approxTokens / 1000).toFixed(1)}k
             </span>
           )}
+          <span className="headspacer" />
           <select className="effortsel" value={floor} onChange={(e) => void changeFloor(e.target.value)} title="Quality floor">
             <option value="">floor: off</option>
             <option value="standard">floor: standard</option>
@@ -379,7 +379,7 @@ const [showSearch, setShowSearch] = useState(false);
             </span>
           ) : null; })()}
           <button className="ghostbtn" title={t("app.exportTip")} onClick={() => void exportSession()}>{t("app.export")}</button>
-          <button className="ghostbtn" onClick={() => void newTab()}>+ {t("app.newSession")}</button>
+          <button className="ghostbtn" onClick={() => void newTab()}>{t("app.newSession")}</button>
           <button className="ghostbtn" title={t("app.searchTip")} onClick={() => setShowSearch(true)}>{t("app.search")}</button>
         </header>
         <div className="msgs">

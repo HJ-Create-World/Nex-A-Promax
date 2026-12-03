@@ -7,7 +7,7 @@ type Lang = "zh-CN" | "en";
 const DICT: Record<string, Record<Lang, string>> = {
   // app shell
   "app.newSession": { "en": "+ New Session", "zh-CN": "+ 新会话" },
-  "app.settings": { "en": "⚙ Settings", "zh-CN": "⚙ 设置" },
+  "app.settings": { "en": "Settings", "zh-CN": "设置" },
   "app.startConversation": { "en": "Start a conversation", "zh-CN": "开始对话" },
   "app.byokHint": { "en": "Messages go through your configured provider (BYOK).", "zh-CN": "消息经由你配置的模型渠道（BYOK 自带密钥）。" },
   "app.setKeyFirst": { "en": "Set your API key in ⚙ Settings first.", "zh-CN": "请先在 ⚙ 设置里填入 API Key。" },
