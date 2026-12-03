@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { provider } from "../../wailsjs/go/models";
 
@@ -8,6 +9,7 @@ export function ProvidersPanel(props: {
   defaultId: string;
   onKeySaved: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
   const [workDir, setWorkDir] = useState("");
@@ -34,7 +36,7 @@ export function ProvidersPanel(props: {
       setWorkDir(wdDraft.trim());
       (App.ListRecentWorkspacesForTab as unknown as () => Promise<string[]>)().then(setRecent).catch(() => {});
       void openTree(wdDraft.trim());
-      setMsg("work dir updated");
+      setMsg(t("prov.workdirUpdated"));
     } catch (e) { setMsg(String(e)); }
   }
   const [cd, setCd] = useState({ id: "", name: "", baseUrl: "", model: "", wire: "openai-compat" });
@@ -45,7 +47,7 @@ export function ProvidersPanel(props: {
         id: cd.id.trim(), name: cd.name.trim(), wire: cd.wire,
         baseUrl: cd.baseUrl.trim(), model: cd.model.trim(),
       });
-      setMsg("provider added: " + cd.id);
+      setMsg(t("prov.added") + cd.id);
       setCd({ id: "", name: "", baseUrl: "", model: "", wire: "openai-compat" });
       props.onKeySaved(cd.id); // 触发父层刷新
     } catch (e) { setMsg(String(e)); }
@@ -54,7 +56,7 @@ export function ProvidersPanel(props: {
   async function removeCustom(id: string) {
     try {
       await (App.DeleteProviderForTab as unknown as (id: string) => Promise<void>)(id);
-      setMsg("provider deleted: " + id);
+      setMsg(t("prov.deleted") + id);
       props.onKeySaved(id);
     } catch (e) { setMsg(String(e)); }
   }
@@ -64,7 +66,7 @@ export function ProvidersPanel(props: {
     try {
       await App.SetProviderKeyForTab(id, k);
       setDraft((d) => ({ ...d, [id]: "" }));
-      setMsg("key saved to OS credential store");
+      setMsg(t("prov.keySaved"));
       props.onKeySaved(id);
     } catch (e) { setMsg(String(e)); }
   }
@@ -78,12 +80,12 @@ export function ProvidersPanel(props: {
 
   return (
     <div className="panel">
-      <h3>Providers (BYOK)</h3>
+      <h3>{t("prov.title")}</h3>
       <div className="workdir">
-        <span className="dim">Work dir (tool sandbox root): {workDir || "(home)"}</span>
+        <span className="dim">{t("prov.workdir")}{workDir || t("prov.workdirHome")}</span>
         <div className="provrow">
-          <input placeholder="new work dir" value={wdDraft} onChange={(e) => setWdDraft(e.target.value)} />
-          <button onClick={() => void saveWorkDir()}>Set</button>
+          <input placeholder={t("prov.newWorkdir")} value={wdDraft} onChange={(e) => setWdDraft(e.target.value)} />
+          <button onClick={() => void saveWorkDir()}>{t("prov.set")}</button>
         </div>
         {recent.length > 0 && (
           <div className="recentws">
@@ -101,42 +103,42 @@ export function ProvidersPanel(props: {
           </div>
         )}
       </div>
-      <p className="hint">Keys are stored in the OS credential store (Credential Manager / Keychain), never in plaintext files.</p>
+      <p className="hint">{t("prov.keysHint")}</p>
       {props.providers.map((p) => (
         <div key={p.id} className="prov">
           <div className="provhead">
             <b>{p.name}</b>
             <span className="tag">{p.model}</span>
-            {props.defaultId === p.id && <span className="tag def">default</span>}
-            {props.hasKey[p.id] && <span className="tag ok">key set</span>}
+            {props.defaultId === p.id && <span className="tag def">{t("prov.default")}</span>}
+            {props.hasKey[p.id] && <span className="tag ok">{t("prov.keySet")}</span>}
           </div>
           <div className="provrow">
             <input
               type="password"
-              placeholder="API Key"
+              placeholder={t("prov.apiKey")}
               value={draft[p.id] ?? ""}
               onChange={(e) => setDraft((d) => ({ ...d, [p.id]: e.target.value }))}
             />
-            <button onClick={() => void saveKey(p.id)}>Save</button>
-            <button onClick={() => void makeDefault(p.id)}>Set Default</button>
+            <button onClick={() => void saveKey(p.id)}>{t("prov.save")}</button>
+            <button onClick={() => void makeDefault(p.id)}>{t("prov.setIdDefault")}</button>
             {["deepseek","deepseek-reasoner","glm","kimi","anthropic"].indexOf(p.id) < 0 && (
-              <button className="danger" onClick={() => void removeCustom(p.id)}>Delete</button>
+              <button className="danger" onClick={() => void removeCustom(p.id)}>{t("prov.delete")}</button>
             )}
           </div>
         </div>
       ))}
-      <h4>Add custom provider</h4>
+      <h4>{t("prov.addCustom")}</h4>
       <div className="provrow">
-        <input placeholder="id (unique)" value={cd.id} onChange={(e) => setCd({ ...cd, id: e.target.value })} />
-        <input placeholder="name" value={cd.name} onChange={(e) => setCd({ ...cd, name: e.target.value })} />
+        <input placeholder={t("prov.idPh")} value={cd.id} onChange={(e) => setCd({ ...cd, id: e.target.value })} />
+        <input placeholder={t("prov.namePh")} value={cd.name} onChange={(e) => setCd({ ...cd, name: e.target.value })} />
         <select value={cd.wire} onChange={(e) => setCd({ ...cd, wire: e.target.value })}>
           <option value="openai-compat">openai-compat</option>
         </select>
       </div>
       <div className="provrow">
-        <input placeholder="Base URL (https://...)" value={cd.baseUrl} onChange={(e) => setCd({ ...cd, baseUrl: e.target.value })} />
-        <input placeholder="model" value={cd.model} onChange={(e) => setCd({ ...cd, model: e.target.value })} />
-        <button onClick={() => void addCustom()}>Add</button>
+        <input placeholder={t("prov.baseUrlPh")} value={cd.baseUrl} onChange={(e) => setCd({ ...cd, baseUrl: e.target.value })} />
+        <input placeholder={t("prov.modelPh")} value={cd.model} onChange={(e) => setCd({ ...cd, model: e.target.value })} />
+        <button onClick={() => void addCustom()}>{t("prov.add")}</button>
       </div>
       {msg && <p className="hint">{msg}</p>}
     </div>
