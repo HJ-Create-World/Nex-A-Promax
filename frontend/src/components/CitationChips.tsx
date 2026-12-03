@@ -5,7 +5,7 @@ import { useState } from "react";
 // 从文本提取【知识N】编号（去重保序）
 export function extractCitations(text: string): number[] {
   const out: number[] = [];
-  const re = /`【知识(\d+)】`/g;
+  const re = /【知识(\d+)】/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     const n = Number(m[1]);
