@@ -441,17 +441,23 @@ const [showSearch, setShowSearch] = useState(false);
           </div>
         )}
         <div className="composer">
-          <textarea
-            value={input}
-            placeholder={busy ? "Agent is working…" : "Message the agent… (Enter to send, Shift+Enter for newline)"}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
-            disabled={busy}
-          />
-          <button className="btn-sub" title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}>🤖</button>
-          {busy
-            ? <button className="btn-send stop" onClick={() => void App.CancelJobForTab(activeId)}>{t("app.stop")}</button>
-            : <button className="btn-send" onClick={() => void submit()} disabled={!input.trim()}>{t("app.send")}</button>}
+          <div className="composerbox">
+            <textarea
+              value={input}
+              placeholder={busy ? "Agent is working…" : "Message the agent… (Enter to send, Shift+Enter for newline)"}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
+              disabled={busy}
+            />
+            <div className="composertools">
+              <button className={"toolchip" + (subOpen ? " on" : "")} title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}>🤖 {t("app.subagent", "Subagent")}</button>
+              <span className="ct-flex" />
+              <span className="ct-hint">{input.length > 0 ? input.length + " chars" : ""}</span>
+              {busy
+                ? <button className="btn-send stop" onClick={() => void App.CancelJobForTab(activeId)}>{t("app.stop")}</button>
+                : <button className="btn-send" onClick={() => void submit()} disabled={!input.trim()}>{t("app.send")}</button>}
+            </div>
+          </div>
         </div></div>)}
         {page === "logs" && <PlaceholderPage icon="🩺" title={t("nav.logs", "实时日志诊断")} desc={t("page.logsDesc", "运行日志与诊断面板开发中")} />}
         {page === "bom" && <SpreadPanel />}
