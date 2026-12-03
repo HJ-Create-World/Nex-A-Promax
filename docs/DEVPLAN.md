@@ -7,6 +7,7 @@
 - M0-M4 全部：Tab 会话核心 / 工具+审批+rewind+记忆 / MCP+skills+用量 / 扩展线（kb RAG、日报、BOM diff、翻译、pptx）/ 云宿主 AG-UI SSE+飞书 Bot+OTA
 - 打磨线：HMAC 会话签名 / DPAPI / minisign OTA 签名门 / 遥测 / sqlite-vec / 引用溯源 / 全局搜索 / Archive / i18n / 深色主题
 - UI 重构 R1-R6 + 用户截图反馈两轮修复；Settings 空白根因修复（03f9971：同步抛错崩树两处 + 12 tab 渲染回归测试）
+- 风格收口批次：面板 inline style → 工具类（526ad16）、Settings 抽屉内部排版统一（de5481a）；CI 双绿（47098313331/47098644192）
 - mock E2E 全链路（scripts/e2e-turn.ps1 + mockapi + keytool）
 
 ## 进行中 / 短期（P0）
