@@ -19,7 +19,7 @@ internal/
   memory/          # MEMORY.md 分层记忆 + 召回
   skills/ kb/      # 技能清单(.nex-a/skills) / 向量 RAG（分块+sqlite-vec KNN+余弦 fallback+【知识N】引用）
   daily/ heartbeat/ # 日报引擎（RSS/GitHub Trending）+ 心跳跑批
-  spread/ translate/ deck/  # CSV/TSV BOM diff / translate_text / 纯 Go .pptx 生成（make_pptx）
+  spread/ translate/ deck/  # CSV/TSV BOM diff / translate_text+多模型并译（术语表） / 纯 Go .pptx 生成（make_pptx）
   agui/            # AG-UI 17 事件编码 + SSE 云宿主（Hub/Registry）
   feishubot/       # 飞书 Bot（事件回调 + tenant_token 缓存 + 会话白名单 fail-closed）
   secure/          # DPAPI + 文件 HMAC 签名 + 派生 key
