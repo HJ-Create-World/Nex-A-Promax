@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { memory } from "../../wailsjs/go/models";
 
 export function MemoryPanel() {
+  const { t } = useI18n();
   const [layer, setLayer] = useState("project");
   const [hits, setHits] = useState<memory.Hit[]>([]);
   const [section, setSection] = useState("");
@@ -23,7 +25,7 @@ export function MemoryPanel() {
   async function resolve(id: string, approve: boolean) {
     try {
       await App.ResolveMemoryRevisionForTab(id, approve);
-      setMsg(approve ? "approved " + id : "rejected " + id);
+      setMsg(approve ? t("mem.approved") + id : t("mem.rejected") + id);
       await loadRevs();
       await load(layer);
     } catch (e) { setMsg(String(e)); }
@@ -33,7 +35,7 @@ export function MemoryPanel() {
     if (!text.trim()) return;
     try {
       await App.AddMemoryForTab(layer, section.trim() || "general", text.trim());
-      setText(""); setMsg("saved");
+      setText(""); setMsg(t("mem.saved"));
       await load(layer);
     } catch (e) { setMsg(String(e)); }
   }
@@ -47,21 +49,21 @@ export function MemoryPanel() {
 
   return (
     <div className="panel">
-      <h3>Memory (MEMORY.md)</h3>
-      <p className="hint">Top-5 keyword matches are injected into every turn. Global = all sessions; project = this workspace only.</p>
+      <h3>{t("mem.title")}</h3>
+      <p className="hint">{t("mem.hint")}</p>
       {revs.length > 0 && (
         <div className="revbox">
-          <h4>Memory revisions awaiting approval ({revs.length})</h4>
+          <h4>{t("mem.revsTitle")} ({revs.length})</h4>
           <ul className="memlist">
             {revs.map((r) => (
               <li key={r.id}>
                 <span className="tag">{r.op}/{r.layer}</span> [{r.section}] {r.text}
-                <button className="mini" onClick={() => void resolve(r.id, true)}>approve</button>
-                <button className="mini" onClick={() => void resolve(r.id, false)}>reject</button>
+                <button className="mini" onClick={() => void resolve(r.id, true)}>{t("mem.approve")}</button>
+                <button className="mini" onClick={() => void resolve(r.id, false)}>{t("mem.reject")}</button>
               </li>
             ))}
           </ul>
-          <p className="hint">The agent proposes changes with the propose_memory tool; they apply only after you approve.</p>
+          <p className="hint">{t("mem.revsHint")}</p>
         </div>
       )}
       <div className="memhead">
@@ -69,20 +71,20 @@ export function MemoryPanel() {
           <option value="global">global</option>
           <option value="project">project</option>
         </select>
-        <span className="dim">{hits.length} entries</span>
+        <span className="dim">{hits.length}{t("mem.entries")}</span>
       </div>
       <ul className="memlist">
         {hits.map((h, i) => (
           <li key={i}>
             <span className="tag">{h.section}</span> {h.text}
-            <button className="mini" onClick={() => void del(h)}>del</button>
+            <button className="mini" onClick={() => void del(h)}>{t("mem.del")}</button>
           </li>
         ))}
-        {hits.length === 0 && <li className="dim">Empty layer.</li>}
+        {hits.length === 0 && <li className="dim">{t("mem.emptyLayer")}</li>}
       </ul>
       <div className="ruleform">
-        <input placeholder="section" style={{ maxWidth: 120 }} value={section} onChange={(e) => setSection(e.target.value)} />
-        <input placeholder="remember that…" value={text} onChange={(e) => setText(e.target.value)} />
+        <input placeholder={t("mem.sectionPh")} style={{ maxWidth: 120 }} value={section} onChange={(e) => setSection(e.target.value)} />
+        <input placeholder={t("mem.rememberPh")} value={text} onChange={(e) => setText(e.target.value)} />
         <button onClick={() => void add()}>Add</button>
       </div>
       {msg && <p className="hint">{msg}</p>}

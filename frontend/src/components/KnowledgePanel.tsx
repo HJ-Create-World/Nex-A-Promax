@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { kb } from "../../wailsjs/go/models";
 
 export function KnowledgePanel() {
+  const { t } = useI18n();
   const [docs, setDocs] = useState<kb.Doc[]>([]);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
@@ -18,20 +20,20 @@ export function KnowledgePanel() {
   useEffect(() => { void load(); }, [load]);
 
   async function add() {
-    if (!name.trim() || !text.trim()) { setMsg("name and content are required"); return; }
+    if (!name.trim() || !text.trim()) { setMsg(t("kb.needNameContent")); return; }
     try {
       await App.KbAddDocForTab(name.trim(), text);
-      setMsg("saved " + name.trim());
+      setMsg(t("kb.saved") + name.trim());
       setName(""); setText("");
       await load();
     } catch (e) { setMsg(String(e)); }
   }
 
   async function addFile(f: File) {
-    const t = await f.text();
+    const fileText = await f.text();
     try {
-      await App.KbAddDocForTab(f.name, t);
-      setMsg("imported " + f.name);
+      await App.KbAddDocForTab(f.name, fileText);
+      setMsg(t("kb.imported") + f.name);
       await load();
     } catch (e) { setMsg(String(e)); }
   }
@@ -49,33 +51,33 @@ export function KnowledgePanel() {
 
   return (
     <div className="panel">
-      <h3>Knowledge Base</h3>
-      <p className="hint">Documents are chunked and embedded locally; the model retrieves via the knowledge_search tool.</p>
+      <h3>{t("kb.title")}</h3>
+      <p className="hint">{t("kb.hint")}</p>
       <ul className="memlist">
         {docs.map((d) => (
           <li key={d.name}>
-            <span className="tag">{d.chunkCount} chunks</span>
+            <span className="tag">{d.chunkCount}{t("kb.chunks")}</span>
             <strong>{d.name}</strong>
             <span className="dim"> dim {d.dim} · {d.updatedAt}</span>
-            <button className="mini" onClick={() => void remove(d.name)}>delete</button>
+            <button className="mini" onClick={() => void remove(d.name)}>{t("kb.delete")}</button>
           </li>
         ))}
-        {docs.length === 0 && <li className="dim">No documents yet.</li>}
+        {docs.length === 0 && <li className="dim">{t("kb.empty")}</li>}
       </ul>
       <div className="ruleform" style={{ flexDirection: "column", alignItems: "stretch", gap: 6 }}>
-        <input placeholder="document name" value={name} onChange={(e) => setName(e.target.value)} />
-        <textarea placeholder="paste content…" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+        <input placeholder={t("kb.namePh")} value={name} onChange={(e) => setName(e.target.value)} />
+        <textarea placeholder={t("kb.pastePh")} rows={4} value={text} onChange={(e) => setText(e.target.value)} />
         <div style={{ display: "flex", gap: 6 }}>
-          <button onClick={() => void add()}>Add</button>
-          <button onClick={() => fileRef.current?.click()}>Import .md/.txt</button>
+          <button onClick={() => void add()}>{t("kb.add")}</button>
+          <button onClick={() => fileRef.current?.click()}>{t("kb.import")}</button>
           <input ref={fileRef} type="file" accept=".md,.txt" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void addFile(f); e.target.value = ""; }} />
         </div>
       </div>
       <div className="ruleform" style={{ marginTop: 8 }}>
-        <input placeholder="test search…" value={search} onChange={(e) => setSearch(e.target.value)}
+        <input placeholder={t("kb.searchPh")} value={search} onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") void doSearch(); }} />
-        <button onClick={() => void doSearch()}>Search</button>
+        <button onClick={() => void doSearch()}>{t("kb.search")}</button>
       </div>
       <ul className="memlist">
         {hits.map((h, i) => (
