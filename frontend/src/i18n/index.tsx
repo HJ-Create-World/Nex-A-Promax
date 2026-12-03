@@ -51,6 +51,7 @@ const DICT: Record<string, Record<Lang, string>> = {
   "search.hits": { "en": " hit(s)", "zh-CN": " 条命中" },
   "search.none": { "en": "No matches.", "zh-CN": "没有匹配。" },
   "search.jumpTip": { "en": "Switch to this tab", "zh-CN": "切换到该会话" },
+  "daily.urlPh": { "en": "https://…/rss.xml", "zh-CN": "https://…/rss.xml" },
   // update/telemetry panel
   "upd.title": { "en": "About / Update", "zh-CN": "关于 / 更新" },
   "upd.hint": { "en": "Version 0.1.0. OTA manifest via NEXA_OTA_URL (version + SHA256 verified, atomic replace).", "zh-CN": "版本 0.1.0。OTA manifest 经 NEXA_OTA_URL 获取（校验版本 + SHA256，原子替换）。" },
@@ -92,6 +93,15 @@ const DICT: Record<string, Record<Lang, string>> = {
   "arch.loading": { "en": "Loading…", "zh-CN": "加载中…" },
   "arch.empty": { "en": "Nothing archived yet.", "zh-CN": "还没有归档。" },
   "arch.restore": { "en": "Restore", "zh-CN": "恢复" },
+  // onboarding
+  "ob.welcome": { "en": "Welcome to Nex-A-Promax", "zh-CN": "欢迎使用 Nex-A-Promax" },
+  "ob.welcomeHint": { "en": "Your keys stay in the OS credential store. Configure one provider to start.", "zh-CN": "密钥保存在操作系统凭据库里。配置一个渠道即可开始。" },
+  "ob.letsGo": { "en": "Let's go", "zh-CN": "开始配置" },
+  "ob.skip": { "en": "Skip", "zh-CN": "跳过" },
+  "ob.pickProvider": { "en": "Pick a provider", "zh-CN": "选择渠道" },
+  "ob.next": { "en": "Next", "zh-CN": "下一步" },
+  "ob.apiKey": { "en": "API key", "zh-CN": "API 密钥" },
+  "ob.saveFinish": { "en": "Save & finish", "zh-CN": "保存并完成" },
   // daily panel
   "daily.title": { "en": "Daily Reports", "zh-CN": "每日日报" },
   "daily.hint": { "en": "Sources are fetched on heartbeat (hourly) and aggregated per day. GitHub trending (go) is enabled.", "zh-CN": "源按心跳（每小时）抓取并按日聚合。GitHub trending（go）已启用。" },
@@ -141,6 +151,7 @@ const DICT: Record<string, Record<Lang, string>> = {
   "mem.sectionPh": { "en": "section", "zh-CN": "分区" },
   "mem.rememberPh": { "en": "remember that…", "zh-CN": "记住…" },
   "mem.add": { "en": "Add", "zh-CN": "添加" },
+  "ws.empty": { "en": "empty", "zh-CN": "空" },
   "mem.saved": { "en": "saved", "zh-CN": "已保存" },
   "mem.approved": { "en": "approved ", "zh-CN": "已批准 " },
   "mem.rejected": { "en": "rejected ", "zh-CN": "已拒绝 " },

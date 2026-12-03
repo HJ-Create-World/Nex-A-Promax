@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { provider } from "../../wailsjs/go/models";
 
@@ -8,6 +9,7 @@ export function Onboarding(props: {
   hasKey: Record<string, boolean>;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const [step, setStep] = useState(0);
   const [sel, setSel] = useState(props.providers[0]?.id ?? "");
   const [key, setKey] = useState("");
@@ -31,35 +33,35 @@ export function Onboarding(props: {
       <div className="onboard-card">
         {step === 0 && (
           <>
-            <h2>Welcome to Nex-A-Promax</h2>
-            <p className="hint">Your keys stay in the OS credential store. Configure one provider to start.</p>
+            <h2>{t("ob.welcome")}</h2>
+            <p className="hint">{t("ob.welcomeHint")}</p>
             <div className="onboardrow">
-              <button className="btn-allow" onClick={() => setStep(1)}>Let's go</button>
-              <button onClick={finish}>Skip</button>
+              <button className="btn-allow" onClick={() => setStep(1)}>{t("ob.letsGo")}</button>
+              <button onClick={finish}>{t("ob.skip")}</button>
             </div>
           </>
         )}
         {step === 1 && (
           <>
-            <h2>Pick a provider</h2>
+            <h2>{t("ob.pickProvider")}</h2>
             <select value={sel} onChange={(e) => setSel(e.target.value)}>
               {props.providers.map((p) => (
                 <option key={p.id} value={p.id}>{p.name} ({p.model})</option>
               ))}
             </select>
             <div className="onboardrow">
-              <button className="btn-allow" disabled={!sel} onClick={() => setStep(2)}>Next</button>
+              <button className="btn-allow" disabled={!sel} onClick={() => setStep(2)}>{t("ob.next")}</button>
               <button onClick={finish}>Skip</button>
             </div>
           </>
         )}
         {step === 2 && (
           <>
-            <h2>API key</h2>
+            <h2>{t("ob.apiKey")}</h2>
             <input type="password" placeholder="sk-..." value={key} onChange={(e) => setKey(e.target.value)} />
             {msg && <p className="hint">{msg}</p>}
             <div className="onboardrow">
-              <button className="btn-allow" disabled={!key.trim()} onClick={() => void saveKey()}>Save & finish</button>
+              <button className="btn-allow" disabled={!key.trim()} onClick={() => void saveKey()}>{t("ob.saveFinish")}</button>
               <button onClick={finish}>Skip</button>
             </div>
           </>

@@ -85,7 +85,7 @@ export function MemoryPanel() {
       <div className="ruleform">
         <input placeholder={t("mem.sectionPh")} style={{ maxWidth: 120 }} value={section} onChange={(e) => setSection(e.target.value)} />
         <input placeholder={t("mem.rememberPh")} value={text} onChange={(e) => setText(e.target.value)} />
-        <button onClick={() => void add()}>Add</button>
+        <button onClick={() => void add()}>{t("mem.add")}</button>
       </div>
       {msg && <p className="hint">{msg}</p>}
     </div>

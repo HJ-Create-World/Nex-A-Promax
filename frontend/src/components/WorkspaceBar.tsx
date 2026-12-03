@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 
 export function WorkspaceBar() {
+  const { t } = useI18n();
   const [dir, setDir] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
   const [entries, setEntries] = useState<string[]>([]);
@@ -42,7 +44,7 @@ export function WorkspaceBar() {
             {entries.map((e, i) => (
               <div key={i} className={"wsent" + (e.endsWith("/") ? " dir" : "")}>{e}</div>
             ))}
-            {entries.length === 0 && <div className="dim">empty</div>}
+            {entries.length === 0 && <div className="dim">{t("ws.empty")}</div>}
           </div>
           <div className="wsrecent">
             {recent.filter((r) => r !== dir).map((r) => (
