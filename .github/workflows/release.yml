@@ -31,7 +31,7 @@ jobs:
       - name: Sign manifest
         shell: pwsh
         env:
-          OTA_SK: `${{ secrets.OTA_SIGNING_KEY }}
+          OTA_SK: ${{ secrets.OTA_SIGNING_KEY }}
         run: |
           $ver = '${{ github.ref_name }}'.TrimStart('v')
           $repo = '${{ github.repository }}'.Replace('\','/')
@@ -45,7 +45,7 @@ jobs:
       - name: Upload release assets
         shell: pwsh
         env:
-          GH_TOKEN: `${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create '${{ github.ref_name }}' --title '${{ github.ref_name }}' --notes 'Nex-A-Promax ${{ github.ref_name }}' --verify-tag
           gh release upload '${{ github.ref_name }}' nex-a-promax.exe manifest.json manifest.json.minisig --clobber
