@@ -236,6 +236,10 @@ const DICT: Record<string, Record<Lang, string>> = {
   "tr.needText": { "en": "Enter text to translate first", "zh-CN": "请先输入要翻译的文本" },
   "tr.badGlossary": { "en": "Invalid glossary line (expected term=target)", "zh-CN": "术语表格式错误（应为 术语=译名）" },
   "app.subagent": { "en": "Subagent", "zh-CN": "子智能体" },
+  "app.tipQualityFloor": { "en": "Quality floor", "zh-CN": "质量下限" },
+  "app.tipPlanner": { "en": "Planner model", "zh-CN": "规划模型" },
+  "app.tipEffort": { "en": "Reasoning effort", "zh-CN": "推理力度" },
+  "app.tipSubagent": { "en": "Run a subagent", "zh-CN": "运行子智能体" },
   // common
   "c.close": { "en": "×", "zh-CN": "×" },
 };

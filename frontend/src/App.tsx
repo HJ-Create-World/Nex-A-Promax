@@ -356,16 +356,16 @@ const [showSearch, setShowSearch] = useState(false);
             </span>
           )}
           <span className="headspacer" />
-          <select className="effortsel" value={floor} onChange={(e) => void changeFloor(e.target.value)} title="Quality floor">
+          <select className="effortsel" value={floor} onChange={(e) => void changeFloor(e.target.value)} title={t("app.tipQualityFloor", "Quality floor")}>
             <option value="">floor: off</option>
             <option value="standard">floor: standard</option>
             <option value="delivery">floor: delivery</option>
           </select>
-          <select className="effortsel" value={plannerId} onChange={(e) => void changePlanner(e.target.value)} title="Planner model">
+          <select className="effortsel" value={plannerId} onChange={(e) => void changePlanner(e.target.value)} title={t("app.tipPlanner", "Planner model")}>
             <option value="">planner: off</option>
             {providers.map((p) => <option key={p.id} value={p.id}>planner: {p.name || p.id}</option>)}
           </select>
-          <select className="effortsel" value={effort} onChange={(e) => void changeEffort(e.target.value)} title="Reasoning effort">
+          <select className="effortsel" value={effort} onChange={(e) => void changeEffort(e.target.value)} title={t("app.tipEffort", "Reasoning effort")}>
             <option value="">effort: default</option>
             <option value="minimal">minimal</option>
             <option value="low">low</option>
@@ -455,7 +455,7 @@ const [showSearch, setShowSearch] = useState(false);
               disabled={busy}
             />
             <div className="composertools">
-              <button className={"toolchip" + (subOpen ? " on" : "")} title="Run a subagent" onClick={() => setSubOpen((s) => !s)} disabled={busy}><Icon name="bot" size={13} /> {t("app.subagent", "Subagent")}</button>
+              <button className={"toolchip" + (subOpen ? " on" : "")} title={t("app.tipSubagent", "Run a subagent")} onClick={() => setSubOpen((s) => !s)} disabled={busy}><Icon name="bot" size={13} /> {t("app.subagent", "Subagent")}</button>
               <span className="ct-flex" />
               <span className="ct-hint">{input.length > 0 ? input.length + " chars" : ""}</span>
               {busy
