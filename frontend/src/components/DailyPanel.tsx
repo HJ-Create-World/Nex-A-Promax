@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import * as App from "../../wailsjs/go/main/App";
 import { daily } from "../../wailsjs/go/models";
 
 export function DailyPanel() {
+  const { t } = useI18n();
   const [reports, setReports] = useState<daily.Report[]>([]);
   const [current, setCurrent] = useState<daily.Report | null>(null);
   const [msg, setMsg] = useState("");
@@ -22,10 +24,10 @@ export function DailyPanel() {
   useEffect(() => { void load(); void loadSources(); }, [load, loadSources]);
 
   async function addSource() {
-    if (!srcName.trim() || !srcUrl.trim()) { setMsg("name and url are required"); return; }
+    if (!srcName.trim() || !srcUrl.trim()) { setMsg(t("daily.needNameUrl")); return; }
     try {
       await App.AddDailySourceForTab(srcName.trim(), srcUrl.trim());
-      setMsg("source added: " + srcName.trim());
+      setMsg(t("daily.sourceAdded") + srcName.trim());
       setSrcName(""); setSrcUrl("");
       await loadSources();
     } catch (e) { setMsg(String(e)); }
@@ -34,7 +36,7 @@ export function DailyPanel() {
   async function removeSource(n: string) {
     try {
       await App.RemoveDailySourceForTab(n);
-      setMsg("source removed: " + n);
+      setMsg(t("daily.sourceRemoved") + n);
       await loadSources();
     } catch (e) { setMsg(String(e)); }
   }
@@ -47,38 +49,38 @@ export function DailyPanel() {
   async function exportDay(day: string) {
     try {
       const p = await (App.ExportReportForTab as unknown as (d: string) => Promise<string>)(day);
-      setMsg("exported: " + p);
+      setMsg(t("daily.exported") + p);
     } catch (e) { setMsg(String(e)); }
   }
 
   async function generate() {
     try {
       await App.DailyGenerateForTab();
-      setMsg("generated");
+      setMsg(t("daily.generated"));
       await load();
     } catch (e) { setMsg(String(e)); }
   }
 
   return (
     <div className="panel">
-      <h3>Daily Reports</h3>
-      <p className="hint">Sources are fetched on heartbeat (hourly) and aggregated per day. GitHub trending (go) is enabled.</p>
-      <button onClick={() => void generate()}>Generate now</button>
+      <h3>{t("daily.title")}</h3>
+      <p className="hint">{t("daily.hint")}</p>
+      <button onClick={() => void generate()}>{t("daily.generate")}</button>
       <div className="revbox" style={{ marginTop: 8 }}>
         <h4>Custom RSS sources ({sources.length})</h4>
         <ul className="memlist">
           {sources.map((s) => (
             <li key={s.name}>
               <span className="tag">{s.name}</span> {s.url}
-              <button className="mini" onClick={() => void removeSource(s.name)}>remove</button>
+              <button className="mini" onClick={() => void removeSource(s.name)}>{t("daily.remove")}</button>
             </li>
           ))}
-          {sources.length === 0 && <li className="dim">No custom sources — only built-in GitHub trending.</li>}
+          {sources.length === 0 && <li className="dim">{t("daily.noSources")}</li>}
         </ul>
         <div className="ruleform">
-          <input placeholder="name" style={{ maxWidth: 110 }} value={srcName} onChange={(e) => setSrcName(e.target.value)} />
+          <input placeholder={t("daily.namePh")} style={{ maxWidth: 110 }} value={srcName} onChange={(e) => setSrcName(e.target.value)} />
           <input placeholder="https://…/rss.xml" value={srcUrl} onChange={(e) => setSrcUrl(e.target.value)} />
-          <button onClick={() => void addSource()}>Add</button>
+          <button onClick={() => void addSource()}>{t("daily.add")}</button>
         </div>
       </div>
       <ul className="memlist" style={{ marginTop: 8 }}>
@@ -87,11 +89,11 @@ export function DailyPanel() {
             <span className="tag">{r.itemCount} items</span>
             <strong>{r.day}</strong>
             <span className="dim"> {r.sources}</span>
-            <button className="mini" onClick={() => void view(r.day)}>view</button>
-            <button className="mini" onClick={() => void exportDay(r.day)}>export</button>
+            <button className="mini" onClick={() => void view(r.day)}>{t("daily.view")}</button>
+            <button className="mini" onClick={() => void exportDay(r.day)}>{t("daily.export")}</button>
           </li>
         ))}
-        {reports.length === 0 && <li className="dim">No reports yet — click Generate.</li>}
+        {reports.length === 0 && <li className="dim">{t("daily.noReports")}</li>}
       </ul>
       {current && (
         <pre className="reportpre">{current.content}</pre>
