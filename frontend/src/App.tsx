@@ -438,10 +438,10 @@ const [showSearch, setShowSearch] = useState(false);
         {err && <div className="errbar"><Icon name="warn" size={13} /> {err}</div>}
         {subOpen && (
           <div className="subpanel">
-            <input placeholder="agent name" value={subName} onChange={(e) => setSubName(e.target.value)} />
-            <input placeholder="task for the subagent" value={subTask} onChange={(e) => setSubTask(e.target.value)}
+            <input placeholder={t("sub.namePh", "agent name")} value={subName} onChange={(e) => setSubName(e.target.value)} />
+            <input placeholder={t("sub.taskPh", "task for the subagent")} value={subTask} onChange={(e) => setSubTask(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") void runSubagent(); }} />
-            <button onClick={() => void runSubagent()} disabled={subBusy}>{subBusy ? "Running…" : "Run"}</button>
+            <button onClick={() => void runSubagent()} disabled={subBusy}>{subBusy ? t("sub.running", "Running…") : t("sub.run", "Run")}</button>
             <button onClick={() => setSubOpen(false)}>×</button>
           </div>
         )}

@@ -242,6 +242,10 @@ const DICT: Record<string, Record<Lang, string>> = {
   "app.tipSubagent": { "en": "Run a subagent", "zh-CN": "运行子智能体" },
   "mcp.start": { "en": "Start", "zh-CN": "启动" },
   "tele.exportCsv": { "en": "Export CSV", "zh-CN": "导出 CSV" },
+  "sub.namePh": { "en": "agent name", "zh-CN": "智能体名称" },
+  "sub.taskPh": { "en": "task for the subagent", "zh-CN": "子智能体任务" },
+  "sub.run": { "en": "Run", "zh-CN": "运行" },
+  "sub.running": { "en": "Running…", "zh-CN": "运行中…" },
   // common
   "c.close": { "en": "×", "zh-CN": "×" },
 };
