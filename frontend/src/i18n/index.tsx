@@ -93,6 +93,10 @@ const DICT: Record<string, Record<Lang, string>> = {
   "arch.loading": { "en": "Loading…", "zh-CN": "加载中…" },
   "arch.empty": { "en": "Nothing archived yet.", "zh-CN": "还没有归档。" },
   "arch.restore": { "en": "Restore", "zh-CN": "恢复" },
+  // theme
+  "theme.label": { "en": "Theme", "zh-CN": "主题" },
+  "theme.dark": { "en": "Dark", "zh-CN": "深色" },
+  "theme.light": { "en": "Light", "zh-CN": "浅色" },
   // onboarding
   "ob.welcome": { "en": "Welcome to Nex-A-Promax", "zh-CN": "欢迎使用 Nex-A-Promax" },
   "ob.welcomeHint": { "en": "Your keys stay in the OS credential store. Configure one provider to start.", "zh-CN": "密钥保存在操作系统凭据库里。配置一个渠道即可开始。" },

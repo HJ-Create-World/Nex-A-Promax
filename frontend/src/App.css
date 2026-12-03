@@ -285,3 +285,7 @@
 .searchhit .role-assistant { color: #79b8ff; margin-right: 6px; }
 
 .searchhit mark { background: #f5d76e; color: #1e2128; border-radius: 3px; padding: 0 2px; }
+
+/* 主题切换行（SettingsDrawer 头部） */
+.themerow { display: flex; align-items: center; gap: 6px; padding: 8px 14px 0; }
+.themerow .mini.on { border-color: var(--accent); color: var(--accent); }

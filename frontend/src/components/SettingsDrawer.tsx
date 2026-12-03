@@ -12,6 +12,7 @@ import { SpreadPanel } from "./SpreadPanel";
 import { UpdatePanel, TelemetrySection } from "./UpdatePanel";
 import { provider } from "../../wailsjs/go/models";
 import { useI18n } from "../i18n";
+import { useTheme } from "../theme";
 import { ArchivePanel } from "./ArchivePanel";
 
 const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Archive", "About"] as const;
@@ -25,6 +26,7 @@ export function SettingsDrawer(props: {
   onChanged: () => void;
 }) {
   const { t } = useI18n();
+  const { theme, setTheme } = useTheme();
   const [tab, setTab] = useState<Tab>("Providers");
 
   return (
@@ -32,6 +34,11 @@ export function SettingsDrawer(props: {
       <div className="drawerhead">
         <h2>{t("settings.title")}</h2>
         <button className="tabclose" onClick={props.onClose}>×</button>
+      </div>
+      <div className="themerow">
+        <span className="dim">{t("theme.label")}</span>
+        <button className={"mini" + (theme === "dark" ? " on" : "")} onClick={() => setTheme("dark")}>{t("theme.dark")}</button>
+        <button className={"mini" + (theme === "light" ? " on" : "")} onClick={() => setTheme("light")}>{t("theme.light")}</button>
       </div>
       <div className="drawertabs">
         {TABS.map((tb) => (
