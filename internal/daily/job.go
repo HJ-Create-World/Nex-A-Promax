@@ -10,6 +10,8 @@ import (
 type DailyJob struct {
 	Engine *Engine
 	Store  *ReportStore
+	// Template 日报模板包（F4.4；nil = 内置默认渲染）
+	Template *Template
 	// Clock 时间函数（测试注入）
 	Clock func() time.Time
 }
@@ -28,7 +30,7 @@ func (j *DailyJob) Run(ctx context.Context) error {
 	}
 	day := now()
 	items, errs := j.Engine.Collect(ctx, day.AddDate(0, 0, -1))
-	md := Render(day, items, errs)
+	md := RenderWith(j.Template, day, items, errs)
 	srcs := make([]string, 0)
 	seen := map[string]bool{}
 	for _, it := range items {

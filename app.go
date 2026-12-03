@@ -269,6 +269,11 @@ func (a *App) startup(ctx context.Context) {
 	}
 	a.dailyEng = engine
 	job := &daily.DailyJob{Engine: engine, Store: a.daily}
+	if tpl, terr := daily.LoadTemplate(a.dataDir); terr == nil && tpl != nil {
+		job.Template = tpl
+	} else if terr != nil {
+		fmt.Println("daily template load:", terr)
+	}
 	a.heartbeat = heartbeat.NewScheduler()
 	a.heartbeat.Register(job)
 	hbCtx, hbCancel := context.WithCancel(ctx)
@@ -786,6 +791,20 @@ func (a *App) DailyReportForTab(day string) (*daily.Report, error) {
 }
 
 // DailyGenerateForTab 手动触发生成当日日报
+
+// DailyTemplateGetForTab 读取日报模板（未配置返回 nil）
+func (a *App) DailyTemplateGetForTab() (*daily.Template, error) {
+	return daily.LoadTemplate(a.dataDir)
+}
+
+// DailyTemplateSaveForTab 保存日报模板（nil 字段回落默认）
+func (a *App) DailyTemplateSaveForTab(t *daily.Template) error {
+	if t == nil {
+		return errors.New("template is required")
+	}
+	return daily.SaveTemplate(a.dataDir, t)
+}
+
 func (a *App) DailyGenerateForTab() error {
 	if a.heartbeat == nil || a.daily == nil {
 		return fmt.Errorf("daily not configured")

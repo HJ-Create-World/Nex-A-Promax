@@ -107,6 +107,13 @@ const DICT: Record<string, Record<Lang, string>> = {
   "ob.apiKey": { "en": "API key", "zh-CN": "API 密钥" },
   "ob.saveFinish": { "en": "Save & finish", "zh-CN": "保存并完成" },
   // daily panel
+  "daily.tplTitle": { "en": "Report template", "zh-CN": "日报模板" },
+  "daily.tplHint": { "en": "JSON with optional header/empty/sectionFormat/itemFormat/footer. Placeholders: {{date}}, {{name}}, {{count}}, {{title}}, {{url}}, {{note}}. Empty fields fall back to the built-in layout.", "zh-CN": "JSON 格式，可选 header/empty/sectionFormat/itemFormat/footer。占位符：{{date}}、{{name}}、{{count}}、{{title}}、{{url}}、{{note}}。留空字段回落内置样式。" },
+  "daily.tplSave": { "en": "Save template", "zh-CN": "保存模板" },
+  "daily.tplReset": { "en": "Reset to default", "zh-CN": "恢复默认" },
+  "daily.tplSaved": { "en": "template saved", "zh-CN": "模板已保存" },
+  "daily.tplReset2": { "en": "template reset to default", "zh-CN": "模板已恢复默认" },
+  "daily.tplBadJson": { "en": "invalid JSON", "zh-CN": "JSON 格式错误" },
   "daily.title": { "en": "Daily Reports", "zh-CN": "每日日报" },
   "daily.hint": { "en": "Sources are fetched on heartbeat (hourly) and aggregated per day. GitHub trending (go) is enabled.", "zh-CN": "源按心跳（每小时）抓取并按日聚合。GitHub trending（go）已启用。" },
   "daily.generate": { "en": "Generate now", "zh-CN": "立即生成" },

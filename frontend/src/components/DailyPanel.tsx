@@ -11,6 +11,8 @@ export function DailyPanel() {
   const [sources, setSources] = useState<daily.CustomSource[]>([]);
   const [srcName, setSrcName] = useState("");
   const [srcUrl, setSrcUrl] = useState("");
+  const [tpl, setTpl] = useState("");
+  const [tplLoaded, setTplLoaded] = useState(false);
 
   const loadSources = useCallback(async () => {
     try { setSources(await App.ListDailySourcesForTab()); }
@@ -21,7 +23,14 @@ export function DailyPanel() {
     try { setReports(await App.DailyReportsForTab(30)); }
     catch (e) { setMsg(String(e)); }
   }, []);
-  useEffect(() => { void load(); void loadSources(); }, [load, loadSources]);
+  const loadTpl = useCallback(async () => {
+    try {
+      const t = await (App.DailyTemplateGetForTab as unknown as () => Promise<unknown>)();
+      setTpl(t ? JSON.stringify(t, null, 2) : "");
+      setTplLoaded(true);
+    } catch (e) { setMsg(String(e)); }
+  }, []);
+  useEffect(() => { void load(); void loadSources(); void loadTpl(); }, [load, loadSources, loadTpl]);
 
   async function addSource() {
     if (!srcName.trim() || !srcUrl.trim()) { setMsg(t("daily.needNameUrl")); return; }
@@ -61,10 +70,41 @@ export function DailyPanel() {
     } catch (e) { setMsg(String(e)); }
   }
 
+  async function saveTpl() {
+    if (!tpl.trim()) { await resetTpl(); return; }
+    try {
+      const obj = JSON.parse(tpl);
+      await (App.DailyTemplateSaveForTab as unknown as (x: unknown) => Promise<void>)(obj);
+      setMsg(t("daily.tplSaved"));
+    } catch (e) {
+      setMsg(t("daily.tplBadJson") + ": " + String(e));
+    }
+  }
+  async function resetTpl() {
+    try {
+      await (App.DailyTemplateSaveForTab as unknown as (x: unknown) => Promise<void>)({});
+      setMsg(t("daily.tplReset2"));
+      await loadTpl();
+    } catch (e) { setMsg(String(e)); }
+  }
+
   return (
     <div className="panel">
       <h3>{t("daily.title")}</h3>
       <p className="hint">{t("daily.hint")}</p>
+      <div className="revbox" style={{ marginTop: 8 }}>
+        <h4>{t("daily.tplTitle")}</h4>
+        <p className="hint">{t("daily.tplHint")}</p>
+        <textarea
+          rows={6}
+          placeholder='{"header": "# 我的一天 {{date}}", "itemFormat": "* {{title}} <{{url}}>"}'
+          value={tplLoaded ? tpl : ""}
+          onChange={(e) => setTpl(e.target.value)}
+          style={{ width: "100%" }}
+        />
+        <button style={{ marginTop: 4 }} onClick={() => void saveTpl()}>{t("daily.tplSave")}</button>
+        <button className="mini" style={{ marginLeft: 8 }} onClick={() => void resetTpl()}>{t("daily.tplReset")}</button>
+      </div>
       <button onClick={() => void generate()}>{t("daily.generate")}</button>
       <div className="revbox" style={{ marginTop: 8 }}>
         <h4>Custom RSS sources ({sources.length})</h4>
