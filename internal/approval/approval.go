@@ -9,6 +9,7 @@
 package approval
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -114,6 +115,15 @@ func NewInterceptor(cfgPath string, approver Approver) (*Interceptor, error) {
 	return in, nil
 }
 
+// MustInterceptor 宽松构造：hooks.json 坏文件/不可读时返回空规则拦截器（不崩启动）
+func MustInterceptor(cfgPath string, approver Approver) *Interceptor {
+	in, err := NewInterceptor(cfgPath, approver)
+	if err != nil || in == nil {
+		return &Interceptor{cfgPath: cfgPath}
+	}
+	return in
+}
+
 // Reload 重新加载 hooks.json（原子替换；坏文件保留旧配置）
 func (in *Interceptor) Reload() error {
 	b, err := os.ReadFile(in.cfgPath)
@@ -126,6 +136,8 @@ func (in *Interceptor) Reload() error {
 		}
 		return err
 	}
+	// 剥 UTF-8 BOM（Windows 记事本/PowerShell 常见）；json.Unmarshal 不收 \ufeff
+	b = bytes.TrimPrefix(b, []byte("\xef\xbb\xbf"))
 	var cfg HooksConfig
 	if err := json.Unmarshal(b, &cfg); err != nil {
 		return fmt.Errorf("hooks.json parse: %w", err)

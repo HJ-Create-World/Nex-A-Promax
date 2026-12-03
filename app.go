@@ -105,7 +105,8 @@ func (a *App) startup(ctx context.Context) {
 	a.man = man
 
 	// M1: 审批拦截器 + UI Approver
-	a.approval, _ = approval.NewInterceptor(filepath.Join(a.dataDir, "hooks.json"), nil)
+	// 坏 hooks.json 不该崩整个应用：MustInterceptor 空规则兜底
+	a.approval = approval.MustInterceptor(filepath.Join(a.dataDir, "hooks.json"), nil)
 	a.uiApprover = approval.NewUIApprover(func(event string, data ...interface{}) {
 		runtime.EventsEmit(ctx, event, data...)
 	})
