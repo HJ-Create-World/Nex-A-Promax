@@ -118,7 +118,7 @@ export function DailyPanel() {
           {sources.length === 0 && <li className="dim">{t("daily.noSources")}</li>}
         </ul>
         <div className="ruleform">
-          <input placeholder={t("daily.namePh")} className="mw110" value={srcName} onChange={(e) => setSrcName(e.target.value)} />
+          <input placeholder={t("daily.namePh")} value={srcName} onChange={(e) => setSrcName(e.target.value)} />
           <input placeholder={t("daily.urlPh")} value={srcUrl} onChange={(e) => setSrcUrl(e.target.value)} />
           <button onClick={() => void addSource()}>{t("daily.add")}</button>
         </div>

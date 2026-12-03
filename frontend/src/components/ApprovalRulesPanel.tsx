@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 
 // wire 真实形状：Rule.Scope 是接口，序列化为 {kind,id}；生成的 TS 类不可靠，本地声明
@@ -64,8 +65,7 @@ export function ApprovalRulesPanel() {
 
   return (
     <div className="panel">
-      <h3>{t("appr.title")}</h3>
-      <p className="hint">{t("appr.hint")}</p>
+      <PageHeader icon="shield" title={t("appr.title")} desc={t("appr.hint")} />
       <table className="ruletable">
         <thead><tr><th>{t("appr.thName")}</th><th>{t("appr.thHook")}</th><th>{t("appr.thScope")}</th><th>{t("appr.thMatch")}</th><th>{t("appr.thContains")}</th><th>{t("appr.thVerdict")}</th><th></th></tr></thead>
         <tbody>

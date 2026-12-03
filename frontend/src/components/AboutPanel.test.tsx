@@ -27,7 +27,7 @@ describe("AboutPanel", () => {
 
   it("renders version badge", async () => {
     render(<AboutPanel />);
-    await waitFor(() => expect(screen.getByText("— v0.1.0")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("v0.1.0")).toBeTruthy());
   });
 
   it("latest version message when no manifest", async () => {

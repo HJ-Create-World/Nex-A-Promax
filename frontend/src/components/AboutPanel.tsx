@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 import { ota } from "../../wailsjs/go/models";
 
@@ -44,8 +45,8 @@ export function AboutPanel() {
 
   return (
     <div className="panel">
-      <h3>{t("about.title")}{version ? <span className="dim"> — v{version}</span> : null}</h3>
-      <p className="hint">{t("about.hint")}</p>
+      <PageHeader icon="info" title={t("about.title")} desc={t("about.hint")} />
+      {version ? <span className="tag modelbadge">v{version}</span> : null}
       <div className="shortcuts dim">
         <div>Ctrl+, — {t("app.settings", "Settings")}</div>
         <div>Ctrl+K — {t("search.title", "Search")}</div>

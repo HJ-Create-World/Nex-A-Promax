@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import { ListFoldedSessionsForTab, RestoreTabForTab } from "../../wailsjs/go/main/App";
 import { store } from "../../wailsjs/go/models";
 
@@ -27,8 +28,7 @@ export function ArchivePanel() {
 
   return (
     <div className="panel">
-      <h3>{t("arch.title")}</h3>
-      <p className="dim">{t("arch.hint")}</p>
+      <PageHeader icon="archive" title={t("arch.title")} desc={t("arch.hint")} />
       {msg && <p className="dim">{msg}</p>}
       {!items && <p className="dim">{t("arch.loading")}</p>}
       {items && items.length === 0 && <p className="dim">{t("arch.empty")}</p>}

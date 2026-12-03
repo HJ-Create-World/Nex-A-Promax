@@ -49,7 +49,7 @@ export function TranslatePanel() {
         </div>
       </div>
       <div className="ruleform mt8">
-        <input placeholder={t("tr.langPh")} className="mw110" value={lang} onChange={(e) => setLang(e.target.value)} />
+        <input placeholder={t("tr.langPh")} value={lang} onChange={(e) => setLang(e.target.value)} />
         <input placeholder={t("tr.provPh")} value={providers} onChange={(e) => setProviders(e.target.value)} />
         <input placeholder={t("tr.glossPh")} value={glossary} onChange={(e) => setGlossary(e.target.value)} />
         <button onClick={() => void run(false)}>{t("tr.translate")}</button>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 import { store } from "../../wailsjs/go/models";
 
@@ -34,8 +35,7 @@ export function UsagePanel() {
 
   return (
     <div className="panel">
-      <h3>{t("usage.title")}</h3>
-      <p className="hint">{t("usage.hint")}</p>
+      <PageHeader icon="chart" title={t("usage.title")} desc={t("usage.hint")} />
       <div className="usetotal">
         <span className="tag">input {total.in.toLocaleString()}</span>
         <span className="tag">output {total.out.toLocaleString()}</span>

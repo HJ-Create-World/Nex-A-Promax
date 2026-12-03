@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 import { provider } from "../../wailsjs/go/models";
 
@@ -83,7 +84,7 @@ export function ProvidersPanel(props: {
 
   return (
     <div className="panel">
-      <h3>{t("prov.title")}</h3>
+      <PageHeader icon="plug" title={t("prov.title")} />
       <div className="workdir">
         <span className="dim">{t("prov.workdir")}{workDir || t("prov.workdirHome")}</span>
         <div className="provrow">

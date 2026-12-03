@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
+import { PageHeader } from "./PageHeader";
 import * as App from "../../wailsjs/go/main/App";
 
 type Manifest = { version: string; url: string; sha256: string; notes: string };
@@ -37,8 +38,7 @@ export function UpdatePanel() {
 
   return (
     <div className="panel">
-      <h3>{t("upd.title")}</h3>
-      <p className="hint">{t("upd.hint")}</p>
+      <PageHeader icon="download" title={t("upd.title")} desc={t("upd.hint")} />
       <div className="ruleform gap8">
         <button onClick={() => void check()} disabled={checking}>
           {checking ? "Checking…" : "Check for updates"}
