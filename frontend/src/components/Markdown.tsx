@@ -34,6 +34,22 @@ export function Markdown({ text }: { text: string }) {
   let codeBuf: string[] | null = null;
   let codeLang = "";
   let listBuf: string[] | null = null;
+  let tableBuf: string[] | null = null;
+  const flushTable = (key: string) => {
+    if (!tableBuf) return;
+    const rows = tableBuf.filter((r) => !/^\|[\s:\-|]+\|$/.test(r)); // 跳过分隔行
+    if (rows.length) {
+      const cells = (r: string) => r.replace(/^\||\|$/g, "").split("|").map((s) => s.trim());
+      const [head, ...body] = rows;
+      blocks.push(
+        <table key={key} className="md-table">
+          <thead><tr>{cells(head).map((h, hi) => <th key={key + "-h" + hi}>{renderInline(h, key + "-h" + hi)}</th>)}</tr></thead>
+          <tbody>{body.map((r, ri) => <tr key={key + "-r" + ri}>{cells(r).map((d, di) => <td key={key + "-d" + ri + "-" + di}>{renderInline(d, key + "-d" + ri + "-" + di)}</td>)}</tr>)}</tbody>
+        </table>
+      );
+    }
+    tableBuf = null;
+  };
   const flushList = (key: string) => {
     if (listBuf) {
       blocks.push(<ul key={key}>{listBuf.map((li, i) => <li key={key + "-" + i}>{renderInline(li, key + "-" + i)}</li>)}</ul>);
@@ -58,11 +74,19 @@ export function Markdown({ text }: { text: string }) {
     const li2 = line.match(/^[-*]\s+(.*)/);
     if (li2) { if (!listBuf) listBuf = []; listBuf.push(li2[1]); return; }
     flushList("l" + li);
+    // markdown 表格：| a | b | 连续行，第二行是 |---|---| 分隔
+    if (/^\|.*\|$/.test(line.trim()) && !codeBuf) {
+      if (tableBuf === null) { flushList("l" + li); tableBuf = []; }
+      tableBuf.push(line.trim());
+      return;
+    }
+    if (tableBuf !== null) { flushTable("t" + li); }
     if (line.trim() === "") return;
     blocks.push(<p key={"p" + li}>{renderInline(line, "p" + li)}</p>);
   });
   const pend = codeBuf as string[] | null;
   if (pend !== null) blocks.push(<pre key="pend"><code>{pend.join("\n")}</code></pre>);
   flushList("lend");
+  flushTable("tend");
   return <div className="md">{blocks}</div>;
 }

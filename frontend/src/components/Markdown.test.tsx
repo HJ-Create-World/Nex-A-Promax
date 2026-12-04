@@ -19,4 +19,13 @@ describe("Markdown", () => {
     expect(screen.getByText("Title").tagName).toBe("H2");
     expect(document.querySelectorAll("li").length).toBe(2);
   });
+
+  it("renders markdown tables", () => {
+    const md = "| A | B |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |";
+    render(<Markdown text={md} />);
+    const tbl = document.querySelector("table.md-table");
+    expect(tbl).toBeTruthy();
+    expect(tbl?.querySelectorAll("thead th").length).toBe(2);
+    expect(tbl?.querySelectorAll("tbody tr").length).toBe(2);
+  });
 });
