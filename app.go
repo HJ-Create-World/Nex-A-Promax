@@ -535,6 +535,11 @@ func (a *App) ListMCPServersForTab() []map[string]any {
 	return out
 }
 
+// OnBeforeClose 点 X 不退出，缩到托盘（托盘"退出"才真退）。
+func (a *App) OnBeforeClose(ctx context.Context) bool {
+	runtime.WindowHide(ctx)
+	return true // true = 阻止默认关闭
+}
 func (a *App) shutdown(ctx context.Context) {
 	if a.heartbeat != nil {
 		a.heartbeat.Stop()
