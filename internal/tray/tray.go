@@ -86,7 +86,7 @@ func iconBytes() []byte {
 	buf = append(buf, byte(h*2), 0, 0, 0)
 	buf = append(buf, 1, 0, 32, 0) // planes/bpp
 	buf = append(buf, 0, 0, 0, 0)  // compression BI_RGB
-	for i := 0; i < 4; i++ {
+	for i := 0; i < 5; i++ { // 补齐 BITMAPINFOHEADER 剩余 20 字节（共 40）
 		buf = append(buf, 0, 0, 0, 0)
 	}
 	// XOR：BGRA 从下往上（底部对齐无所谓纯色），用主题蓝 #4A90D9
