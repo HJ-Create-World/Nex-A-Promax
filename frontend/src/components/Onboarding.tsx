@@ -14,16 +14,33 @@ export function Onboarding(props: {
   const [sel, setSel] = useState(props.providers[0]?.id ?? "");
   const [key, setKey] = useState("");
   const [msg, setMsg] = useState("");
+  const [custom, setCustom] = useState(false);
+  const [cname, setCname] = useState("");
+  const [cbase, setCbase] = useState("");
+  const [cmodel, setCmodel] = useState("");
 
   function finish() {
     localStorage.setItem("nexa.onboarded", "1");
     props.onDone();
   }
 
+  let lastCustomId = "";
+  async function nextStep() {
+    if (custom) {
+      try {
+        const id = "custom-" + Date.now();
+        await (App.UpsertProviderForTab as unknown as (c: provider.ProviderConfig) => Promise<void>)({ id, name: cname, wire: "openai-compat", baseUrl: cbase, model: cmodel } as provider.ProviderConfig);
+        setSel(id); lastCustomId = id;
+      } catch (e) { setMsg(String(e)); return; }
+    }
+    setStep(2);
+  }
+
   async function saveKey() {
     try {
-      await (App.SetProviderKeyForTab as unknown as (id: string, k: string) => Promise<void>)(sel, key);
-      await (App.SetDefaultProviderForTab as unknown as (id: string) => Promise<void>)(sel);
+      const target = lastCustomId || sel;
+      await (App.SetProviderKeyForTab as unknown as (id: string, k: string) => Promise<void>)(target, key);
+      await (App.SetDefaultProviderForTab as unknown as (id: string) => Promise<void>)(lastCustomId || sel);
       finish();
     } catch (e) { setMsg(String(e)); }
   }
@@ -44,13 +61,21 @@ export function Onboarding(props: {
         {step === 1 && (
           <>
             <h2>{t("ob.pickProvider")}</h2>
-            <select value={sel} onChange={(e) => setSel(e.target.value)}>
+            <select value={custom ? "__custom__" : sel} onChange={(e) => { const v = e.target.value; if (v === "__custom__") { setCustom(true); } else { setCustom(false); setSel(v); } }}>
               {props.providers.map((p) => (
                 <option key={p.id} value={p.id}>{p.name} ({p.model})</option>
               ))}
+              <option value="__custom__">{t("ob.custom", "Custom provider…")}</option>
             </select>
+            {custom && (
+              <div className="ruleform col-stretch mt8">
+                <input placeholder={t("ob.cnamePh", "name")} value={cname} onChange={(e) => setCname(e.target.value)} />
+                <input placeholder="https://api.example.com/v1" value={cbase} onChange={(e) => setCbase(e.target.value)} />
+                <input placeholder={t("ob.cmodelPh", "model id")} value={cmodel} onChange={(e) => setCmodel(e.target.value)} />
+              </div>
+            )}
             <div className="onboardrow">
-              <button className="btn-allow" disabled={!sel} onClick={() => setStep(2)}>{t("ob.next")}</button>
+              <button className="btn-allow" disabled={!sel || (custom && (!cname.trim() || !cbase.trim() || !cmodel.trim()))} onClick={() => void nextStep()}>{t("ob.next")}</button>
               <button className="ghostbtn" onClick={finish}>{t("ob.skip", "Skip")}</button>
             </div>
           </>
