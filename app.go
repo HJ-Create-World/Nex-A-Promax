@@ -935,7 +935,7 @@ func (a *App) SpreadXlsxWriteForTab(csvText, path string) error {
 // ===== M4 OTA API =====
 
 // CurrentAppVersion 当前版本（发版时更新）
-const CurrentAppVersion = "0.1.0"
+const CurrentAppVersion = "0.2.0"
 
 // OTAClientForTab 构造 OTA 客户端（manifest URL 取环境变量 NEXA_OTA_URL，未设置报错）
 // bridgeFor 每 tab 一个 AGUIBridge（帧带 threadId=tabID，桌面 Wails 与云宿主 SSE 同源广播）

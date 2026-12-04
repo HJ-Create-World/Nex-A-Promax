@@ -22,12 +22,12 @@ describe("AboutPanel", () => {
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
-    mocks.appVersionForTab.mockResolvedValue("0.1.0");
+    mocks.appVersionForTab.mockResolvedValue("0.2.0");
   });
 
   it("renders version badge", async () => {
     render(<AboutPanel />);
-    await waitFor(() => expect(screen.getByText("v0.1.0")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("v0.2.0")).toBeTruthy());
   });
 
   it("latest version message when no manifest", async () => {

@@ -54,7 +54,7 @@ const DICT: Record<string, Record<Lang, string>> = {
   "daily.urlPh": { "en": "https://…/rss.xml", "zh-CN": "https://…/rss.xml" },
   // update/telemetry panel
   "upd.title": { "en": "About / Update", "zh-CN": "关于 / 更新" },
-  "upd.hint": { "en": "Version 0.1.0. OTA manifest via NEXA_OTA_URL (version + SHA256 verified, atomic replace).", "zh-CN": "版本 0.1.0。OTA manifest 经 NEXA_OTA_URL 获取（校验版本 + SHA256，原子替换）。" },
+  "upd.hint": { "en": "OTA manifest via NEXA_OTA_URL (version + SHA256 verified, atomic replace).", "zh-CN": "OTA manifest 经 NEXA_OTA_URL 获取（校验版本 + SHA256，原子替换）。" },
   "upd.new": { "en": "new", "zh-CN": "新版本" },
   "upd.teleTitle": { "en": "Local telemetry", "zh-CN": "本地遥测" },
   "upd.teleHint": { "en": "Counts stay on this machine. Nothing is uploaded.", "zh-CN": "计数只保存在本机，不会上传。" },

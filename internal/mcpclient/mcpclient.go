@@ -64,7 +64,7 @@ func (m *Manager) Start(ctx context.Context, cfg Config) (*Server, error) {
 	s := &Server{Name: cfg.Name, client: cl}
 	initReq := mcp.InitializeRequest{Params: mcp.InitializeParams{
 		ProtocolVersion: mcp.LATEST_PROTOCOL_VERSION,
-		ClientInfo:      mcp.Implementation{Name: "nex-a-promax", Version: "0.1.0"},
+		ClientInfo:      mcp.Implementation{Name: "nex-a-promax", Version: "0.2.0"},
 	}}
 	ctx2, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
