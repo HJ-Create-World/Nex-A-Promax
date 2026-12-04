@@ -12,6 +12,8 @@ export function MemoryPanel() {
   const [msg, setMsg] = useState("");
   const [importPath, setImportPath] = useState("");
   const [revs, setRevs] = useState<memory.Revision[]>([]);
+  const [kw, setKw] = useState("");
+  const [recall, setRecall] = useState<memory.Hit[] | null>(null);
 
   const loadRevs = useCallback(async () => {
     try { setRevs(await App.ListMemoryRevisionsForTab("pending")); }
@@ -39,6 +41,13 @@ export function MemoryPanel() {
       setText(""); setMsg(t("mem.saved"));
       await load(layer);
     } catch (e) { setMsg(String(e)); }
+  }
+
+  async function runRecall() {
+    const words = kw.split(/[ ,]+/).filter(Boolean);
+    if (words.length === 0) { setRecall([]); return; }
+    try { setRecall(await App.RecallMemoryForTab(words, 10)); }
+    catch (e) { setMsg(String(e)); }
   }
 
   async function del(h: memory.Hit) {
@@ -107,6 +116,19 @@ export function MemoryPanel() {
         <input placeholder={t("mem.rememberPh")} value={text} onChange={(e) => setText(e.target.value)} />
         <button onClick={() => void add()}>{t("mem.add")}</button>
       </div>
+      <div className="ruleform">
+        <input placeholder={t("mem.recallPh", "keywords to recall (comma separated)")} value={kw} onChange={(e) => setKw(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") void runRecall(); }} />
+        <button onClick={() => void runRecall()}>{t("mem.recall", "Recall test")}</button>
+      </div>
+      {recall !== null && (
+        <ul className="memlist">
+          {recall.map((h, i) => (
+            <li key={i}><span className="tag">{h.section}</span> {h.text}</li>
+          ))}
+          {recall.length === 0 && <li className="dim">{t("mem.noRecall", "No matching memories")}</li>}
+        </ul>
+      )}
       <div className="ruleform">
         <button className="mini" onClick={() => void exportAll()}>{t("mem.export")}</button>
         <input placeholder={t("mem.importPathPh")} value={importPath} onChange={(e) => setImportPath(e.target.value)} />
