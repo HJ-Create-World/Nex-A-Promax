@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"time"
 )
 
 // SubagentDef 子智能体定义（PRD P0：可从 skills 或 API 注入）
@@ -27,7 +28,7 @@ func (l *Loop) RunSubagent(ctx context.Context, dataDir, parentTabID string, def
 	if task == "" {
 		return nil, fmt.Errorf("subagent task required")
 	}
-	tabID := "sub-" + def.Name
+	tabID := fmt.Sprintf("sub-%s-%d", def.Name, time.Now().UnixNano()) // 每次运行独立会话，防同名历史污染/并发写冲突
 	sess, err := OpenSession(dataDir, tabID)
 	if err != nil {
 		return nil, err

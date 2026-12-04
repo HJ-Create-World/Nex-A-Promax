@@ -26,13 +26,13 @@ func TestRunSubagent(t *testing.T) {
 	dataDir := t.TempDir()
 	res, err := l.RunSubagent(context.Background(), dataDir, "parent", SubagentDef{Name: "researcher", Prompt: "Be concise."}, "summarize x")
 	if err != nil { t.Fatal(err) }
-	if res.TabID != "sub-researcher" { t.Fatalf("tab: %q", res.TabID) }
+	if !strings.HasPrefix(res.TabID, "sub-researcher-") { t.Fatalf("tab: %q", res.TabID) }
 	if len(res.Replies) == 0 || res.Replies[len(res.Replies)-1] != "sub done" {
 		t.Fatalf("replies: %v", res.Replies)
 	}
 
 	// 子会话持久化（可重开查看）
-	sess, err := OpenSession(dataDir, "sub-researcher")
+	sess, err := OpenSession(dataDir, res.TabID)
 	if err != nil { t.Fatal(err) }
 	msgs := sess.Messages()
 	if len(msgs) < 2 { t.Fatalf("msgs: %d", len(msgs)) }
