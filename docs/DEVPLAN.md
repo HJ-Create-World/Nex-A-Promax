@@ -21,7 +21,7 @@
 ## 中期（P1）
 
 5. 触发式增强：F4.5 ASR / 宣传片素材线（待用户触发）
-6. OTA 发布：已完成 ✅ v0.2.0 真发布（Release run 47252422161 绿，assets 三件套 exe/manifest.json/minisig）；repo secret OTA_SIGNING_KEY 已配（网页自动化）；release.yml Sign 步骤修复（3da598f：曾把路径写进文件而非 $env:OTA_SK 内容）
+6. OTA 发布：已完成 ✅ v0.2.0 真发布（Release run 47252422161 绿，assets 三件套 exe/manifest.json/minisig）；repo secret OTA_SIGNING_KEY 已配（网页自动化）；release.yml Sign 步骤修复（3da598f）；OTA token（4672aed NEXA_OTA_TOKEN 私仓场景）+ CurrentAppVersion 0.2.0 同步（1a5c8bf）+ Restart now 按钮（142cdeb）+ README 下载节（e5f41e9）
 7. Pages 部署（受阻：仓库私有——GitHub 要求 Upgrade Enterprise 或转公开才可开 Pages，等用户选择方案；site/index.html + pages.yml 已就绪，workflow_dispatch 触发验证过 fail 原因即私有拦截）
 
 ## 长期 / 观察项（P2）
