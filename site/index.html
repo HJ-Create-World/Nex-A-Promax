@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nex-A-Promax — Go + Wails 桌面 AI Agent 工作台</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #10141c; color: #e6e9ef; display: grid; place-items: center; min-height: 100vh; }
+    .card { max-width: 640px; padding: 48px 40px; border: 1px solid #2a3140; border-radius: 14px; background: #171c26; }
+    h1 { margin: 0 0 8px; font-size: 28px; } h1 .tag { color: #6ea8ff; }
+    p { line-height: 1.7; color: #aab3c5; margin: 10px 0; }
+    .badges { margin: 18px 0; } .badges img { margin-right: 8px; }
+    a.btn { display: inline-block; margin-top: 14px; padding: 10px 18px; background: #2f6fdb; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    code { background: #222a37; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Nex-A<span class="tag">-Promax</span></h1>
+    <p>Go + Wails v2 桌面 AI Agent 工作台（复刻 Nex-A）：Tab 即运行时、openai-compat BYOK、5 库 SQLite 事件溯源、审批拦截器、MCP、向量 RAG、日报、AG-UI 云宿主、OTA 自更新。</p>
+    <div class="badges">
+      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/HJ-Create-World/Nex-A-Promax/ci.yml?branch=main&label=CI" />
+      <img alt="release" src="https://img.shields.io/github/v/release/HJ-Create-World/Nex-A-Promax" />
+    </div>
+    <p>下载最新版：<a class="btn" href="https://github.com/HJ-Create-World/Nex-A-Promax/releases/latest">GitHub Releases</a></p>
+    <p>BYOK 模式 — 密钥走系统 keyring，本地事件溯源，无云端依赖。</p>
+  </div>
+</body>
+</html>
