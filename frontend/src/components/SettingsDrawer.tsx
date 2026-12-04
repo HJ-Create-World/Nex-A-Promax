@@ -13,8 +13,11 @@ import { TranslatePanel } from "./TranslatePanel";
 import { UpdatePanel, TelemetrySection } from "./UpdatePanel";
 import { provider } from "../../wailsjs/go/models";
 import { useI18n } from "../i18n";
-import { useTheme } from "../theme";
+import { useTheme, applyThemePack } from "../theme";
 import { ArchivePanel } from "./ArchivePanel";
+import { ThemePackSection } from "./ThemePackSection";
+import { useEffect } from "react";
+import type { ThemePack } from "../theme";
 import { PageBoundary } from "./PageBoundary";
 
 const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Translate", "Archive", "About"] as const;
@@ -30,6 +33,14 @@ export function SettingsDrawer(props: {
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   const [tab, setTab] = useState<Tab>("Providers");
+
+  // 恢复上次应用的主题包
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("nexa.themepack");
+      if (raw) applyThemePackSafe(JSON.parse(raw));
+    } catch { /* 忽略坏包 */ }
+  }, []);
 
   return (
     <PageBoundary>
@@ -67,13 +78,23 @@ export function SettingsDrawer(props: {
       {tab === "Translate" && <PageBoundary><TranslatePanel /></PageBoundary>}
       {tab === "Archive" && <PageBoundary><ArchivePanel /></PageBoundary>}
       {tab === "About" && (
-        <PageBoundary>
-          <UpdatePanel />
-          <TelemetrySection />
-        </PageBoundary>
+        <>
+          <PageBoundary>
+            <UpdatePanel />
+            <TelemetrySection />
+          </PageBoundary>
+          <PageBoundary>
+            <AboutPanel />
+          </PageBoundary>
+          <PageBoundary>
+            <ThemePackSection />
+          </PageBoundary>
+        </>
       )}
-      {tab === "About" && <PageBoundary><AboutPanel /></PageBoundary>}
     </div>
     </PageBoundary>
   );
+}
+function applyThemePackSafe(pack: ThemePack) {
+  try { applyThemePack(pack); } catch { /* bad vars */ }
 }
