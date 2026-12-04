@@ -55,6 +55,26 @@ go test ./...    # 后端测试
 | `NEXA_FEISHU_ALLOW` | 飞书会话白名单（逗号分隔 chat_id；空=全部拒绝，`*`=放行） |
 | `NEXA_TELEMETRY=1` | 本地遥测计数（telemetry.json，纯本地不上报） |
 
+## OTA 发布指南
+
+签名密钥一次性生成（私钥不入库，放 `build/ota-drill/` 或更安全的位置）：
+
+```powershell
+go run ./cmd/otatool keygen -out build/ota-drill
+```
+
+一键发布（build → sha256 → manifest → minisign 签名 → verify → GitHub Release）：
+
+```powershell
+./scripts/release.ps1 -Version 0.1.1          # 真发布
+./scripts/release.ps1 -Version 0.1.1 -DryRun # 只演练不上传
+```
+
+客户端检查更新：About 面板 Check for updates（需 `NEXA_OTA_URL` 指向 manifest 地址）；
+强制签名校验设 `NEXA_OTA_REQUIRE_SIG=1` + `NEXA_OTA_PUBKEY=<minisign 公钥>`。
+
+发布后把公钥指纹写进 README 或发行说明，供用户核对渠道。
+
 ## 架构文档
 
 - 决策记录：docs/adr/（技术栈 / wire 基座 / 5 库 / RAG / 环境开关）

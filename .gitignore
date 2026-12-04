@@ -40,3 +40,7 @@ internal/agent/master.key
 
 # OTA 演练产物（含演练私钥，不入库）
 build/ota-drill/
+
+# 测试/构建产物（本地 E2E 与批次输出）
+*-out.txt
+build/release/
