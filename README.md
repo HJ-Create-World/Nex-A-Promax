@@ -56,6 +56,7 @@ go test ./...    # 后端测试
 | `NEXA_CLOUD_ADDR=:8090` | 启动 AG-UI SSE 云宿主（GET /api/events、POST /api/turn、GET /api/health） |
 | `NEXA_FEISHU_APP_ID` / `NEXA_FEISHU_SECRET` / `NEXA_FEISHU_ADDR=:8091` | 启动飞书 Bot 事件回调（/callback），消息转发 agent loop |
 | `NEXA_OTA_URL` | OTA 更新清单地址（版本比较 + SHA256 校验 + minisign 签名门 NEXA_OTA_PUBKEY/REQUIRE_SIG） |
+| `NEXA_OTA_TOKEN` | OTA 可选 Bearer 令牌（私有仓库 release asset 场景） |
 | `NEXA_FEISHU_ALLOW` | 飞书会话白名单（逗号分隔 chat_id；空=全部拒绝，`*`=放行） |
 | `NEXA_TELEMETRY=1` | 本地遥测计数（telemetry.json，纯本地不上报） |
 
