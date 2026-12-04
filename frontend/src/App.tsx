@@ -243,14 +243,14 @@ const [showSearch, setShowSearch] = useState(false);
       setHasKey(hk);
       const d = await App.DefaultProviderForTab();
       setDefaultId(d.id);
-      // F6.5 onboarding：首次启动且无任何 key 时弹出
-      if (!localStorage.getItem("nexa.onboarded") && !Object.values(hk).some(Boolean)) {
+      // F6.5 onboarding：首次启动且无任何 key 时弹出（登录后才评估，避免盖在登录门上）
+      if (auth !== null && !localStorage.getItem("nexa.onboarded") && !Object.values(hk).some(Boolean)) {
         setShowOnboard(true);
       }
     } catch (e) { setErr(String(e)); }
-  }, [refresh]);
+  }, [refresh, auth]);
 
-  useEffect(() => { void init(); }, [init]);
+  useEffect(() => { void init(); }, [init, auth]);
 
   async function submit() {
     if (!input.trim() || busy || !activeId) return;
