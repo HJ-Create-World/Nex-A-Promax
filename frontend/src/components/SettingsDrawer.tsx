@@ -7,6 +7,7 @@ import { MCPServersPanel } from "./MCPServersPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { AboutPanel } from "./AboutPanel";
+import { AccountPanel } from "./AccountPanel";
 import { DailyPanel } from "./DailyPanel";
 import { SpreadPanel } from "./SpreadPanel";
 import { TranslatePanel } from "./TranslatePanel";
@@ -20,13 +21,14 @@ import { useEffect } from "react";
 import type { ThemePack } from "../theme";
 import { PageBoundary } from "./PageBoundary";
 
-const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Translate", "Archive", "About"] as const;
+const TABS = ["Providers", "Approvals", "Memory", "Skills", "MCP", "Usage", "Knowledge", "Daily", "BOM", "Translate", "Archive", "Account", "About"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsDrawer(props: {
   providers: provider.ProviderConfig[];
   hasKey: Record<string, boolean>;
   defaultId: string;
+  authRole: string;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -77,6 +79,7 @@ export function SettingsDrawer(props: {
       {tab === "BOM" && <PageBoundary><SpreadPanel /></PageBoundary>}
       {tab === "Translate" && <PageBoundary><TranslatePanel /></PageBoundary>}
       {tab === "Archive" && <PageBoundary><ArchivePanel /></PageBoundary>}
+      {tab === "Account" && <PageBoundary><AccountPanel role={props.authRole} /></PageBoundary>}
       {tab === "About" && (
         <>
           <PageBoundary>

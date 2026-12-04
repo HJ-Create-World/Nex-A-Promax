@@ -495,3 +495,7 @@ select:focus, textarea:focus { border-color: var(--action); outline: none; }
 .login-err { color: #e5636f; font-size: 12px; margin: 4px 0 0; }
 .login-card .btn-allow { margin-top: 12px; }
 .userchip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg-dim); padding: 0 8px; }
+
+.accttable { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.accttable th { text-align: left; color: var(--fg-faint); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.accttable td { padding: 6px 8px; border-bottom: 1px solid var(--border); color: var(--fg-dim); }

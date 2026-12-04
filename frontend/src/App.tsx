@@ -494,6 +494,7 @@ const [showSearch, setShowSearch] = useState(false);
           providers={providers}
           hasKey={hasKey}
           defaultId={defaultId}
+          authRole={auth?.role ?? ""}
           onClose={() => setShowSettings(false)}
           onChanged={() => void refreshProviderState()}
         />
