@@ -16,7 +16,8 @@ import { SpreadPanel } from "./components/SpreadPanel";
 import { TranslatePanel } from "./components/TranslatePanel";
 import { KnowledgePanel } from "./components/KnowledgePanel";
 import { DailyPanel } from "./components/DailyPanel";
-import { Icon } from "./components/Icon";
+import { Icon } from "./components/Icon"
+import { LoginGate } from "./components/LoginGate";
 import type { IconName } from "./components/Icon";
 import { PageBoundary } from "./components/PageBoundary";
 
@@ -44,6 +45,7 @@ export default function AppRoot() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [auth, setAuth] = useState<{ user: string; role: string } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showOnboard, setShowOnboard] = useState(false);
   const [tabUsage, setTabUsage] = useState<Record<string, { in: number; out: number }>>({});
@@ -295,6 +297,9 @@ const [showSearch, setShowSearch] = useState(false);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages.length, activeView?.streaming]);
 
+  if (auth === null) {
+    return <LoginGate onAuthed={(user, role) => setAuth({ user, role })} />;
+  }
   return (
     <div className="app">
       <aside className="sidebar">
@@ -322,6 +327,7 @@ const [showSearch, setShowSearch] = useState(false);
           </div>
         </nav>
         <div className="sidebarfoot">
+          {auth && <span className="userchip" title={auth.role}><Icon name="user" size={13} /> {auth.user}</span>}
           <button className="navfoot" title="Ctrl+," aria-label="settings" onClick={() => setShowSettings((s) => !s)}><Icon name="gear" /></button>
           <button className="navfoot" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>
           <button className="navfoot" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中" : "EN"}</button>

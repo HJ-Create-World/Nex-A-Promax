@@ -26,6 +26,7 @@ import (
 	"github.com/hj/nex-a-promax/internal/spread"
 	"github.com/hj/nex-a-promax/internal/telemetry"
 	"github.com/hj/nex-a-promax/internal/translate"
+	"github.com/hj/nex-a-promax/internal/account"
 	"github.com/hj/nex-a-promax/internal/approval"
 	"github.com/hj/nex-a-promax/internal/mcpclient"
 	"github.com/hj/nex-a-promax/internal/memory"
@@ -60,6 +61,8 @@ type App struct {
 	aguiReg     *agui.Registry
 	cloudSrv    *http.Server
 	feishuSrv   *http.Server
+	accounts    *account.Store
+	acctUser    string // 当前登录用户名（空=未登录/未启用）
 	daily       *daily.ReportStore
 	dailySrc    *daily.SourceFile
 	dailyEng    *daily.Engine
@@ -241,6 +244,7 @@ func (a *App) startup(ctx context.Context) {
 			a.man.Catalog = st // F1.1: 关闭 Tab 归档到 catalog
 		}
 		a.kb = kb.NewStore(st.Catalog)
+		a.accounts = account.NewStore(a.dataDir)
 		a.tele = telemetry.NewCounter(filepath.Join(a.dataDir, "telemetry.json"))
 		a.loop.Telemetry = a.tele
 		if os.Getenv("NEXA_TELEMETRY") == "1" {
@@ -972,6 +976,73 @@ func (a *App) otaClient() (*ota.Client, error) {
 }
 
 // CheckUpdateForTab 检查更新；返回 nil 表示已是最新
+// ===== 本地账号体系（注册/登录/权限管控；首个注册用户为管理员）=====
+
+// AccountStatusForTab 账号体系状态：initialized（已有账号）/ loggedIn / user / role。
+func (a *App) AccountStatusForTab() map[string]any {
+	n := 0
+	if a.accounts != nil {
+		if c, err := a.accounts.Count(); err == nil { n = c }
+	}
+	role := ""
+	if a.acctUser != "" {
+		if us, err := a.accounts.List(); err == nil {
+			for _, u := range us {
+				if u.Name == a.acctUser { role = u.Role; break }
+			}
+		}
+	}
+	return map[string]any{
+		"initialized": n > 0,
+		"loggedIn":    a.acctUser != "",
+		"user":        a.acctUser,
+		"role":        role,
+	}
+}
+
+// AccountRegisterForTab 注册新账号。首个用户自动 admin。
+func (a *App) AccountRegisterForTab(name, displayName, password string) (map[string]any, error) {
+	if a.accounts == nil { return nil, errors.New("account store not ready") }
+	u, err := a.accounts.Register(name, displayName, password)
+	if err != nil { return nil, err }
+	a.acctUser = u.Name // 注册即登录
+	return map[string]any{"id": u.ID, "name": u.Name, "displayName": u.DisplayName, "role": u.Role}, nil
+}
+
+// AccountLoginForTab 登录。
+func (a *App) AccountLoginForTab(name, password string) (map[string]any, error) {
+	if a.accounts == nil { return nil, errors.New("account store not ready") }
+	u, err := a.accounts.Login(name, password)
+	if err != nil { return nil, err }
+	a.acctUser = u.Name
+	return map[string]any{"id": u.ID, "name": u.Name, "displayName": u.DisplayName, "role": u.Role}, nil
+}
+
+// AccountLogoutForTab 登出。
+func (a *App) AccountLogoutForTab() { a.acctUser = "" }
+
+// AccountListForTab 账号清单（脱敏）。
+func (a *App) AccountListForTab() ([]account.User, error) {
+	if a.accounts == nil { return []account.User{}, nil }
+	us, err := a.accounts.List()
+	if err != nil { return []account.User{}, nil }
+	return us, nil
+}
+
+// AccountSetDisabledForTab 启停账号（管理员操作；Go 侧校验操作者必须是 admin）。
+func (a *App) AccountSetDisabledForTab(id string, disabled bool) error {
+	if a.accounts == nil { return errors.New("account store not ready") }
+	// 安全红线：高危绑定 Go 侧强制校验操作者角色
+	role := ""
+	if us, err := a.accounts.List(); err == nil {
+		for _, u := range us {
+			if u.Name == a.acctUser { role = u.Role; break }
+		}
+	}
+	if role != "admin" { return errors.New("admin role required") }
+	return a.accounts.SetDisabled(id, disabled)
+}
+
 // AppVersionForTab 当前应用版本（About 面板显示 + OTA 对账）
 func (a *App) AppVersionForTab() string {
 	return CurrentAppVersion

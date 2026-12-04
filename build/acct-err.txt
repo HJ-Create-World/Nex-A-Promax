@@ -1,0 +1,9 @@
+﻿go : # github.com/hj/nex-a-promax/internal/account
+所在位置 行:1 字符: 309
++ ... oftware\go\bin;' + $env:PATH; go vet ./internal/account/ 2>&1 | Out-F ...
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (# github.com/hj...nternal/account:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+# [github.com/hj/nex-a-promax/internal/account]
+vet.exe: internal\account\account.go:6:2: "fmt" imported and not used
