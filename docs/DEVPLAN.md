@@ -13,7 +13,7 @@
 
 ## 进行中 / 短期（P0）
 
-1. 真 API 端到端验证（等用户 key 或指定渠道）：mockapi 换真渠道，跑通 Send→审批→工具→SSE 渲染全链路
+1. 真 API 端到端验证（等用户 key 或指定渠道）：mockapi 换真渠道，跑通 Send→审批→工具→SSE 渲染全链路；mock 通道回归 ✅（2026-12-04：NEXA_E2E_BASEURL + 云宿主 18099，HEALTH ok / TURN started / 会话 2 行 mock-reply-ok / mac: HMAC 行签名完整；accounts.json 未初始化时 agent 照常工作——登录门仅 UI 层）
 2. CI 绿守恒：每次 push 后确认 Actions success
 3. go 侧测试深化：已覆盖 approval 优先级/tool 边界/kb 召回/agui 死锁修复/provider wire/secure HMAC/memory Recall 七包（af8568a…3b8698b），后续按需继续
 4. 细节风格持续收口：按钮/inline style/i18n/面板壳/表单输入/全局 select+textarea/间距 七线闭环（1a88236/b66a116/f806fd2/68adcc9/1b6e2fe/9853980），新组件复用 token + 统一钮高（28 描边 / 30 主操作）
@@ -32,7 +32,7 @@
 
 ## 质量门（每轮迭代必过）
 
-- go test ./... 全绿（当前 22 包）
-- pnpm --dir frontend test 全绿（当前 97 tests / 22 files）
+- go test ./... 全绿（当前 25 包）
+- pnpm --dir frontend test 全绿（当前 107 tests / 24 files）
 - wails build 成功 + exe 可启动
 - 涉及新绑定的改动：wails build 后再 pnpm build，wailsjs 一并提交
