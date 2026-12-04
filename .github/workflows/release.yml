@@ -50,7 +50,8 @@ jobs:
           $m = @{ version = $ver; url = $url; sha256 = '${{ steps.hash.outputs.sha }}'; notes = "Nex-A-Promax ${{ github.ref_name }}" } | ConvertTo-Json
           $m | Out-File -Encoding ascii manifest.json
           $sk = Join-Path $env:RUNNER_TEMP release.sk
-          $sk | Out-File -Encoding ascii $sk
+          $env:OTA_SK | Out-File -Encoding ascii -NoNewline $sk
+          "" >> $sk
           go run ./cmd/otatool sign $sk manifest.json
 
       - name: Upload release assets
