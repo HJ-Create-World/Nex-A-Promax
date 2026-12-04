@@ -1029,6 +1029,50 @@ func (a *App) AccountListForTab() ([]account.User, error) {
 	return us, nil
 }
 
+// callerRole 当前登录用户角色（内部辅助）。
+func (a *App) callerRole() string {
+	if a.acctUser == "" || a.accounts == nil { return "" }
+	if us, err := a.accounts.List(); err == nil {
+		for _, u := range us {
+			if u.Name == a.acctUser { return u.Role }
+		}
+	}
+	return ""
+}
+
+// AccountChangePasswordForTab 自助改密（当前登录用户）。
+func (a *App) AccountChangePasswordForTab(oldPw, newPw string) error {
+	if a.accounts == nil { return errors.New("account store not ready") }
+	if a.acctUser == "" { return errors.New("not signed in") }
+	// 找到当前用户 ID
+	if us, err := a.accounts.List(); err == nil {
+		for _, u := range us {
+			if u.Name == a.acctUser { return a.accounts.ChangePassword(u.ID, oldPw, newPw) }
+		}
+	}
+	return errors.New("user not found")
+}
+
+// AccountResetPasswordForTab 管理员重置任意账号密码。
+func (a *App) AccountResetPasswordForTab(id, newPw string) error {
+	if a.accounts == nil { return errors.New("account store not ready") }
+	if a.callerRole() != "admin" { return errors.New("admin role required") }
+	return a.accounts.ResetPassword(id, newPw)
+}
+
+// AccountDeleteForTab 管理员删除账号（不能删自己，保证至少一个 admin 存活）。
+func (a *App) AccountDeleteForTab(id string) error {
+	if a.accounts == nil { return errors.New("account store not ready") }
+	if a.callerRole() != "admin" { return errors.New("admin role required") }
+	// 不能删自己
+	if us, err := a.accounts.List(); err == nil {
+		for _, u := range us {
+			if u.ID == id && u.Name == a.acctUser { return errors.New("cannot delete yourself") }
+		}
+	}
+	return a.accounts.Delete(id)
+}
+
 // AccountSetDisabledForTab 启停账号（管理员操作；Go 侧校验操作者必须是 admin）。
 func (a *App) AccountSetDisabledForTab(id string, disabled bool) error {
 	if a.accounts == nil { return errors.New("account store not ready") }

@@ -29,6 +29,7 @@ export function SettingsDrawer(props: {
   hasKey: Record<string, boolean>;
   defaultId: string;
   authRole: string;
+  authUser: string;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -79,7 +80,7 @@ export function SettingsDrawer(props: {
       {tab === "BOM" && <PageBoundary><SpreadPanel /></PageBoundary>}
       {tab === "Translate" && <PageBoundary><TranslatePanel /></PageBoundary>}
       {tab === "Archive" && <PageBoundary><ArchivePanel /></PageBoundary>}
-      {tab === "Account" && <PageBoundary><AccountPanel role={props.authRole} /></PageBoundary>}
+      {tab === "Account" && <PageBoundary><AccountPanel role={props.authRole} selfName={props.authUser} /></PageBoundary>}
       {tab === "About" && (
         <>
           <PageBoundary>

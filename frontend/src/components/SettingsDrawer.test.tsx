@@ -10,7 +10,7 @@ import { SettingsDrawer } from "./SettingsDrawer";
 function drawer() {
   return (
     <I18nProvider><ThemeProvider>
-      <SettingsDrawer providers={[]} hasKey={{}} defaultId="" authRole="admin" onClose={() => {}} onChanged={() => {}} />
+      <SettingsDrawer providers={[]} hasKey={{}} defaultId="" authRole="admin" authUser="admin" onClose={() => {}} onChanged={() => {}} />
     </ThemeProvider></I18nProvider>
   );
 }

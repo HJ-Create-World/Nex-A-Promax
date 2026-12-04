@@ -16,6 +16,10 @@ import {skills} from '../models';
 import {main} from '../models';
 import {telemetry} from '../models';
 
+export function AccountChangePasswordForTab(arg1:string,arg2:string):Promise<void>;
+
+export function AccountDeleteForTab(arg1:string):Promise<void>;
+
 export function AccountListForTab():Promise<Array<account.User>>;
 
 export function AccountLoginForTab(arg1:string,arg2:string):Promise<Record<string, any>>;
@@ -23,6 +27,8 @@ export function AccountLoginForTab(arg1:string,arg2:string):Promise<Record<strin
 export function AccountLogoutForTab():Promise<void>;
 
 export function AccountRegisterForTab(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
+
+export function AccountResetPasswordForTab(arg1:string,arg2:string):Promise<void>;
 
 export function AccountSetDisabledForTab(arg1:string,arg2:boolean):Promise<void>;
 

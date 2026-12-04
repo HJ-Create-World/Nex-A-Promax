@@ -106,3 +106,60 @@ func (s *Store) SetDisabled(id string, disabled bool) error {
 	}
 	return ErrUserNotFound
 }
+
+// ChangePassword 用户自助改密：校验旧密码 → 新 salt+hash。
+func (s *Store) ChangePassword(id, oldPw, newPw string) error {
+	if len(newPw) < 6 { return ErrWeakPassword }
+	s.mu.Lock(); defer s.mu.Unlock()
+	users, err := s.load()
+	if err != nil { return err }
+	for i := range users {
+		if users[i].ID == id {
+			if users[i].Disabled { return ErrDisabled }
+			hash, err := hashPassword(oldPw, users[i].Salt)
+			if err != nil { return err }
+			if hash != users[i].Hash { return ErrBadCredentials }
+			salt, err := newSalt()
+			if err != nil { return err }
+			newHash, err := hashPassword(newPw, salt)
+			if err != nil { return err }
+			users[i].Salt, users[i].Hash = salt, newHash
+			return s.save(users)
+		}
+	}
+	return ErrUserNotFound
+}
+
+// ResetPassword 管理员重置任意账号密码（不需要旧密码）。
+func (s *Store) ResetPassword(id, newPw string) error {
+	if len(newPw) < 6 { return ErrWeakPassword }
+	s.mu.Lock(); defer s.mu.Unlock()
+	users, err := s.load()
+	if err != nil { return err }
+	for i := range users {
+		if users[i].ID == id {
+			salt, err := newSalt()
+			if err != nil { return err }
+			newHash, err := hashPassword(newPw, salt)
+			if err != nil { return err }
+			users[i].Salt, users[i].Hash = salt, newHash
+			return s.save(users)
+		}
+	}
+	return ErrUserNotFound
+}
+
+// Delete 删除账号（管理员操作；不能删除自己/最后一个 admin——由调用方校验 ID 归属）。
+func (s *Store) Delete(id string) error {
+	s.mu.Lock(); defer s.mu.Unlock()
+	users, err := s.load()
+	if err != nil { return err }
+	for i := range users {
+		if users[i].ID == id {
+			users = append(users[:i], users[i+1:]...)
+			return s.save(users)
+		}
+	}
+	return ErrUserNotFound
+}
+

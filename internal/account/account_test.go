@@ -87,3 +87,33 @@ func TestPersistence(t *testing.T) {
 	if _, err := s2.Login("alice", "secret123"); err != nil { t.Fatal(err) }
 	if _, err := os.Stat(filepath.Join(dir, "accounts.json")); err != nil { t.Fatal(err) }
 }
+
+func TestChangePassword(t *testing.T) {
+	s := newTestStore(t)
+	u, _ := s.Register("alice", "", "secret123")
+	if err := s.ChangePassword(u.ID, "wrongpw", "newpass456"); !errors.Is(err, ErrBadCredentials) { t.Fatal(err) }
+	if err := s.ChangePassword(u.ID, "secret123", "123"); !errors.Is(err, ErrWeakPassword) { t.Fatal(err) }
+	if err := s.ChangePassword(u.ID, "secret123", "newpass456"); err != nil { t.Fatal(err) }
+	if _, err := s.Login("alice", "newpass456"); err != nil { t.Fatal(err) }
+	if _, err := s.Login("alice", "secret123"); !errors.Is(err, ErrBadCredentials) { t.Fatal(err) }
+}
+
+func TestResetPassword(t *testing.T) {
+	s := newTestStore(t)
+	u, _ := s.Register("alice", "", "secret123")
+	if err := s.ResetPassword(u.ID, "resetpass1"); err != nil { t.Fatal(err) }
+	if _, err := s.Login("alice", "resetpass1"); err != nil { t.Fatal(err) }
+	if err := s.ResetPassword("ghost", "resetpass1"); !errors.Is(err, ErrUserNotFound) { t.Fatal(err) }
+}
+
+func TestDeleteAccount(t *testing.T) {
+	s := newTestStore(t)
+	u, _ := s.Register("alice", "", "secret123")
+	if _, err := s.Register("bob", "", "secret456"); err != nil { t.Fatal(err) }
+	if err := s.Delete(u.ID); err != nil { t.Fatal(err) }
+	if _, err := s.Login("alice", "secret123"); !errors.Is(err, ErrBadCredentials) { t.Fatal(err) }
+	n, _ := s.Count()
+	if n != 1 { t.Fatalf("count=%d want 1", n) }
+	if err := s.Delete(u.ID); !errors.Is(err, ErrUserNotFound) { t.Fatal(err) }
+}
+

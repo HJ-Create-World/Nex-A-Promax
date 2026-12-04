@@ -499,3 +499,11 @@ select:focus, textarea:focus { border-color: var(--action); outline: none; }
 .accttable { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
 .accttable th { text-align: left; color: var(--fg-faint); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .accttable td { padding: 6px 8px; border-bottom: 1px solid var(--border); color: var(--fg-dim); }
+
+.acctreset { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.acctreset input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--fg); font-size: 12px; width: 200px; outline: none; }
+.acctreset input:focus { border-color: var(--action); }
+.acctops { display: flex; gap: 4px; flex-wrap: wrap; }
+.acctops .ghostbtn.danger { color: #e5636f; }
+.acctops .ghostbtn.danger:hover { background: rgba(229, 99, 111, 0.12); }
+.panel h3 { font-size: 13px; margin: 16px 0 4px; }
