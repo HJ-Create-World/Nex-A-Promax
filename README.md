@@ -45,6 +45,10 @@ go test ./...    # 后端测试
 4. **MCP** — 启动 stdio MCP 服务器，工具自动并入 agent loop
 5. **Usage** — 查看按日按模型的本地用量统计
 
+## 下载
+
+最新版 v0.2.0：[Releases](https://github.com/HJ-Create-World/Nex-A-Promax/releases/latest)（nex-a-promax.exe + manifest.json + minisig 签名；CI tag 触发自动构建并签名上传）。应用内 OTA：Settings → About → Check update（NEXA_OTA_URL 指向 manifest.json）。
+
 ## 环境开关（可选服务）
 
 | 变量 | 作用 |
