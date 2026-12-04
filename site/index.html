@@ -1,30 +1,57 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nex-A-Promax — Go + Wails 桌面 AI Agent 工作台</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nex-A-Promax — 本地优先的 AI Agent 桌面工作台</title>
   <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #10141c; color: #e6e9ef; display: grid; place-items: center; min-height: 100vh; }
-    .card { max-width: 640px; padding: 48px 40px; border: 1px solid #2a3140; border-radius: 14px; background: #171c26; }
-    h1 { margin: 0 0 8px; font-size: 28px; } h1 .tag { color: #6ea8ff; }
-    p { line-height: 1.7; color: #aab3c5; margin: 10px 0; }
-    .badges { margin: 18px 0; } .badges img { margin-right: 8px; }
-    a.btn { display: inline-block; margin-top: 14px; padding: 10px 18px; background: #2f6fdb; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; }
-    code { background: #222a37; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    :root { --bg:#0f1115; --bg2:#171a21; --fg:#e8eaed; --dim:#9aa0a6; --accent:#4c8dff; }
+    body { background:var(--bg); color:var(--fg); font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif; margin:0; line-height:1.6; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+    h1 { font-size: 2rem; margin: 0 0 4px; } .tag { color: var(--accent); }
+    h2 { margin-top: 2.2em; border-bottom: 1px solid #2a2f3a; padding-bottom: 6px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #2a2f3a; padding: 8px 12px; text-align: left; }
+    th { background: var(--bg2); }
+    a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+    code { background: var(--bg2); padding: 2px 6px; border-radius: 4px; font-size: .92em; }
+    .dim { color: var(--dim); }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>Nex-A<span class="tag">-Promax</span></h1>
-    <p>Go + Wails v2 桌面 AI Agent 工作台（复刻 Nex-A）：Tab 即运行时、openai-compat BYOK、5 库 SQLite 事件溯源、审批拦截器、MCP、向量 RAG、日报、AG-UI 云宿主、OTA 自更新。</p>
-    <div class="badges">
-      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/HJ-Create-World/Nex-A-Promax/ci.yml?branch=main&label=CI" />
-      <img alt="release" src="https://img.shields.io/github/v/release/HJ-Create-World/Nex-A-Promax" />
-    </div>
-    <p>下载最新版：<a class="btn" href="https://github.com/HJ-Create-World/Nex-A-Promax/releases/latest">GitHub Releases</a></p>
-    <p>BYOK 模式 — 密钥走系统 keyring，本地事件溯源，无云端依赖。</p>
-  </div>
-</body>
+<body><div class="wrap">
+  <h1>Nex-A-Promax <span class="tag">/promax/</span></h1>
+  <p class="dim">开源增强版 Nex-A — 本地优先、BYOK、协议开放的 AI Agent 桌面工作台（Go + Wails v2 单 exe）。</p>
+  <h2>亮点</h2>
+  <ul>
+    <li><strong>平台层 100% 对齐</strong>：多 Tab 会话 / agent loop / MCP / 工具审批 / 技能 / Hooks / 记忆 / 心跳 / rewind / 用量统计</li>
+    <li><strong>安全加固</strong>：会话 HMAC 行签名、密钥 DPAPI+keyring、工具沙箱、高危绑定 Go 侧强制校验</li>
+    <li><strong>超越点</strong>：本地向量 RAG（sqlite-vec KNN + 【知识N】引用溯源）、AG-UI SSE 云宿主、日报引擎、BOM diff、make_pptx、本地遥测</li>
+    <li><strong>双部署</strong>：本地单 exe 与云宿主/飞书 Bot 共用同一 runtime（AG-UI 契约）</li>
+  </ul>
+  <h2>里程碑</h2>
+  <table>
+    <tr><th>里程碑</th><th>交付</th></tr>
+    <tr><td>M0</td><td>Tab 会话核心 + agent loop（16 轮 tool-use）+ BYOK 对话 + 会话落盘</td></tr>
+    <tr><td>M1</td><td>内置工具 + 沙箱 + 审批拦截器（hook 点×作用域×裁决）+ rewind + 分层记忆</td></tr>
+    <tr><td>M2</td><td>MCP 客户端 + skills + hooks 四点 + 用量落库面板 + AG-UI 事件流</td></tr>
+    <tr><td>M3</td><td>知识库 RAG（sqlite-vec）+ 日报引擎 + BOM diff + 翻译 + make_pptx</td></tr>
+    <tr><td>M4</td><td>OTA 自更新（minisign 签名门）+ AG-UI SSE 云宿主 + 飞书 Bot</td></tr>
+    <tr><td>增强</td><td>effort 五档 / planner / 子智能体 / 托盘 / 本地遥测 / i18n / 主题切换 / 深浅色</td></tr>
+  </table>
+  <h2>下载</h2>
+  <p>最新版 <strong>v0.2.0</strong>：<a href="https://github.com/HJ-Create-World/Nex-A-Promax/releases/latest">GitHub Releases</a>（nex-a-promax.exe + manifest.json + minisig 签名，CI tag 触发自动构建并签名上传）。应用内更新：Settings → About → Check update。</p>
+  <h2>快速开始</h2>
+  <pre><code>wails dev        # 桌面开发模式
+wails build      # 构建单 exe（build/bin/nex-a-promax.exe）
+go test ./...    # 后端测试</code></pre>
+  <h2>决策记录（ADR）</h2>
+  <ul>
+    <li>ADR-0001 技术栈：Go + Wails v2</li>
+    <li>ADR-0003 4 库 SQLite 事件溯源</li>
+    <li>ADR-0004 RAG：sqlite-vec</li>
+    <li>ADR-0005 M4 环境开关（云宿主/飞书/OTA）</li>
+    <li>ADR-0006 数据库加密范围</li>
+  </ul>
+  <p class="dim">源码与完整文档见 GitHub 仓库。</p>
+</div></body>
 </html>
