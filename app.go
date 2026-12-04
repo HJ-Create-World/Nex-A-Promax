@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os/exec"
 	"net/http"
 	"context"
 	"sync"
@@ -1010,6 +1011,15 @@ func (a *App) ApplyUpdateForTab(m *ota.Manifest) (string, error) {
 		return "", err
 	}
 	return "update applied, restart to take effect", nil
+}
+
+// RestartForTab 退出进程（OTA 应用后由用户/前端触发重启；配合 cmd start 拉起新实例）。
+func (a *App) RestartForTab() {
+	exe, err := os.Executable()
+	if err == nil {
+		_ = exec.Command("cmd", "/c", "start", "", exe).Start()
+	}
+	os.Exit(0)
 }
 
 // ===== M4 打磨：子智能体 API =====

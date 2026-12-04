@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   telemetrySetEnabledForTab: vi.fn(),
   telemetryResetForTab: vi.fn(),
   telemetryExportForTab: vi.fn(),
+  restartForTab: vi.fn(),
 }));
 
 vi.mock("../../wailsjs/go/main/App", () => ({
@@ -18,6 +19,7 @@ vi.mock("../../wailsjs/go/main/App", () => ({
   TelemetrySetEnabledForTab: mocks.telemetrySetEnabledForTab,
   TelemetryResetForTab: mocks.telemetryResetForTab,
   TelemetryExportForTab: mocks.telemetryExportForTab,
+  RestartForTab: mocks.restartForTab,
 }));
 
 vi.mock("../i18n", () => ({
@@ -47,6 +49,8 @@ describe("UpdatePanel", () => {
     fireEvent.click(screen.getByText("Download & apply"));
     await waitFor(() => expect(mocks.applyUpdateForTab).toHaveBeenCalledWith({ version: "0.2.0", url: "http://x/e.exe", sha256: "abc", notes: "fix stuff" }));
     expect(screen.getByText(/Update applied: ok/)).toBeTruthy();
+    fireEvent.click(screen.getByText("upd.restart"));
+    expect(mocks.restartForTab).toHaveBeenCalledTimes(1);
   });
 
   it("check failure surfaces message", async () => {

@@ -13,6 +13,7 @@ export function UpdatePanel() {
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [msg, setMsg] = useState("");
   const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(false);
 
   async function check() {
     setChecking(true);
@@ -31,6 +32,7 @@ export function UpdatePanel() {
     setApplying(true);
     try {
       const out = await App.ApplyUpdateForTab(manifest);
+      setApplied(true);
       setMsg("Update applied: " + out + " — restart to take effect.");
     } catch (e) { setMsg(String(e)); }
     setApplying(false);
@@ -51,6 +53,11 @@ export function UpdatePanel() {
               {applying ? "Downloading…" : "Download & apply"}
             </button>
           </div>
+        )}
+        {applied && (
+          <button className="mini" onClick={() => void App.RestartForTab()}>
+            {t("upd.restart", "Restart now")}
+          </button>
         )}
         {msg && <p className="hint">{msg}</p>}
       </div>

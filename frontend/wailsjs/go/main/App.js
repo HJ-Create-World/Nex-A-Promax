@@ -218,6 +218,10 @@ export function ResolveMemoryRevisionForTab(arg1, arg2) {
   return window['go']['main']['App']['ResolveMemoryRevisionForTab'](arg1, arg2);
 }
 
+export function RestartForTab() {
+  return window['go']['main']['App']['RestartForTab']();
+}
+
 export function RestoreTabForTab(arg1, arg2) {
   return window['go']['main']['App']['RestoreTabForTab'](arg1, arg2);
 }

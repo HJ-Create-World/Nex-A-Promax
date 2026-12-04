@@ -123,6 +123,8 @@ export function RenameTabForTab(arg1:string,arg2:string):Promise<void>;
 
 export function ResolveMemoryRevisionForTab(arg1:string,arg2:boolean):Promise<memory.Revision>;
 
+export function RestartForTab():Promise<void>;
+
 export function RestoreTabForTab(arg1:string,arg2:string):Promise<agent.Tab>;
 
 export function RewindTabForTab(arg1:string,arg2:agent.RewindPoint):Promise<void>;
