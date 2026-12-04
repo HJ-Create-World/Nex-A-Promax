@@ -35,6 +35,8 @@ type Client struct {
 	// Current 当前版本
 	Current string
 	HTTP    *http.Client
+	// Token 可选访问令牌（私有仓库 release asset / 私有 manifest 需要；设置后请求带 Authorization: Bearer）
+	Token string
 }
 
 // NewClient manifestURL + 当前版本
@@ -51,6 +53,9 @@ func (c *Client) Check(ctx context.Context) (*Manifest, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.ManifestURL, nil)
 	if err != nil {
 		return nil, err
+	}
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
 	}
 	resp, err := httpc.Do(req)
 	if err != nil {
@@ -146,11 +151,18 @@ func (c *Client) Apply(ctx context.Context, m *Manifest) (string, error) {
 }
 
 func (c *Client) download(ctx context.Context, m *Manifest, dst string) error {
+	httpc := c.HTTP
+	if httpc == nil {
+		httpc = http.DefaultClient
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.URL, nil)
 	if err != nil {
 		return err
 	}
-	resp, err := c.HTTP.Do(req)
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+	}
+	resp, err := httpc.Do(req)
 	if err != nil {
 		return err
 	}

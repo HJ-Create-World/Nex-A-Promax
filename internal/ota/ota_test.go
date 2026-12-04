@@ -94,3 +94,37 @@ func TestCheckBadManifest(t *testing.T) {
 		t.Fatal("want error for missing fields")
 	}
 }
+// TestTokenAuth 私有仓库场景：无 token 401，带 token 放行（manifest 与下载都带 Authorization）
+func TestTokenAuth(t *testing.T) {
+	newExe := []byte("PRIVATE-BINARY")
+	sum := sha256.Sum256(newExe)
+	shaHex := hex.EncodeToString(sum[:])
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer sk-test" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch r.URL.Path {
+		case "/m.json":
+			_, _ = w.Write([]byte(`{"version":"0.2.0","url":"` + srv.URL + `/nex.exe","sha256":"` + shaHex + `"}`))
+		case "/nex.exe":
+			_, _ = w.Write(newExe)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := NewClient(srv.URL+"/m.json", "0.1.0")
+	c.Token = "sk-test"
+	m, err := c.Check(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m == nil || m.Version != "0.2.0" {
+		t.Fatalf("want manifest 0.2.0, got %+v", m)
+	}
+	if _, err := c.Apply(context.Background(), m); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -965,7 +965,9 @@ func (a *App) otaClient() (*ota.Client, error) {
 	if url == "" {
 		return nil, fmt.Errorf("OTA not configured (set NEXA_OTA_URL)")
 	}
-	return ota.NewClient(url, CurrentAppVersion), nil
+	c := ota.NewClient(url, CurrentAppVersion)
+	c.Token = os.Getenv("NEXA_OTA_TOKEN") // 私有仓库 release asset 可选令牌
+	return c, nil
 }
 
 // CheckUpdateForTab 检查更新；返回 nil 表示已是最新
