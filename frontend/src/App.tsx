@@ -43,6 +43,7 @@ export default function AppRoot() {
   const [views, setViews] = useState<Record<string, View>>({});
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [showSettings, setShowSettings] = useState(false);
   const [showOnboard, setShowOnboard] = useState(false);
   const [tabUsage, setTabUsage] = useState<Record<string, { in: number; out: number }>>({});
@@ -299,24 +300,24 @@ const [showSearch, setShowSearch] = useState(false);
       <aside className="sidebar">
         <div className="brand">Nex-A-Promax</div>
         <nav className="navgroups">
-          <div className="navgroup">
-            <div className="navgrouptitle"><span className="navdot" />{t("nav.dev", "智能研发")}</div>
+          <div className={"navgroup" + (collapsed.dev ? " folded" : "")}>
+            <div className="navgrouptitle" role="button" tabIndex={0} onClick={() => setCollapsed((c) => ({ ...c, dev: !c.dev }))}><span className="navdot" />{t("nav.dev", "智能研发")}<span className={"navchev" + (collapsed.dev ? " closed" : "")}><Icon name="chev" /></span></div>
             <button className={"navitem" + (page === "coding" ? " on" : "")} onClick={() => setPage("coding")}><Icon name="terminal" /> {t("nav.coding")}</button>
             <button className={"navitem" + (page === "logs" ? " on" : "")} onClick={() => setPage("logs")}><Icon name="pulse" /> {t("nav.logs")}</button>
           </div>
-          <div className="navgroup">
-            <div className="navgrouptitle"><span className="navdot" />{t("nav.tools", "效率工具")}</div>
+          <div className={"navgroup" + (collapsed.tools ? " folded" : "")}>
+            <div className="navgrouptitle" role="button" tabIndex={0} onClick={() => setCollapsed((c) => ({ ...c, tools: !c.tools }))}><span className="navdot" />{t("nav.tools", "效率工具")}<span className={"navchev" + (collapsed.tools ? " closed" : "")}><Icon name="chev" /></span></div>
             <button className={"navitem" + (page === "bom" ? " on" : "")} onClick={() => setPage("bom")}><Icon name="table" /> {t("nav.bom")}</button>
             <button className={"navitem" + (page === "translate" ? " on" : "")} onClick={() => setPage("translate")}><Icon name="lang" /> {t("nav.translate")}</button>
             <button className={"navitem" + (page === "ppt" ? " on" : "")} onClick={() => setPage("ppt")}><Icon name="slides" /> {t("nav.ppt")}</button>
           </div>
-          <div className="navgroup">
-            <div className="navgrouptitle"><span className="navdot" />{t("nav.office", "智慧办公")}</div>
+          <div className={"navgroup" + (collapsed.office ? " folded" : "")}>
+            <div className="navgrouptitle" role="button" tabIndex={0} onClick={() => setCollapsed((c) => ({ ...c, office: !c.office }))}><span className="navdot" />{t("nav.office", "智慧办公")}<span className={"navchev" + (collapsed.office ? " closed" : "")}><Icon name="chev" /></span></div>
             <button className={"navitem" + (page === "kb" ? " on" : "")} onClick={() => setPage("kb")}><Icon name="book" /> {t("nav.kb")}</button>
             <button className={"navitem" + (page === "meeting" ? " on" : "")} onClick={() => setPage("meeting")}><Icon name="note" /> {t("nav.meeting")}</button>
           </div>
-          <div className="navgroup">
-            <div className="navgrouptitle"><span className="navdot" />{t("nav.insight", "行业洞察")}</div>
+          <div className={"navgroup" + (collapsed.insight ? " folded" : "")}>
+            <div className="navgrouptitle" role="button" tabIndex={0} onClick={() => setCollapsed((c) => ({ ...c, insight: !c.insight }))}><span className="navdot" />{t("nav.insight", "行业洞察")}<span className={"navchev" + (collapsed.insight ? " closed" : "")}><Icon name="chev" /></span></div>
             <button className={"navitem" + (page === "daily" ? " on" : "")} onClick={() => setPage("daily")}><Icon name="news" /> {t("nav.daily")}</button>
           </div>
         </nav>
@@ -459,7 +460,7 @@ const [showSearch, setShowSearch] = useState(false);
           <div className="composerbox">
             <textarea
               value={input}
-              placeholder={busy ? "Agent is working…" : "Message the agent… (Enter to send, Shift+Enter for newline)"}
+              placeholder={busy ? t("app.busyPh", "Agent is working…") : t("app.inputPh", "Message the agent… (Enter to send, Shift+Enter for newline)")}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); } }}
               disabled={busy}

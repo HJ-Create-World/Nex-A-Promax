@@ -30,11 +30,11 @@ func (f *SourceFile) Load() []CustomSource {
 	defer f.mu.Unlock()
 	b, err := os.ReadFile(f.path)
 	if err != nil {
-		return nil
+		return []CustomSource{}
 	}
 	var out []CustomSource
-	if err := json.Unmarshal(b, &out); err != nil {
-		return nil
+	if err := json.Unmarshal(b, &out); err != nil || out == nil {
+		return []CustomSource{}
 	}
 	return out
 }

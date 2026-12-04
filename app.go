@@ -320,7 +320,7 @@ func (a *App) ListFoldedSessionsForTab() ([]store.CatalogSession, error) {
 	if err != nil {
 		return nil, err
 	}
-	var folded []store.CatalogSession
+	folded := []store.CatalogSession{}
 	for _, s := range all {
 		if s.Folded {
 			folded = append(folded, s)

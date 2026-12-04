@@ -11,6 +11,8 @@ const DICT: Record<string, Record<Lang, string>> = {
   "app.startConversation": { "en": "Start a conversation", "zh-CN": "开始对话" },
   "app.byokHint": { "en": "Messages go through your configured provider (BYOK).", "zh-CN": "消息经由你配置的模型渠道（BYOK 自带密钥）。" },
   "app.setKeyFirst": { "en": "Set your API key in ⚙ Settings first.", "zh-CN": "请先在 ⚙ 设置里填入 API Key。" },
+  "app.busyPh": { "en": "Agent is working…", "zh-CN": "智能体执行中…" },
+  "app.inputPh": { "en": "Message the agent… (Enter to send, Shift+Enter for newline)", "zh-CN": "给智能体发消息…（Enter 发送，Shift+Enter 换行）" },
   "app.send": { "en": "Send", "zh-CN": "发送" },
   "app.stop": { "en": "Stop", "zh-CN": "停止" },
   "app.allow": { "en": "Allow", "zh-CN": "允许" },
