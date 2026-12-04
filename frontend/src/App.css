@@ -507,3 +507,5 @@ select:focus, textarea:focus { border-color: var(--action); outline: none; }
 .acctops .ghostbtn.danger { color: #e5636f; }
 .acctops .ghostbtn.danger:hover { background: rgba(229, 99, 111, 0.12); }
 .panel h3 { font-size: 13px; margin: 16px 0 4px; }
+
+.userchip .navfoot { width: 18px; height: 18px; padding: 0; margin-left: 2px; }

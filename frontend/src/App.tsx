@@ -327,7 +327,12 @@ const [showSearch, setShowSearch] = useState(false);
           </div>
         </nav>
         <div className="sidebarfoot">
-          {auth && <span className="userchip" title={auth.role}><Icon name="user" size={13} /> {auth.user}</span>}
+          {auth && (
+            <span className="userchip" title={auth.role}>
+              <Icon name="user" size={13} /> {auth.user}
+              <button className="navfoot" title={t("acct.logout")} aria-label="logout" onClick={() => { void (App.AccountLogoutForTab as unknown as () => Promise<void>)(); setAuth(null); }}><Icon name="close" size={12} /></button>
+            </span>
+          )}
           <button className="navfoot" title="Ctrl+," aria-label="settings" onClick={() => setShowSettings((s) => !s)}><Icon name="gear" /></button>
           <button className="navfoot" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name={theme === "dark" ? "sun" : "moon"} /></button>
           <button className="navfoot" onClick={() => setLang(lang === "en" ? "zh-CN" : "en")}>{lang === "en" ? "中" : "EN"}</button>

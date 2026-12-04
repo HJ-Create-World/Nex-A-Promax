@@ -14,6 +14,7 @@ const DICT: Record<string, Record<Lang, string>> = {
   "app.busyPh": { "en": "Agent is working…", "zh-CN": "智能体执行中…" },
   "app.inputPh": { "en": "Message the agent… (Enter to send, Shift+Enter for newline)", "zh-CN": "给智能体发消息…（Enter 发送，Shift+Enter 换行）" },
   "acct.signIn": { "en": "Sign in", "zh-CN": "登录" },
+    "acct.logout": { "en": "Sign out", "zh-CN": "登出" },
   "acct.createAdmin": { "en": "Create admin account", "zh-CN": "创建管理员账号" },
   "acct.firstUserAdmin": { "en": "The first registered user becomes the administrator (local only).", "zh-CN": "首个注册用户自动成为管理员（仅本地存储）。" },
   "acct.localOnly": { "en": "Local account on this device.", "zh-CN": "本地账号，仅存于本机。" },
